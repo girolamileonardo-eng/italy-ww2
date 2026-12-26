@@ -65,7 +65,7 @@ async function boot(){
   else if(G.mode=='zone'){const l=LANDMARKS[G.z];G.za+=dt*.05;const an=l.a+Math.sin(G.za*2)*.3,y=hAt(l.x,l.z)+l.h,r=l.r*(C.aspect<1?1.35:1);want.set(l.x+Math.sin(an)*Math.cos(l.el)*r,y+Math.sin(l.el)*r,l.z+Math.cos(an)*Math.cos(l.el)*r);want.y=Math.max(want.y,hAt(want.x,want.z)+3);look.set(l.x,y-r*(C.aspect<1?.3:.17),l.z);fov=C.aspect<1?58:48;if(l.look){look.set(l.look[0],l.look[2]-900,l.look[1]);fov=30}sm=1-Math.exp(-dt*2.2)}
   else if(G.mode=='end'){const l=LANDMARKS.find(l=>l.id=='forte'),u=t*.04;const y=hAt(l.x,l.z)+10;want.set(l.x+Math.sin(u+1)*190,y+75,l.z+Math.cos(u+1)*190);look.set(l.x+40,y,l.z);fov=48;sm=1-Math.exp(-dt*.8)}
   else{const j=Math.sin(t*31)*Math.min(v,90)*.0002+Math.sin(t*47)*Math.min(v,90)*.00014;
-   if(G.cam==0){at(G.s-46-v*.05,tun?-2.2:2.6,tun?4.9:7.4,a);at(G.s+26+v*.3,-2.2,1.6+v*.012,b);want.set(a.x,a.y+j,a.z);look.set(b.x,b.y,b.z)}
+   if(G.cam==0){at(G.s-46-v*.05,tun?-2.2:1.2,tun?4.9:9.6,a);at(G.s+26+v*.3,-2.2,1.6+v*.012,b);want.set(a.x,a.y+j,a.z);look.set(b.x,b.y,b.z)}
    if(G.cam==1){T.cars[0].visible=false;at(G.s-3.6,-2.2,2.75,a);at(G.s+40+v*.6,-2.2,2.2,b);want.set(a.x,a.y+j,a.z);look.set(b.x,b.y,b.z);fov=62+Math.min(24,v*.15)}
    if(G.cam==2){const u=t*.07;at(G.s-60,0,0,a);want.set(a.x+Math.sin(u)*115,a.y+(tun?70:38),a.z+Math.cos(u)*115);want.y=Math.max(want.y,hAt(want.x,want.z)+9);look.set(a.x,a.y,a.z)}
    if(G.cam==3){at(G.s-64,-.66,2.65,a);at(G.s-56,40,-4,b);want.set(a.x,a.y+j,a.z);look.set(b.x,b.y,b.z);fov=62}
