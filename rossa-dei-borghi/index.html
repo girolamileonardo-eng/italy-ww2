@@ -26,7 +26,7 @@ h1,h2,b{font-family:"Barlow Condensed",sans-serif;line-height:.95;margin:0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}#menu small{display:block;margin-top:16px;font-size:13px;opacity:.85}#menu label{font-size:15px}
 @media(max-width:700px){#menu{background:linear-gradient(0deg,rgba(38,8,11,.9),rgba(38,8,11,.55) 50%,transparent 80%)}#menu p{font-size:16px}}
 </style>
-<section class="s" id="menu"><div class="in"><h1>La Rossa dei Borghi</h1><p>Guida il treno rosso da Nepi a Civita Castellana, passando per Castel Sant'Elia: 9,6 km di forre, viadotti e centri storici, sulla mappa vera del territorio.</p>
+<section class="s" id="menu"><div class="in"><h1>La Rossa dei Borghi</h1><p>Guida il treno rosso da Nepi a Civita Castellana, passando per Castel Sant'Elia: forre, viadotti e centri storici, senza limiti di velocità: fino a 550 km/h.</p>
 <div class="row"><button class="p" id="go">Parti da Nepi</button><button id="zo" style="min-height:56px">Esplora le zone</button></div>
 <div class="row" role="group" aria-label="Ora del giorno"><button data-ora="giorno">Giorno</button><button data-ora="tramonto">Tramonto</button><button data-ora="notte">Notte</button></div>
 <div class="row"><label for="grafica">Grafica</label><select id="grafica"><option value="alta">Alta</option><option value="media">Media</option><option value="leggera">Leggera</option></select><button id="bm">Audio acceso</button><b id="best" style="font-size:18px"></b></div>
@@ -54,9 +54,9 @@ h1,h2,b{font-family:"Barlow Condensed",sans-serif;line-height:.95;margin:0}
 @media(max-width:600px){.st{top:112px;flex-direction:column;gap:2px}#card{top:270px;right:8px}}
 </style>
 <section class="s" id="hud"><div class="top"><span>Prossima fermata</span><b id="nx"></b><span id="nd"></span><span id="br" hidden>Frena</span></div>
-<div class="st"><span>Tempo<b id="ti">0:00</b></span><span>Comfort<b id="co">100%</b></span><span>Cartoline<b id="np">0</b></span></div>
+<div class="st"><span>Tempo<b id="ti">0:00</b></span><span>Max km/h<b id="co">0</b></span><span>Cartoline<b id="np">0</b></span></div>
 <canvas id="map" aria-label="Mappa della linea"></canvas><div class="bt"><button id="bf">Foto</button><button id="bc">Vista</button><button id="bh">Tromba</button><button id="bp">Pausa</button></div>
-<div id="ph" hidden></div><div id="nl" hidden></div><div class="sp"><canvas id="g" width="400" height="400"></canvas><div><b id="v">0</b>km/h<em>limite <span id="l">80</span></em></div></div>
+<div id="ph" hidden></div><div class="sp"><canvas id="g" width="400" height="400"></canvas><div><b id="v">0</b>km/h</div></div>
 <div id="lv" role="slider" tabindex="0" aria-label="Leva: in alto trazione, in basso freno" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><div id="kn"></div></div><div id="ln">Folle</div>
 <div id="msg" role="status" hidden><b id="mt"></b><span id="ms"></span></div><div id="card" hidden><img id="pimg" alt=""><b id="pn"></b><span id="pt"></span></div><div id="flash"></div>
 <div id="pause" hidden><h2>Pausa</h2><p>Frecce su e giù o W/S: leva. Spazio: freno massimo.<br>C: vista. F: foto. H: tromba. P: pausa.</p><button class="p" id="res">Riprendi</button><button id="quit">Torna al menu</button></div></section>
