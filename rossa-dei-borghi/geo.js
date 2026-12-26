@@ -230,7 +230,7 @@ function autoQuote(){const M=AUTO.M,n=M.n,hw=AUTO.hw,h=[],PR=new Uint8Array(NX*N
  const sale=(y,g)=>{const o=y.slice();for(let i=1;i<n;i++)o[i]=Math.max(o[i],o[i-1]-g);for(let i=n-2;i>=0;i--)o[i]=Math.max(o[i],o[i+1]-g);return o};
  {const g=.05*2,up=y.slice(),lo=sale(y,g);for(let i=1;i<n;i++)up[i]=Math.min(up[i],up[i-1]+g);for(let i=n-2;i>=0;i--)up[i]=Math.min(up[i],up[i+1]+g);y=up.map((u,i)=>(u+lo[i])/2)}
  for(const[i,q]of X)for(let k=Math.max(0,i-12);k<=Math.min(n-1,i+12);k++)y[k]=Math.max(y[k],q);y=med(sale(y,.045*2),14);for(const[i,q]of X)y[i]=Math.max(y[i],q-.5);y=med(y,5);
- for(let i=0;i<n;i++){const d=Math.min(i,n-1-i)*2,e=i<n/2?0:n-1,y0=h[e]+.12;if(d<300)y[i]=lerp(y0+(y[i]-y0)*0,y[i],smooth(20,300,d))}
+ for(let i=0;i<n;i++){const d=Math.min(i,n-1-i)*2,e=i<n/2?0:n-1,cp=AUTO.capi[e?1:0],y0=(cp?hAt(...cp):h[e])+.12;if(d<300)y[i]=lerp(y0+(y[i]-y0)*0,y[i],smooth(20,300,d))}
  M.y=y;M.dk=new Uint8Array(n);for(let i=0;i<n;i++){let v=y[i]-h[i]>6.5?1:0;if(!v&&i>40&&i<n-41)for(const o of[-9,0,9]){const s=suM(M,i*2,o);if(PR[cel(s.x,s.z)]&&y[i]-hAt(s.x,s.z)>3.5)v=1}M.dk[i]=v}
  {const d=M.dk.slice();for(let i=0;i<n;i++)if(d[i])for(let k=Math.max(0,i-5);k<=Math.min(n-1,i+5);k++)M.dk[k]=1}
  for(const R of AUTO.R){const T=R.T,yr=hAt(...R.e)+.12;R.pr=[];for(let i=0;i<T.n;i++){const[,j]=vicino(M,T.x[i],T.z[i]),d=Math.abs(j*2-AUTO.sc);T.y.push(lerp(yr,y[j]-.03,smooth(24,235,d)))}T.dk=new Uint8Array(T.n)}
