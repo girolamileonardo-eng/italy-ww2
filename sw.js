@@ -6,6 +6,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Pro
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
+  if (u.pathname.includes('/rossa-dei-borghi/')) return; // altro gioco, nella sua cartella: non toccare la copia offline di Italy WW2
   const pagina = e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('index.html');
   if (pagina) {
     e.respondWith(fetch(e.request.url, { cache: 'no-cache' }).then(r => { const k = r.clone(); caches.open(C).then(c => c.put('index.html', k)); return r; })
