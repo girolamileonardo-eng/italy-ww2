@@ -10,7 +10,7 @@ import {at,track,STATIONS,RIVERS,hAt,X,Z,clamp,lerp,smooth} from './geo.js';
 import {LANDMARKS} from './monuments.js';
 import {load,R as REAL} from './real.js';
 const $=i=>document.getElementById(i),mob=matchMedia('(pointer:coarse)').matches,store={get(k,d){try{return JSON.parse(localStorage.getItem('rossa.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('rossa.'+k,JSON.stringify(v))}catch{}}};
-const Q={alta:{map:4096,near:2,trees:20000,grass:12000,shadow:2048,sr:150,lod:230,far:2600,pr:1.25,post:1},media:{map:3072,near:3,trees:11000,grass:4000,shadow:1024,sr:110,lod:90,far:1700,pr:1,post:0,lite:1},leggera:{map:2048,near:4,trees:5000,grass:0,shadow:0,sr:90,lod:40,far:1000,pr:.8,post:0,lite:1}};
+const Q={alta:{map:4096,near:2,trees:20000,grass:12000,shadow:2048,sr:150,lod:230,far:2600,pr:1.25,post:1},media:{map:3072,near:3,trees:15000,grass:4000,shadow:1024,sr:110,lod:90,far:1700,pr:1,post:0,lite:1},leggera:{map:2048,near:4,trees:5000,grass:0,shadow:0,sr:90,lod:40,far:1000,pr:.8,post:0,lite:1}};
 let qk=store.get('q2',mob?'leggera':'media');if(!Q[qk])qk='media';const q=Q[qk];$('grafica').value=qk;$('grafica').onchange=e=>{store.set('q2',e.target.value);location.reload()};
 const fail=m=>{$('load').innerHTML='';const p=document.createElement('p');p.textContent=m;$('load').append(p)};
 const wait=()=>new Promise(r=>setTimeout(r,30));

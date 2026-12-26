@@ -9,12 +9,14 @@ const PAL=[[0xf0cf9a,0xe9b98c,0xf3e2c0,0xdba679,0xead2a6],[0xefe3cc,0xe6c79a,0xd
 export function buildTowns({std,grp,W,TX}){
  const r=rng(5),B={},rot={basilica:0,duomo:0},F={},pick=a=>a[r()*a.length|0];
  for(const f of[1,2,3,4])for(const s of[0,1]){const t=TX.facade(f,s,f*2+s+3);const m=F[f+'|'+s]=std({map:t.map,emissiveMap:t.em,emissive:0xffffff,emissiveIntensity:.05,vertexColors:true});W.wins.push(m)}
- F.ind=std({map:TX.concrete(),vertexColors:true});F.roof=std({map:TX.tiles(),vertexColors:true});F.piatto=std({map:TX.concrete(),vertexColors:true,color:0xc9a58c});F.ch=std({map:TX.plaster(),vertexColors:true});F.mura=std({map:TX.tufa([146,112,82],37),vertexColors:true});
+ F.ind=std({map:TX.concrete(),vertexColors:true});F.roof=std({map:TX.tiles(),vertexColors:true});F.piatto=std({map:TX.concrete(),vertexColors:true,color:0xc9a58c});F.ch=std({map:TX.plaster(),vertexColors:true});F.mura=std({map:TX.tufa([134,110,86],37),vertexColors:true});
  const add=(k,x,z,pos,nor,uv,c)=>{const key=k+'#'+Math.floor(x/420)+'#'+Math.floor(z/420),o=B[key]??={k,p:[],n:[],u:[],c:[]};for(const v of pos)o.p.push(v);for(const v of nor)o.n.push(v);for(const v of uv)o.u.push(v);for(let i=0;i<pos.length/3;i++)o.c.push(c.r,c.g,c.b)};
  const addG=(k,x,z,g,c)=>{if(g.index)g=g.toNonIndexed();add(k,x,z,g.attributes.position.array,g.attributes.normal.array,g.attributes.uv.array,c)};
  const face=(o,t)=>{const s=((t[0]-o.x)*o.c+(t[1]-o.z)*o.s)<0?-1:1;return Math.atan2(o.c*s,o.s*s)};
  let n=0;const LIGHT=new THREE.Color(0xd8cfbf),DARK=new THREE.Color(0x2b2825);
- for(const b of R.b){const A=Math.abs(areaS(b.p));if(A<14)continue;const o=obb(b.p);
+ // le schiere disegnate come un blocco unico tornano case singole, ognuna con altezza e colore suoi
+ const SRC=[];for(const b of R.b){const A=Math.abs(areaS(b.p)),old=OLD.some(q=>((b.x-q[0])/q[2])**2+((b.z-q[1])/q[3])**2<1);if(!old||b.n||A<150||/church|cathedral|chapel|monastery/.test(b.k)){SRC.push(b);continue}const o=obb(b.p);if(A/o.A<.7||o.L<15||o.W>24){SRC.push(b);continue}const n=Math.max(2,Math.round(o.L/(8+r()*3)));let e=-o.L/2;for(let i=0;i<n;i++){const f=i==n-1?o.L/2:e+o.L/n*(.85+r()*.3),W=o.W/2*(A/o.A>.92?1:.95),ju=(r()-.5)*.7,P=[[e,-W+ju],[f,-W+ju],[f,W],[e,W]].map(([u,v])=>[o.x+u*o.c-v*o.s,o.z+u*o.s+v*o.c]);SRC.push({p:P,n:'',k:'yes',f:0,x:P.reduce((a,v)=>a+v[0],0)/4,z:P.reduce((a,v)=>a+v[1],0)/4,ax:[o.c,o.s]});e=f}}
+ for(const b of SRC){const A=Math.abs(areaS(b.p));if(A<14)continue;const o=obb(b.p);if(b.ax&&Math.abs(o.c*b.ax[0]+o.s*b.ax[1])<.7){[o.L,o.W]=[o.W,o.L];[o.c,o.s]=[-o.s,o.c]}
   if(/Basilica di Sant'Elia/.test(b.n)){rot.basilica=face(o,[-345,1968]);continue}
   if(/Santa Maria Maggiore/.test(b.n)){rot.duomo=face(o,[2860,-2300]);continue}
   if(/Rocca dei Borgia|Mastio|Acquedotto/.test(b.n)||Math.hypot(o.x-2600,o.z+2330)<45&&A>2500||W.near(b.x,b.z)&&A<3000)continue;
@@ -29,7 +31,8 @@ export function buildTowns({std,grp,W,TX}){
   const p=areaS(b.p)>0?b.p:b.p.slice().reverse(),P=[],N=[],U=[];
   for(let i=0;i<p.length;i++){const a=p[i],d=p[(i+1)%p.length],dx=d[0]-a[0],dz=d[1]-a[1],l=Math.hypot(dx,dz);if(l<.05)continue;const nx=dz/l,nz=-dx/l;let u0=0,u1=l,v1=top-base;const plain=ch||ind;if(!plain){const m=Math.round(l/2.6);if(m){u0=(r()*4|0)*.25;u1=u0+m*.25}else{u0=.002;u1=.02}v1=1}
    const q=(ya,yb,va,vb)=>{P.push(a[0],ya,a[1],a[0],yb,a[1],d[0],yb,d[1],a[0],ya,a[1],d[0],yb,d[1],d[0],ya,d[1]);for(let j=0;j<6;j++)N.push(nx,0,nz);U.push(u0,va,u0,vb,u1,vb,u0,va,u1,vb,u1,va)},y0=plain?base:top-H;q(y0,top,0,v1);if(y0>base+.05)q(base,y0,.004,.012)}
-  add(k,b.x,b.z,P,N,U,c);n++;
+  if(ol>=0&&!ch&&!ind&&A>260){let q=0;for(let i=0;i<P.length;){let j=i,len=0;while(j<P.length&&len<11){const dx=P[j+6]-P[j],dz=P[j+8]-P[j+2];len+=Math.hypot(dx,dz)*.5;j+=18}const cc=new THREE.Color(tuf?pick([0xffffff,0xe9d2b4,0xd8c0a0]):pick(PAL[ol]));add(k,b.x,b.z,P.slice(i,j),N.slice(i,j),U.slice(i/3*2,j/3*2),cc);i=j}n++}
+  else{add(k,b.x,b.z,P,N,U,c);n++}
   // balconi in ferro sulle facciate lunghe
   if(!ch&&!ind&&f>1&&H>5){let m=0;for(let i=0;i<p.length&&m<2;i++){const a=p[i],d=p[(i+1)%p.length],l=Math.hypot(d[0]-a[0],d[1]-a[1]);if(l<6||r()>.4)continue;m++;const ux=(d[0]-a[0])/l,uz=(d[1]-a[1])/l,ry=-Math.atan2(uz,ux),fl=1+(r()*(f-1)|0),c0=2.6*(Math.floor(r()*Math.floor(l/2.6-.01))+.5)*l/(Math.round(l/2.6)*2.6),y=top-H+fl*(H/f)+.12,bx=a[0]+ux*c0+uz*.55,bz=a[1]+uz*c0-ux*.55,w=Math.min(2.5,l*.4);const box=(W1,H1,D1,dx,dy,dz,q)=>addG('ch',b.x,b.z,new THREE.BoxGeometry(W1,H1,D1).translate(dx,dy,dz).rotateY(ry).translate(bx,y,bz),q);box(w,.16,1.1,0,0,0,LIGHT);box(w,.05,.05,0,1,-.52,DARK);for(let e=0;e<=6;e++)box(.03,.95,.03,(e/6-.5)*w,.5,-.52,DARK);for(const e of[-1,1])box(.04,.05,1.05,e*w/2,1,0,DARK)}}
   const rc=new THREE.Color().setHSL(.055,.12+r()*.16,.74+r()*.22);

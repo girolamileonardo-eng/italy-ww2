@@ -17,7 +17,7 @@ export function makeWorld(scene,renderer,q){
  // ---- materiali
  const std=o=>{if(q.lite&&!o.metalness){const{roughness,metalness,...p}=o;return new THREE.MeshLambertMaterial(p)}return new THREE.MeshStandardMaterial({roughness:.92,metalness:0,...o})};
  const det=TX.detailTex();
- Object.assign(mats,{tufo:std({map:TX.tufa([168,134,96])}),mattone:std({map:TX.tufa([160,112,80],11)}),pietra:std({map:TX.tufa([172,122,76],17)}),acq:std({map:TX.tufa([146,122,96],41)}),forte:std({map:TX.tufa([148,112,84],23)}),mastio:std({map:TX.tufa([206,168,136],29)}),lastre:std({map:TX.tufa([158,148,130],31)}),muschio:std({map:TX.tiles(),color:0x9aa07a}),intonaco:std({map:TX.plaster(),color:0xecd3a4}),marmo:std({map:TX.marble(),roughness:.6}),mosaico:std({color:0xb8913f,roughness:.35,metalness:.5}),coppi:std({map:TX.tiles()}),buio:std({color:0x1d1a18}),selciato:std({map:TX.paving()}),ferro:std({color:0x54585c,metalness:.8,roughness:.45}),rosso:std({color:0xb3131f,side:2}),cemento:std({map:TX.concrete()}),banchina:std({map:TX.paving(),color:0xd8d2c8}),giallo:std({color:0xf0b71e}),bianco:std({color:0xf2efe8,roughness:.5}),vetro:std({color:0x26343d,roughness:.1,metalness:.6})});
+ Object.assign(mats,{tufo:std({map:TX.tufa([168,134,96])}),mattone:std({map:TX.tufa([160,112,80],11)}),pietra:std({map:TX.tufa([172,122,76],17)}),acqI:std({map:TX.grezzo()}),acqT:std({map:TX.tufa([196,138,88],41)}),rocca:std({map:TX.tufa([128,108,88],43)}),forte:std({map:TX.tufa([148,112,84],23)}),mastio:std({map:TX.tufa([206,168,136],29)}),lastre:std({map:TX.tufa([158,148,130],31)}),muschio:std({map:TX.tiles(),color:0x9aa07a}),intonaco:std({map:TX.plaster(),color:0xecd3a4}),marmo:std({map:TX.marble(),roughness:.6}),mosaico:std({color:0xb8913f,roughness:.35,metalness:.5}),coppi:std({map:TX.tiles()}),buio:std({color:0x1d1a18}),selciato:std({map:TX.paving()}),ferro:std({color:0x54585c,metalness:.8,roughness:.45}),rosso:std({color:0xb3131f,side:2}),cemento:std({map:TX.concrete()}),banchina:std({map:TX.paving(),color:0xd8d2c8}),giallo:std({color:0xf0b71e}),bianco:std({color:0xf2efe8,roughness:.5}),vetro:std({color:0x26343d,roughness:.1,metalness:.6})});
  // ---- terreno
  const WX=(NX-1)*CELL,WZ=(NZ-1)*CELL,lm=TX.landMap(q.map,WX,WZ,x=>x+X0,z=>z+Z0,REAL.roads.map(r=>{const a=r.p.map(p=>[p[0]-X0,p[1]-Z0]);a.w=r.w;return a}),G.forestAt,(x,z)=>G.townAt(x,z),carveAt);
  const ter=std({map:lm.tex,roughness:.97});ter.onBeforeCompile=s=>{s.uniforms.uD={value:det};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vNN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vNN=normal;');
@@ -25,8 +25,8 @@ export function makeWorld(scene,renderer,q){
   vec3 nn=normalize(vNN);vec3 d1=texture2D(uD,vW.xz*.09).rgb,d2=texture2D(uD,vW.xz*.011).rgb;float far=smoothstep(60.,900.,length(vViewPosition));
   diffuseColor.rgb*=mix(.45+1.05*d1.r,1.,far*.7)*(.66+.68*d2.g)*(.8+.4*texture2D(uD,vW.xz*.37).b);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.02,.72),d2.b*.5);
   vec2 w=abs(nn.xz);w/=(w.x+w.y+.001);vec3 c1=texture2D(uD,vec2(vW.x,vW.y*1.7)*.045).rgb*w.y+texture2D(uD,vec2(vW.z,vW.y*1.7)*.045).rgb*w.x;
-  float st=.5+.5*sin(vW.y*.75+c1.g*5.+d2.g*4.);vec3 rock=mix(vec3(.46,.27,.14),vec3(.72,.50,.29),st*.6+c1.r*.4)*(.55+.75*c1.r);rock=mix(rock,vec3(.24,.25,.17),smoothstep(.55,.85,c1.b)*.55);
-  float sl=1.-nn.y;float k=smoothstep(.15,.27,sl+(d1.g-.5)*.12);diffuseColor.rgb=mix(diffuseColor.rgb,rock,k);gB=vec3(d1.r-.5,0.,d1.b-.5)*(1.-far)*.55+vec3(c1.r-.5,c1.g-.5,c1.b-.5)*k*.9;`).replace('#include <normal_fragment_maps>','normal=normalize(normal+(viewMatrix*vec4(gB,0.)).xyz);')};
+  float st=.5+.5*sin(vW.y*.75+c1.g*5.+d2.g*4.);vec3 rock=mix(vec3(.30,.20,.12),vec3(.50,.35,.21),st*.6+c1.r*.4)*(.55+.75*c1.r);rock=mix(rock,vec3(.24,.25,.17),smoothstep(.55,.85,c1.b)*.55);
+  float sl=1.-nn.y;float k=smoothstep(.27,.42,sl+(d1.g-.5)*.2);diffuseColor.rgb=mix(diffuseColor.rgb,rock,k);gB=vec3(d1.r-.5,0.,d1.b-.5)*(1.-far)*.55+vec3(c1.r-.5,c1.g-.5,c1.b-.5)*k*.9;`).replace('#include <normal_fragment_maps>','normal=normalize(normal+(viewMatrix*vec4(gB,0.)).xyz);')};
  mats.ter=ter;const nor=(x,z,e)=>{const a=hAt(x-e,z)-hAt(x+e,z),b=hAt(x,z-e)-hAt(x,z+e),l=Math.hypot(a,2*e,b);return[a/l,2*e/l,b/l]};
  const C=96,chunks=[];
  for(let cj=0;cj<12;cj++)for(let ci=0;ci<16;ci++){const cx=X0+(ci+.5)*C*CELL,cz=Z0+(cj+.5)*C*CELL,d=G.nearestS(cx,cz).d;const st=d<720?q.near:d<1700?Math.max(3,q.near*2):8,n=C/st,R=n+3,pos=[],no=[],uv=[],idx=[];
@@ -82,7 +82,7 @@ export function makeWorld(scene,renderer,q){
   const I=[inst(bg,std({}),PP),inst(lg,std({color:0x2b303b}),PP),inst(hg,std({color:0xd6a583}),PH),inst(new THREE.SphereGeometry(.135,10,7,0,6.3,0,1.75).translate(0,1.735,-.015),std({color:0x33241a}),PH)];cols.forEach((c,i)=>I[0].setColorAt(i,new THREE.Color(c)));W.people.push(I)});
  // ---- case vere
  {const seg=(x,z)=>Math.min(...[[-2715,2475,-2640,2575],[-2640,2575,-2645,2630]].map(a=>{const dx=a[2]-a[0],dz=a[3]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)}));
-  W.near=(x,z,R)=>LANDMARKS.some(l=>['rocca','basilica','duomo','forte'].includes(l.id)&&Math.hypot(l.x-x,l.z-z)<({forte:74,basilica:34,duomo:52,rocca:44}[l.id]))||seg(x,z)<10;
+  W.near=(x,z,R)=>LANDMARKS.some(l=>['rocca','basilica','duomo','forte'].includes(l.id)&&Math.hypot(l.x-x,l.z-z)<({forte:74,basilica:34,duomo:52,rocca:52}[l.id]))||seg(x,z)<10;
   const t=buildTowns({std,mats,grp,inTun,W,TX});W.houses=t.n;grp.add(buildMonuments(mats,t.rot))}
  // muretti nei paesi
  // ---- acqua

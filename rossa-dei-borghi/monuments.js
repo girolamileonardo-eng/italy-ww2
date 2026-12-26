@@ -23,8 +23,8 @@ const door=(b,mat,w,h,x,y,z)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.line
 const merli=(b,mat,L,x,y,z,ry)=>{const n=Math.max(2,Math.round(L/2.6));for(let i=0;i<n;i+=1){const o=(i+.5)/n*L-L/2;b.box(mat,1.35,1.5,.8,x+Math.cos(ry)*o,y,z-Math.sin(ry)*o,ry)}};
 const campanile=(b,w,h,x,y,z,mat='tufo')=>{b.box(mat,w,h,w,x,y,z);for(let k=0;k<3;k++){const yy=y+h*(.45+k*.18);b.box('marmo',w+.5,.4,w+.5,x,yy-1,z);for(const r of[0,1])for(const s of[-1,1])for(const o of[-w*.2,w*.2]){r?b.box('buio',.12,2.6,w*.2,x+s*(w/2+.02),yy,z+o):b.box('buio',w*.2,2.6,.12,x+o,yy,z+s*(w/2+.02))}}b.box('marmo',w+.8,.5,w+.8,x,y+h,z);const g=new THREE.ConeGeometry(w*.78,3.4,4);g.rotateY(Math.PI/4);b.add('coppi',g,x,y+h+2.2,z)};
 export const LANDMARKS=[
- {id:'acquedotto',n:'Acquedotto di Nepi',x:-2662,z:2548,h:9,r:105,a:1.35,el:.13,t:"Gli archi del Cinquecento, su progetto di Antonio da Sangallo il Giovane, si attaccano alle mura. Il treno ci passa sotto."},
- {id:'rocca',n:'Rocca dei Borgia',x:-2539,z:2852,h:12,r:135,a:-.9,el:.34,t:'La fortezza di Nepi, legata a papa Alessandro VI e a sua figlia Lucrezia, con il mastio al centro.'},
+ {id:'acquedotto',n:'Acquedotto di Nepi',x:-2650,z:2574,h:11,r:88,a:1.95,el:.1,t:"Gli archi del Cinquecento, su progetto di Antonio da Sangallo il Giovane, si attaccano alle mura. Il treno ci passa sotto."},
+ {id:'rocca',n:'Rocca dei Borgia',x:-2540,z:2846,h:9,r:118,a:-1.25,el:.2,t:'La fortezza di Nepi, legata a papa Alessandro VI e a sua figlia Lucrezia, con il mastio al centro.'},
  {id:'nepi',n:'Nepi, il centro storico',x:-2230,z:2810,h:0,r:430,a:.35,el:.42,t:'La pianta vera del borgo, casa per casa, sullo sperone tra i due fossi.'},
  {id:'paese',n:"Castel Sant'Elia",x:-400,z:1905,h:-4,r:300,a:.32,el:.13,t:'Il paese sopra la rupe, visto dalla valle Suppentonia, dove passa la linea.'},
  {id:'basilica',n:"Basilica di Sant'Elia",x:-271,z:1987,h:6,r:80,a:-.75,el:.24,t:"Romanica, dell'XI secolo, sotto il paese e con la rupe alle spalle."},
@@ -36,24 +36,31 @@ export const LANDMARKS=[
  {id:'forte',n:'Forte Sangallo',x:2600,z:-2330,h:14,r:140,a:-.55,el:.3,t:"Disegnato da Antonio da Sangallo il Vecchio, con il mastio ottagonale al centro. Oggi è il museo dell'Agro Falisco. Il capolinea è qui davanti."}];
 const LM=id=>LANDMARKS.find(l=>l.id==id);
 export function buildMonuments(m,rot){const G=new THREE.Group(),r=rng(4),put=b=>{const g=b.build();G.add(g);return g};
- {// Acquedotto di Nepi: archi alti fino a terra, piloni con contrafforti, archetti bassi dove è più alto, sommità in piano
-  const pts=[[-2715,2475],[-2640,2575],[-2645,2632]],tr=at(nearestS(-2643,2603).s);let hi=-1e9;for(let i=0;i<=6;i++)hi=Math.max(hi,hAt(pts[0][0]+75*i/40,pts[0][1]+100*i/40));const top=Math.max(hi+5.2,tr.y+14);
-  for(let k=0;k<2;k++){const[a,c]=[pts[k],pts[k+1]],L=Math.hypot(c[0]-a[0],c[1]-a[1]),dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,ry=-Math.atan2(dz,dx),cx=(a[0]+c[0])/2,cz=(a[1]+c[1])/2,b=new Builder(m).at(cx,0,cz,ry),W=6.9,bays=[];
-   if(k){const s=(tr.x-a[0])*dx+(tr.z-a[1])*dz,w=16.5;const u=(p,q)=>{const n=Math.max(1,Math.round((q-p)/W));for(let i=0;i<n;i++)bays.push([p+(q-p)*i/n,p+(q-p)*(i+1)/n,0])};u(0,s-w/2);bays.push([s-w/2,s+w/2,1]);u(s+w/2,L)}else{const n=Math.round(L/W);for(let i=0;i<n;i++)bays.push([L*i/n,L*(i+1)/n,0])}
-   const gy=s=>{let g=1e9;for(const o of[-3,0,3])g=Math.min(g,hAt(a[0]+dx*s-dz*o,a[1]+dz*s+dx*o));return g};
-   for(const[p,q,rail]of bays){const mid=(p+q)/2,g=rail?tr.y-.8:Math.max(gy(p+1),gy(mid),gy(q-1)),lo=Math.min(gy(p),gy(mid),gy(q))-3,hw=(q-p)/2,cxx=mid-L/2,s=new THREE.Shape();const Y=y=>y;
-    s.moveTo(-hw-.02,lo);s.lineTo(hw+.02,lo);s.lineTo(hw+.02,top);s.lineTo(-hw-.02,top);s.lineTo(-hw-.02,lo);
-    const hole=(w,y0,spr)=>{const h=new THREE.Path(),r=w/2;h.moveTo(-r,y0);h.lineTo(r,y0);h.lineTo(r,spr);h.absarc(0,spr,r,0,Math.PI,false);h.lineTo(-r,y0);s.holes.push(h)};
-    if(rail)hole(13.6,g-1.5,g+3.6);else{const w=(q-p)*.62,r=w/2,spr=top-2.3-r,H=top-g;if(H>14.5){hole(w,g+5.6,spr);hole(w*.72,g-.4,g+2.1)}else hole(w,Math.min(g+.5,spr-.8),spr)}
-    b.ext('acq',s,3,cxx,0,0);
-    if(!rail)for(const e of[p]){const X0=e-L/2,G=gy(e),h=top-G;for(const z of[-1,1]){b.box('acq',1.7,h-3.4+3,1.1,X0,G-3,z*1.9);b.box('acq',2.3,3.8,1.6,X0,G-3,z*2);const c=new THREE.BoxGeometry(1.75,.35,1.4);c.rotateX(z*.6);b.add('acq',c,X0,top-3.3,z*1.75)}}}
-   b.box('acq',L+2.6,.35,3.5,0,top-1.5,0);b.box('acq',L+2.6,1.1,3.2,0,top-.02,0);const r2=rng(8+k);for(let i=0;i<L/2.4;i++)b.box('acq',.8+r2()*1.6,.2+r2()*.45,2.4,-L/2+r2()*L,top+1,0);put(b)}}
+ {// Acquedotto di Nepi: due ordini, piloni intonacati con cantonali di tufo, ghiere e cornici, sommità in piano
+  const pts=[[-2715,2475],[-2640,2575],[-2645,2632]],tr=at(nearestS(-2643,2603).s),cg=hAt(-2640,2575),top=Math.max(cg+22.5,tr.y+22,hAt(-2715,2475)+5.5),yS=top-11.4;
+  const ring=(r,w,d)=>{const s=new THREE.Shape();s.absarc(0,0,r+w,0,Math.PI,false);s.lineTo(-r,0);s.absarc(0,0,r,Math.PI,0,true);s.lineTo(r+w,0);const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:16});g.translate(0,0,-d/2);return g};
+  for(let k=0;k<2;k++){const[a,c]=[pts[k],pts[k+1]],L=Math.hypot(c[0]-a[0],c[1]-a[1]),dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,b=new Builder(m).at((a[0]+c[0])/2,0,(a[1]+c[1])/2,-Math.atan2(dz,dx)),bays=[],W=9.4;
+   const u=(p,q)=>{const n=Math.max(1,Math.round((q-p)/W));for(let i=0;i<n;i++)bays.push([p+(q-p)*i/n,p+(q-p)*(i+1)/n,0])};
+   if(k){const s=(tr.x-a[0])*dx+(tr.z-a[1])*dz;u(0,s-9.4);bays.push([s-9.4,s+9.4,1]);u(s+9.4,L)}else u(0,L);
+   const gy=s=>{let g=1e9;for(const o of[-3.4,0,3.4])g=Math.min(g,hAt(a[0]+dx*s-dz*o,a[1]+dz*s+dx*o));return g};
+   const wallX=(x,w,y0,y1,t,h)=>{const s=new THREE.Shape();s.moveTo(-w/2-.02,y0);s.lineTo(w/2+.02,y0);s.lineTo(w/2+.02,y1);s.lineTo(-w/2-.02,y1);s.lineTo(-w/2-.02,y0);for(const[hx,hw,hy,sp]of h){const p=new THREE.Path(),r=hw/2;p.moveTo(hx-r,hy);p.lineTo(hx+r,hy);p.lineTo(hx+r,sp);p.absarc(hx,sp,r,0,Math.PI,false);p.lineTo(hx-r,hy);s.holes.push(p);b.add('acqT',ring(r,.62,t+.16),x+hx,sp,0)}b.ext('acqI',s,t,x,0,0)};
+   const pier=(x,w,d,y0,y1)=>{b.box('acqI',w,y1-y0,d,x,y0,0);let n=0;for(let y=y0+(y1-y0)%.5;y<y1-.2;y+=.5,n++)for(const sx of[-1,1])for(const sz of[-1,1]){const lw=n%2?.95:.55,ld=n%2?.55:.95;b.box('acqT',lw,.44,.07,x+sx*(w/2-lw/2+.03),y,sz*(d/2+.01));b.box('acqT',.07,.44,ld,x+sx*(w/2+.01),y,sz*(d/2-ld/2+.03))}};
+   const band=(x,w,d,y,h=.38)=>b.box('acqT',w,h,d,x,y,0);
+   for(const[p,q,rail]of bays){const x=(p+q)/2-L/2,w=q-p,g=rail?tr.y-1.2:Math.max(gy(p+1.5),gy((p+q)/2),gy(q-1.5)),lo=Math.min(gy(p),gy((p+q)/2),gy(q))-3,ow=rail?14:w*.6,cr=yS-1.15,sp=cr-ow/2;
+    if(cr-g>2.6)wallX(x,w,lo,yS,3.9,[[0,ow,g-.6,Math.max(sp,g+.2)]]);else b.box('acqI',w,yS-lo,3.9,x,lo,0);
+    const n=rail?2:1,uw=rail?5.4:w*.56,us=top-2.1-uw/2,yb=Math.max(yS,g+.4);wallX(x,w,yS,top,2.7,us-yb>.4?Array.from({length:n},(_,i)=>[(i-(n-1)/2)*w/n,uw,yb+.02,us]):[]);if(rail)pier(x,2.7,3.9,yS,top-3.2);
+    band(x,w,4.4,yS-.2,.42)}
+   const P=[...bays.map(v=>v[0]),L];P.forEach((e,i)=>{if(k&&!i)return;const x=e-L/2,G=gy(e)-3,big=!i||i==P.length-1?.6:0,w=3.5+big;if(yS-G>4){pier(x,w,5.8+big,G,yS);band(x,w+.5,6.4+big,Math.max(G+3.6,yS-5));band(x,w+.6,6.5+big,yS-.25,.5);b.box('acqI',w+.7,3.9,6.6+big,x,G,0)}pier(x,2.9+big,4.5+big,Math.max(yS,G),top-3.1);band(x,3.3+big,5+big,top-6.6);for(const z of[-1,1]){const c=new THREE.BoxGeometry(2.9+big,.3,2.4);c.rotateX(z*.95);b.add('acqT',c,x,top-2.4,z*1.75)}});
+   b.box('acqT',L+3,.4,3.3,0,top-1.05,0);b.box('acqI',L+3,1,2.9,0,top-.02,0);b.box('acqT',L+3,.28,3.2,0,top+.95,0);put(b)}}
 
- {// Rocca dei Borgia
-  const x=LM('rocca').x,z=LM('rocca').z,y=hAt(x,z)-1,b=new Builder(m).at(x,y,z,-.27),q=21;
-  for(const[sx,sz,h]of[[-1,-1,19],[1,-1,15],[1,1,18],[-1,1,10]]){b.cyl('tufo',6.4,7.8,h*.55,sx*q,0,sz*q,24);b.cyl('tufo',6.3,6.3,h*.45,sx*q,h*.55,sz*q,24);b.cyl('tufo',6.9,6.9,.7,sx*q,h*.55,sz*q,24);if(h>16)for(let i=0;i<12;i++){const a=i/12*6.283;b.box('tufo',1.5,1.5,1,sx*q+Math.sin(a)*6,h,sz*q+Math.cos(a)*6,a)}}
-  for(let i=0;i<4;i++){const ry=i*Math.PI/2,nx=Math.sin(ry),nz=Math.cos(ry);for(let k=0;k<8;k++){const o=(k-3.5)*4.4,h=8+r()*5-(i==0&&k>2&&k<6?6:0);b.box('tufo',4.5,h,2.6,nx*q+nz*o,0,nz*q-nx*o,ry)}}
-  b.box('tufo',13,24,13,-3,0,-2);for(const s of[0,1,2,3])merli(b,'tufo',13,-3+[0,6,0,-6][s],24,-2+[6,0,-6,0][s],s*Math.PI/2);for(let i=0;i<5;i++)b.box('buio',1.2,2.2,.2,-7+i*2,7+(i%3)*5,4.55);b.box('tufo',10,6,8,9,0,8);put(b)}
+ {// Rocca dei Borgia: torrioni a scarpa con cordone, cortine basse, cime smangiate, mastio quadrato
+  const T=[[-2574,2814,8.6,15],[-2526,2803,7.2,13.5],[-2504,2876,7.6,14],[-2556,2884,10,16]],b=new Builder(m).at(0,0,0),bz=T.reduce((s,t)=>s+hAt(t[0],t[1]),0)/4-1;
+  const jag=(x,z,y,R)=>{const n=Math.round(R*4.2);for(let i=0;i<n;i++){const a=i/n*6.283,h=.35+r()*1.5;b.box('rocca',1.15,h,1.3,x+Math.sin(a)*(R-.6),y-.1,z+Math.cos(a)*(R-.6),a)}};
+  for(const[x,z,R,H]of T){const y=Math.min(bz,hAt(x,z)-1),h=H+bz-y;b.cyl('rocca',R,R*1.42,h*.6,x,y,z,36);b.cyl('acqT',R+.35,R+.35,.55,x,y+h*.6,z,36);b.cyl('rocca',R*.99,R,h*.4,x,y+h*.6+.4,z,36);jag(x,z,y+h+.4,R)}
+  const prof=new THREE.Shape([[-1.6,-4],[3.6,-4],[1.7,5.6],[1.6,9.4],[-1.6,9.4]].map(p=>new THREE.Vector2(...p))),C=[T.reduce((s,t)=>s+t[0],0)/4,T.reduce((s,t)=>s+t[1],0)/4];
+  for(let i=0;i<4;i++){const p=T[i],q=T[(i+1)%4],L=Math.hypot(q[0]-p[0],q[1]-p[1]),mx=(p[0]+q[0])/2,mz=(p[1]+q[1])/2,tx=(q[0]-p[0])/L,tz=(q[1]-p[1])/L;let ox=tz,oz=-tx;if(ox*(mx-C[0])+oz*(mz-C[1])<0){ox=-ox;oz=-oz}const ry=Math.atan2(-oz,ox);b.ext('rocca',prof,L,mx,bz,mz,ry);b.box('acqT',.5,.4,L,mx+ox*1.75,bz+5.5,mz+oz*1.75,ry);for(let k=0;k<L/2.1;k++){const o=(k+.5)*2.1-L/2;if(r()<.88)b.box('rocca',2.6,.3+r()*1.7,2.15,mx+tx*o,bz+9.3,mz+tz*o,ry)}
+   if(i==3){const g=door;const a=new THREE.Shape();a.moveTo(-1.6,0);a.lineTo(1.6,0);a.lineTo(1.6,3);a.absarc(0,3,1.6,0,Math.PI,false);b.ext('buio',a,.6,mx+ox*3.0,bz+.6,mz+oz*3.0,Math.atan2(ox,oz))}}
+  const x=-2525,z=2862,y=bz;b.box('rocca',10.5,8,10.5,x,y-3,z,.3);b.box('rocca',9.2,22,9.2,x,y,z,.3);for(let i=0;i<16;i++){const s=i>>2,o=(i%4-1.5)*2.3,[u,v]=[[o,4.1],[4.1,o],[o,-4.1],[-4.1,o]][s];b.box('rocca',2.2,.6+r()*2.6,1.4,x+u*Math.cos(.3)+v*Math.sin(.3),y+21.9,z-u*Math.sin(.3)+v*Math.cos(.3),.3+(s%2)*1.5708)}for(let k=0;k<4;k++)for(const h of[8,15]){const a=.3+k*1.5708;b.box('buio',1,1.9,.3,x+Math.sin(a)*4.6,y+h,z+Math.cos(a)*4.6,a)}put(b)}
 
  {// Basilica di Sant'Elia: tufo bruno, tetti in lastre di pietra, facciata a spioventi continui, portali di marmo
   const x=LM('basilica').x,z=LM('basilica').z,b=new Builder(m).at(x,hAt(x,z)-.6,z,rot.basilica);b.box('pietra',9.8,10.6,30,0,0,0);b.gable('lastre','pietra',9.8,3,30,0,10.6,0);
