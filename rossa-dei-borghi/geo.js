@@ -14,7 +14,7 @@ export const fbm=(x,z)=>noise(x,z)*.53+noise(x*2.1+9,z*2.1)*.27+noise(x*4.3,z*4.
 // fiumi e fossi: [x,y,profondità,mezza larghezza]
 export const RIVERS=[];export const ROADS=[];
 // linea ferroviaria del gioco
-const TP=[[-5300,2900],[-4500,2660],[-3800,2470],[-3350,2400],[-3000,2395],[-2840,2415],[-2722,2446],[-2640,2503],[-2575,2568],[-2500,2622],[-2400,2650],[-2250,2664],[-2100,2672],[-1950,2690],[-1650,2670],[-1350,2540],[-1050,2350],[-780,2185],[-520,2115],[-250,2110],[50,2130],[330,2050],[640,1850],[900,1570],[1180,1230],[1480,830],[1780,380],[2080,-60],[2330,-500],[2500,-950],[2590,-1400],[2600,-1800],[2592,-2060],[2592,-2215]];
+const TP=[[-5300,2900],[-4500,2660],[-3800,2470],[-3350,2398],[-3080,2398],[-2900,2405],[-2790,2408],[-2705,2436],[-2635,2490],[-2578,2556],[-2500,2622],[-2400,2650],[-2250,2664],[-2100,2672],[-1950,2690],[-1650,2670],[-1350,2540],[-1050,2350],[-780,2185],[-520,2115],[-250,2110],[40,2120],[280,2085],[520,2070],[720,1990],[920,1870],[1110,1720],[1260,1540],[1440,1390],[1610,1250],[1730,1070],[1830,860],[1980,700],[2200,600],[2400,500],[2560,320],[2690,120],[2840,-60],[3000,-220],[3130,-400],[3270,-570],[3420,-780],[3600,-1050],[3740,-1400],[3780,-1720],[3680,-1960],[3460,-1945],[3200,-1885],[2960,-1880],[2760,-1950],[2650,-2050],[2592,-2215]];
 export const track={ds:2,x:[],y:[],z:[],tx:[],tz:[],n:0};
 function buildTrack(){ // Catmull-Rom centripeta ricampionata ogni 2 m
  const P=TP.map(p=>p.slice()),pts=[];P.unshift([2*P[0][0]-P[1][0],2*P[0][1]-P[1][1]]);const L=P.length;P.push([2*P[L-1][0]-P[L-2][0],2*P[L-1][1]-P[L-2][1]]);
@@ -42,12 +42,16 @@ export function buildTerrain(){
  // le pareti di tufo: nei tratti ripidi il pendio diventa rupe e gradone (il rilievo a 14 m le smussa)
  const src=H.slice();for(let j=1,k;j<NZ-1;j++)for(let i=1;i<NX-1;i++){k=j*NX+i;const sl=Math.hypot(src[k+1]-src[k-1],src[k+NX]-src[k-NX])/(2*CELL),u=smooth(.15,.28,sl);if(u>0){const x=X0+i*CELL,z=Z0+j*CELL,st=26,o=noise(x*.004,z*.004)*20+(noise(x*.03,z*.03)-.5)*7,v=(src[k]+o)/st,f=Math.floor(v),t=v-f;const s=t<.55?t*.36:t<.72?lerp(.2,.93,(t-.55)/.17):lerp(.93,1,(t-.72)/.28);H[k]=lerp(src[k],(f+s)*st-o,u*.6)}}
  for(let j=0,k=0;j<NZ;j++)for(let i=0;i<NX;i++,k++){const u=Math.min(w-1.01,i/q),v=Math.min(h-1.01,j/q),a=u|0,b=v|0,f=u-a,g=v-b,n=b*w+a;CARVE[k]=Math.max(0,(mb[n]*(1-f)+mb[n+1]*f)*(1-g)+(mb[n+w]*(1-f)+mb[n+w+1]*f)*g-H[k]-7)}
+ // forre: orlo netto, pareti ripide, fondo più basso (il rilievo pubblico le arrotonda)
+ {const mn=new Float32Array(w*h),R=3;for(let j=0;j<h;j++)for(let i=0;i<w;i++){let m=1e9;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++)if(a*a+b*b<=R*R+1)m=Math.min(m,lo[clamp(j+b,0,h-1)*w+clamp(i+a,0,w-1)]);mn[j*w+i]=m}const mm=blur(mn,w,h,2),V=new Float32Array(NX*NZ).fill(999);for(const q of RUPI)for(const p of q.p)eachCell(p[0],p[1],230,(k,d)=>{if(d<V[k])V[k]=d});
+  for(let j=0,k=0;j<NZ;j++)for(let i=0;i<NX;i++,k++){const u=Math.min(w-1.01,i/q),v=Math.min(h-1.01,j/q),a=u|0,b=v|0,f=u-a,g=v-b,n=b*w+a,L=(mm[n]*(1-f)+mm[n+1]*f)*(1-g)+(mm[n+w]*(1-f)+mm[n+w+1]*f)*g,P=CARVE[k]>0?CARVE[k]+H[k]+7:0,D=P-L;if(!P||D<20)continue;const T=smooth(.28,.64,(H[k]-L)/D+(noise(i*.35,j*.35)-.5)*.12),t=L-D*.16*(1-T)+D*T;H[k]=lerp(H[k],Math.min(t,P),.85*smooth(20,38,D)*smooth(140,230,V[k]));CARVE[k]=Math.max(0,P-H[k]-7)}}
  for(const b of REAL.b){const x=b.p.reduce((a,p)=>a+p[0],0)/b.p.length,z=b.p.reduce((a,p)=>a+p[1],0)/b.p.length;b.x=x;b.z=z;eachCell(x,z,34,(k,d)=>{TOWN[k]=Math.min(1.2,TOWN[k]+.62*(1-d/35))})}
  {const c=document.createElement('canvas');c.width=NX;c.height=NZ;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#f00';for(const p of REAL.wood){g.beginPath();p.forEach((v,i)=>{const a=(v[0]-X0)/CELL,b=(v[1]-Z0)/CELL;i?g.lineTo(a,b):g.moveTo(a,b)});g.fill()}const d=g.getImageData(0,0,NX,NZ).data;for(let i=0;i<WOOD.length;i++)WOOD[i]=d[i*4]}
  {const h0=REAL.h(-572,1935);eachCell(-480,1925,130,k=>{const x=X0+k%NX*CELL,z=Z0+(k/NX|0)*CELL,b=inBorgo(x,z);if(b==0||x>-590&&x<-548&&z>1905&&z<1992)H[k]=Math.max(H[k],h0-Math.max(0,x+555)*.022);TOWN[k]=Math.max(TOWN[k],b>=0||x>-592&&x<-548&&z>1905&&z<1990?1:0)})}
  for(const q of RUPI)for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);q.sg??=Math.sign(((q.c[0]-a[0])*dz-(q.c[1]-a[1])*dx))}
  {const best=new Map();for(const q of RUPI){for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);eachCell((a[0]+b[0])/2,(a[1]+b[1])/2,l/2+150,k=>{const x=X0+k%NX*CELL,z=Z0+(k/NX|0)*CELL,t=((x-a[0])*dx+(z-a[1])*dz)/(l*l),u=clamp(t,0,1),d=Math.hypot(x-a[0]-dx*u,z-a[1]-dz*u);const o=best.get(k);if(o&&o[0]<=d)return;const side=Math.sign((x-a[0])*dz-(z-a[1])*dx)*(q.c[0]!=null?q.sg:1),end=(i==1&&t<0||i==q.p.length-1&&t>1)?smooth(60,0,d):1;best.set(k,[d,side,q.d*end])})}}
   for(const[k,[d,s,D]]of best)if(s<0)H[k]-=D*smooth(0,7,d)*(1-smooth(35,150,d));else H[k]+=1.5*(1-smooth(0,30,d))}
+ stradeNelTerreno();cercaCampi();
  for(const[x,z,r]of[[-275,1985,27],[2814,-2225,34],[2600,-2330,56],[-2540,2846,44]]){let s=0,n=0;eachCell(x,z,r*.7,k=>{s+=H[k];n++});const h=s/n;eachCell(x,z,r*1.6,(k,d)=>{H[k]=lerp(h,H[k],smooth(r,r*1.6,d))})}
  NAT.set(H);
  // livelletta: segue il terreno, taglia i dossi e scavalca i fossi
@@ -59,6 +63,24 @@ export function buildTerrain(){
   if(half>0&&Math.hypot(x-mid.x,z-mid.z)<half+80&&Math.abs(inT)<half){if(d<12)h=ty}
   else{const e=Math.max(0,d-13);if(h>ty)h=Math.min(h,ty+e*1.15);else if(ty-h<7.5)h=Math.max(h,ty-e*.6)}H[k]=h}
 }
+// quota esatta della maglia disegnata (stessi triangoli del terreno fitto)
+export function suolo(x,z){const u=clamp((x-X0)/CELL,0,NX-1.001),v=clamp((z-Z0)/CELL,0,NZ-1.001),i=u|0,j=v|0,f=u-i,g=v-j,k=j*NX+i,a=H[k],b=H[k+1],c=H[k+NX],e=H[k+NX+1];return f+g<1?a+f*(b-a)+g*(c-a):e+(1-f)*(c-e)+(1-g)*(b-e)}
+// ogni strada vera riceve una livelletta dolce: niente gradoni sotto le ruote
+function stradeNelTerreno(){const SW=new Float32Array(NX*NZ),SY=new Float32Array(NX*NZ),D=new Float32Array(NX*NZ).fill(99);
+ for(const q of REAL.roads){if(q.br)continue;const P=[];for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/5));for(let j=0;j<n;j++)P.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}P.push(q.p[q.p.length-1]);if(!P.some(p=>inside(p[0],p[1])))continue;
+  let y=P.map(p=>hAt(p[0],p[1]));for(let t=0;t<2;t++)y=y.map((_,i)=>{const r=Math.min(6,i,y.length-1-i);let s=0;for(let k=-r;k<=r;k++)s+=y[i+k];return s/(2*r+1)});
+  P.forEach((p,i)=>{if(!inside(p[0],p[1]))return;eachCell(p[0],p[1],q.w/2+12,(k,d)=>{const e=Math.max(0,d-q.w/2),w=1/(1+e*e);SW[k]+=w;SY[k]+=w*y[i];if(e<D[k])D[k]=e})})}
+ for(let k=0;k<H.length;k++)if(SW[k])H[k]=lerp(SY[k]/SW[k],H[k],smooth(6,12,D[k]))}
+// aeroporto ed eliporto: il campo libero più piano, lontano da case, strade, fossi e binari
+export const AERO={x:0,z:0,a:0,y:0,L:1050,W:150,ok:0},ELIP={x:0,z:0,y:0,ok:0};
+export const inAero=(x,z,m=0)=>{const c=Math.cos(AERO.a),s=Math.sin(AERO.a),u=(x-AERO.x)*c+(z-AERO.z)*s,v=-(x-AERO.x)*s+(z-AERO.z)*c;return AERO.ok&&Math.abs(u)<AERO.L/2+m&&Math.abs(v)<AERO.W/2+m||ELIP.ok&&Math.hypot(x-ELIP.x,z-ELIP.z)<30+m};
+function cercaCampi(){const O=new Uint8Array(NX*NZ),seg=(p,r)=>{for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/8));for(let j=0;j<=n;j++)eachCell(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,r,k=>O[k]=1)}};
+ for(const b of REAL.b)eachCell(b.x??b.p[0][0],b.z??b.p[0][1],26,k=>O[k]=1);for(const q of REAL.roads)seg(q.p,16);for(const w of REAL.water)seg(w.p,40);for(let i=0;i<track.n;i+=4)eachCell(track.x[i],track.z[i],75,k=>O[k]=1);
+ const at2=(x,z)=>{const i=Math.round((x-X0)/CELL),j=Math.round((z-Z0)/CELL);return i<2||j<2||i>NX-3||j>NZ-3?-1:j*NX+i};
+ let B=1e9;for(let x=X0+500;x<X0+NX*CELL-500;x+=70)for(let z=Z0+500;z<Z0+NZ*CELL-500;z+=70){if(O[at2(x,z)])continue;for(let q=0;q<9;q++){const a=q*Math.PI/9,c=Math.cos(a),s=Math.sin(a);let lo=1e9,hi=-1e9,bad=0;for(let u=-540;u<=540&&bad<3;u+=36)for(const v of[-80,-27,27,80]){const k=at2(x+u*c-v*s,z+u*s+v*c);if(k<0){bad=99;break}bad+=O[k]+(WOOD[k]>100?.25:0);lo=Math.min(lo,H[k]);hi=Math.max(hi,H[k])}if(bad>=3)continue;const sc=(hi-lo)*7+Math.hypot(x+430,z-1700)/90+bad*6;if(sc<B){B=sc;Object.assign(AERO,{x,z,a,ok:1})}}}
+ if(AERO.ok){const c=Math.cos(AERO.a),s=Math.sin(AERO.a),V=[];eachCell(AERO.x,AERO.z,640,k=>{const X=X0+k%NX*CELL-AERO.x,Z=Z0+(k/NX|0)*CELL-AERO.z,u=X*c+Z*s,v=-X*s+Z*c,d=Math.hypot(Math.max(0,Math.abs(u)-AERO.L/2-12),Math.max(0,Math.abs(v)-AERO.W/2-6));V.push([k,d])});let t=0,n=0;for(const[k,d]of V)if(d==0){t+=H[k];n++}AERO.y=t/n;for(const[k,d]of V)if(d<80)H[k]=lerp(AERO.y,H[k],smooth(0,80,d))}
+ B=1e9;for(let x=-1500;x<700;x+=30)for(let z=900;z<2300;z+=30){let lo=1e9,hi=-1e9,bad=0;for(let u=-28;u<=28;u+=14)for(let v=-28;v<=28;v+=14){const k=at2(x+u,z+v);bad+=O[k]+(WOOD[k]>100?1:0);lo=Math.min(lo,H[k]);hi=Math.max(hi,H[k])}if(bad)continue;const sc=(hi-lo)*30+Math.hypot(x+480,z-1840)/6;if(sc<B){B=sc;Object.assign(ELIP,{x,z,ok:1})}}
+ if(ELIP.ok){ELIP.y=hAt(ELIP.x,ELIP.z);eachCell(ELIP.x,ELIP.z,46,(k,d)=>H[k]=lerp(ELIP.y,H[k],smooth(24,46,d)))}}
 export function eachCell(x,z,r,f){const i0=Math.max(0,Math.ceil((x-r-X0)/CELL)),i1=Math.min(NX-1,Math.floor((x+r-X0)/CELL)),j0=Math.max(0,Math.ceil((z-r-Z0)/CELL)),j1=Math.min(NZ-1,Math.floor((z+r-Z0)/CELL));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(X0+i*CELL-x,Z0+j*CELL-z);if(d<=r)f(j*NX+i,d)}}
 export const TOWNS=[];
 // ciglio delle rupi, ricalcato da mappa e foto: salto in metri, punto interno (lato alto), tracciato

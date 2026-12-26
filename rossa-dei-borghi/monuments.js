@@ -38,7 +38,7 @@ export const LANDMARKS=[
 const LM=id=>LANDMARKS.find(l=>l.id==id);
 export function buildMonuments(m,rot){const G=new THREE.Group(),r=rng(4),put=b=>{const g=b.build();G.add(g);return g};
  {// Acquedotto di Nepi: due ordini, piloni intonacati con cantonali di tufo, ghiere e cornici, sommità in piano
-  const pts=[[-2715,2475],[-2640,2575],[-2645,2632]],cg=hAt(-2640,2575),top=Math.max(cg+22.5,hAt(-2715,2475)+5.5),yS=top-11.4;
+  const pts=[[-2742,2443],[-2640,2575],[-2645,2632]],cg=hAt(-2640,2575),top=Math.max(cg+22.5,hAt(-2715,2475)+7),yS=top-11.4;
   const ring=(r,w,d)=>{const s=new THREE.Shape();s.absarc(0,0,r+w,0,Math.PI,false);s.lineTo(-r,0);s.absarc(0,0,r,Math.PI,0,true);s.lineTo(r+w,0);const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:16});g.translate(0,0,-d/2);return g};
   for(let k=0;k<2;k++){const[a,c]=[pts[k],pts[k+1]],L=Math.hypot(c[0]-a[0],c[1]-a[1]),dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,b=new Builder(m).at((a[0]+c[0])/2,0,(a[1]+c[1])/2,-Math.atan2(dz,dx)),bays=[],W=9.4;
    const u=(p,q)=>{const n=Math.max(1,Math.round((q-p)/W));for(let i=0;i<n;i++)bays.push([p+(q-p)*i/n,p+(q-p)*(i+1)/n,0])};
@@ -48,7 +48,7 @@ export function buildMonuments(m,rot){const G=new THREE.Group(),r=rng(4),put=b=>
    const pier=(x,w,d,y0,y1)=>{b.box('acqI',w,y1-y0,d,x,y0,0);let n=0;for(let y=y0+(y1-y0)%.5;y<y1-.2;y+=.5,n++)for(const sx of[-1,1])for(const sz of[-1,1]){const lw=n%2?.95:.55,ld=n%2?.55:.95;b.box('acqT',lw,.44,.07,x+sx*(w/2-lw/2+.03),y,sz*(d/2+.01));b.box('acqT',.07,.44,ld,x+sx*(w/2+.01),y,sz*(d/2-ld/2+.03))}};
    const band=(x,w,d,y,h=.38)=>b.box('acqT',w,h,d,x,y,0);
    for(const[p,q,rail]of bays){const x=(p+q)/2-L/2,w=q-p,g=Math.max(gy(p+1.5),gy((p+q)/2),gy(q-1.5)),lo=Math.min(gy(p),gy((p+q)/2),gy(q))-3,ow=rail?14:w*.6,cr=yS-1.15,sp=cr-ow/2;
-    if(cr-g>2.6)wallX(x,w,lo,yS,3.9,[[0,ow,g-.6,Math.max(sp,g+.2)]]);else b.box('acqI',w,yS-lo,3.9,x,lo,0);
+    if(k&&cr-g>2.6)wallX(x,w,lo,yS,3.9,[[0,ow,g-.6,Math.max(sp,g+.2)]]);else b.box('acqI',w,yS-lo,3.9,x,lo,0);
     const n=rail?2:1,uw=rail?5.4:w*.56,us=top-2.1-uw/2,yb=Math.max(yS,g+.4);wallX(x,w,yS,top,2.7,us-yb>.4?Array.from({length:n},(_,i)=>[(i-(n-1)/2)*w/n,uw,yb+.02,us]):[]);if(rail)pier(x,2.7,3.9,yS,top-3.2);
     band(x,w,4.4,yS-.2,.42)}
    const P=[...bays.map(v=>v[0]),L];P.forEach((e,i)=>{if(k&&!i)return;const x=e-L/2,G=gy(e)-3,big=!i||i==P.length-1?.6:0,w=3.5+big;if(yS-G>4){pier(x,w,5.8+big,G,yS);band(x,w+.5,6.4+big,Math.max(G+3.6,yS-5));band(x,w+.6,6.5+big,yS-.25,.5);b.box('acqI',w+.7,3.9,6.6+big,x,G,0)}pier(x,2.9+big,4.5+big,Math.max(yS,G),top-3.1);band(x,3.3+big,5+big,top-6.6);for(const z of[-1,1]){const c=new THREE.BoxGeometry(2.9+big,.3,2.4);c.rotateX(z*.95);b.add('acqT',c,x,top-2.4,z*1.75)}});
@@ -97,7 +97,8 @@ export function buildMonuments(m,rot){const G=new THREE.Group(),r=rng(4),put=b=>
   {const l=new Builder(m).at(0,0,0);for(let zz=1916.5;zz<1990;zz+=2.9)if(Math.abs(zz-1948)>4)l.box('marmo',4.6,.03,.11,-561.6,hAt(-561.6,zz)+.08,zz);for(let i=0;i<6;i++)l.box('marmo',.5,.03,3.2,-586+i*1,hAt(-583,1951)+.09,1951);put(l)}
   // piazza: auto in sosta e lampioni
   const a=new Builder(m).at(0,0,0),col=['rosso','bianco','ferro','bianco','vetro','ferro','rosso','bianco'];let q=0;for(let zz=1918;zz<1988;zz+=2.9){if(Math.abs(zz-1948)<5||r()<.14)continue;const xx=-561.5,yy=hAt(xx,zz)+.05,mt=col[q++%8],an=.04+(r()-.5)*.1;{const ex=(M,P,w)=>{const s=new THREE.Shape();s.moveTo(...P[0]);s.splineThru(P.slice(1).map(p=>new THREE.Vector2(...p)));const g=new THREE.ExtrudeGeometry(s,{depth:w-.16,bevelEnabled:true,bevelSize:.07,bevelThickness:.08,bevelSegments:2,curveSegments:16});g.translate(0,0,-(w-.16)/2);a.add(M,g,xx,yy,zz,an)};ex(mt,[[-1.95,.28],[-2,.62],[-1.86,.9],[-1.1,1],[0,1.02],[1.55,.98],[1.95,.88],[2,.5],[1.92,.28],[0,.26],[-1.95,.28]],1.66);ex('vetro',[[-1.25,.9],[-.55,1.4],[.2,1.47],[1.05,1.42],[1.7,.95],[0,.9],[-1.25,.9]],1.42);a.box(mt,1.25,.06,1.3,xx+.3,yy+1.46,zz,an);for(const v of[-.55,.55]){a.box('marmo',.06,.14,.3,xx-1.98,yy+.66,zz+v,an);a.box('rosso',.06,.14,.26,xx+1.98,yy+.72,zz+v,an)}}for(const u of[-1.25,1.25])for(const v of[-.72,.72]){const w=new THREE.CylinderGeometry(.31,.31,.2,12);w.rotateX(Math.PI/2);a.add('buio',w,xx+u,yy+.31,zz+v)}}
-  for(const[xx,zz]of[[-588,1950],[-586,1968],[-583,1986],[-566,1989],[-590,1930]]){const yy=hAt(xx,zz);a.cyl('ferro',.07,.14,3.6,xx,yy,zz,8);a.box('vetro',.34,.45,.34,xx,yy+3.6,zz);a.cone('ferro',.32,.25,xx,yy+4.05,zz,6)}put(a)}
+  put(a).name='autoPiazza';const la=new Builder(m).at(0,0,0);
+  for(const[xx,zz]of[[-588,1950],[-586,1968],[-583,1986],[-566,1989],[-590,1930]]){const yy=hAt(xx,zz);la.cyl('ferro',.07,.14,3.6,xx,yy,zz,8);la.box('vetro',.34,.45,.34,xx,yy+3.6,zz);la.cone('ferro',.32,.25,xx,yy+4.05,zz,6)}put(la)}
  {// Duomo di Civita Castellana: mattone bruno, rosone, campanile romanico a sinistra, portico cosmatesco su gradinata
   const x=LM('duomo').x,z=LM('duomo').z,b=new Builder(m).at(x,hAt(x,z)-1,z,rot.duomo);b.box('mattone',21,14.5,44,0,0,-6);b.gable('coppi','mattone',21,5.4,44,0,14.5,-6);for(const s of[-1,1]){b.box('mattone',8,9.5,40,s*14,0,-8);const g=new THREE.BoxGeometry(9.2,.3,40.6);g.rotateZ(-s*.32);b.add('coppi',g,s*14,11,-8)}
   for(let i=0;i<8;i++)b.box('selciato',42-i*.2,.2,12-i*.75,0,1+i*.2,23.5-i*.38);

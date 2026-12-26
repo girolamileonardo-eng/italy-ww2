@@ -27,7 +27,7 @@ h1,h2,b{font-family:"Barlow Condensed",sans-serif;line-height:.95;margin:0}
 @media(max-width:700px){#menu{background:linear-gradient(0deg,rgba(38,8,11,.9),rgba(38,8,11,.55) 50%,transparent 80%)}#menu p{font-size:16px}}
 </style>
 <section class="s" id="menu"><div class="in"><h1>La Rossa dei Borghi</h1><p>Guida il treno rosso da Nepi a Civita Castellana, passando per Castel Sant'Elia: forre, viadotti e centri storici, senza limiti di velocità: fino a 550 km/h.</p>
-<div class="row"><button class="p" id="go">Parti da Nepi</button><button id="zo" style="min-height:56px">Esplora le zone</button></div>
+<div class="row"><button class="p" id="gl">Giro libero e guerra</button><button id="go" style="min-height:56px">Guida il treno</button><button id="zo" style="min-height:56px">Esplora le zone</button></div>
 <div class="row" role="group" aria-label="Ora del giorno"><button data-ora="giorno">Giorno</button><button data-ora="tramonto">Tramonto</button><button data-ora="notte">Notte</button></div>
 <div class="row"><label for="grafica">Grafica</label><select id="grafica"><option value="alta">Alta</option><option value="media">Media</option><option value="leggera">Leggera</option></select><button id="bm">Audio acceso</button><b id="best" style="font-size:18px"></b></div>
 <small>Edifici, strade e fossi: © OpenStreetMap contributors. Rilievo: Terrain Tiles (Mapzen, SRTM, EU-DEM). Linea e treno sono di fantasia; altezze e facciate delle case sono ricostruite.</small></div></section>
@@ -66,7 +66,7 @@ h1,h2,b{font-family:"Barlow Condensed",sans-serif;line-height:.95;margin:0}
 #rp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:16px 28px 0}#rp figure{margin:0;font-size:14px}#rp img{width:100%;aspect-ratio:1.5;object-fit:cover;display:block}#end .row{padding:14px 28px 24px}
 </style>
 <section class="s" id="end"><div class="e"><header><div><h2 id="rt"></h2><span id="rb"></span></div><b id="rs"></b></header><ul id="rr"></ul><div id="rp"></div><div class="row"><button class="p" id="again">Rifai la corsa</button><button id="home">Torna al menu</button></div></div></section>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","./world.js":"./world.js?v=10","./geo.js":"./geo.js?v=10","./tex.js":"./tex.js?v=10","./monuments.js":"./monuments.js?v=10","./train.js":"./train.js?v=10","./real.js":"./real.js?v=10","./towns.js":"./towns.js?v=10"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","./world.js":"./world.js?v=11","./geo.js":"./geo.js?v=11","./tex.js":"./tex.js?v=11","./monuments.js":"./monuments.js?v=11","./train.js":"./train.js?v=11","./real.js":"./real.js?v=11","./towns.js":"./towns.js?v=11","./libero.js":"./libero.js?v=11","./mezzi.js":"./mezzi.js?v=11"}}</script>
 <script>setTimeout(()=>{if(!window.READY&&document.getElementById('lt')?.textContent=='Carico il territorio…')document.getElementById('lt').textContent='Ci sta mettendo più del previsto: controlla la connessione e ricarica la pagina.'},45000)</script>
-<script type="module" src="./game.js?v=10"></script>
+<script type="module" src="./game.js?v=11"></script>
 </body></html>
