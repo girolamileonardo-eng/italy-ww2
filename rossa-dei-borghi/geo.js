@@ -135,7 +135,7 @@ export const inAccesso=(x,z,m)=>inAuto(x,z,m)||inLeo(x,z)||STAZ.some(S=>{if(Math
 // ogni strada vera riceve una livelletta dolce: niente gradoni sotto le ruote
 function stradeNelTerreno(){const SW=new Float32Array(NX*NZ),SY=new Float32Array(NX*NZ),D=new Float32Array(NX*NZ).fill(99);
  for(const q of[...REAL.roads,{w:6,p:ROMANORD,lu:1}]){if(q.br)continue;const P=[];for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/5));for(let j=0;j<n;j++)P.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}P.push(q.p[q.p.length-1]);if(!P.some(p=>inside(p[0],p[1])))continue;
-  let y=P.map(p=>hAt(p[0],p[1]));for(let t=0;t<2;t++)y=y.map((_,i)=>{const r=Math.min(q.lu?26:6,i,y.length-1-i);let s=0;for(let k=-r;k<=r;k++)s+=y[i+k];return s/(2*r+1)});
+  let y=P.map(p=>hAt(p[0],p[1]));for(let t=0;t<2;t++)y=y.map((_,i)=>{const r=Math.min(q.lu?26:q.leo&&q.w==10?46:6,i,y.length-1-i);let s=0;for(let k=-r;k<=r;k++)s+=y[i+k];return s/(2*r+1)});
   P.forEach((p,i)=>{if(!inside(p[0],p[1]))return;eachCell(p[0],p[1],q.w/2+12,(k,d)=>{const e=Math.max(0,d-q.w/2),w=1/(1+e*e);SW[k]+=w;SY[k]+=w*y[i];if(e<D[k])D[k]=e})})}
  for(let k=0;k<H.length;k++)if(SW[k])H[k]=lerp(SY[k]/SW[k],H[k],smooth(6,12,D[k]))}
 // aeroporto ed eliporto: il campo libero più piano, lontano da case, strade, fossi e binari
