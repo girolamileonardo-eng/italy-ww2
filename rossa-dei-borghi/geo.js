@@ -67,29 +67,54 @@ export function buildTerrain(){
  for(const q of RUPI)for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);q.sg??=Math.sign(((q.c[0]-a[0])*dz-(q.c[1]-a[1])*dx))}
  {const best=new Map();for(const q of RUPI){for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);eachCell((a[0]+b[0])/2,(a[1]+b[1])/2,l/2+150,k=>{const x=X0+k%NX*CELL,z=Z0+(k/NX|0)*CELL,t=((x-a[0])*dx+(z-a[1])*dz)/(l*l),u=clamp(t,0,1),d=Math.hypot(x-a[0]-dx*u,z-a[1]-dz*u);const o=best.get(k);if(o&&o[0]<=d)return;const side=Math.sign((x-a[0])*dz-(z-a[1])*dx)*(q.c[0]!=null?q.sg:1),end=(i==1&&t<0||i==q.p.length-1&&t>1)?smooth(60,0,d):1;best.set(k,[d,side,q.d*end])})}}
   for(const[k,[d,s,D]]of best)if(s<0)H[k]-=D*smooth(0,7,d)*(1-smooth(35,150,d));else H[k]+=1.5*(1-smooth(0,30,d))}
- accessi();stradeNelTerreno();cercaCampi();
+ aggiusta();sgombra();accessi();stradeNelTerreno();cercaCampi();
  for(const[x,z,r]of[[-275,1985,27],[2814,-2225,34],[2600,-2330,56],[-2540,2846,44]]){let s=0,n=0;eachCell(x,z,r*.7,k=>{s+=H[k];n++});const h=s/n;eachCell(x,z,r*1.6,(k,d)=>{H[k]=lerp(h,H[k],smooth(r,r*1.6,d))})}
  NAT.set(H);
  // livelletta: segue il terreno, taglia i dossi e scavalca i fossi
  for(const kk of NOMI){usa(kk);const T=track;let y=[];for(let i=0;i<T.n;i++)y.push(REAL.h(T.x[i],T.z[i]));for(let p=0;p<3;p++){const o=new Array(T.n),R=105,pre=[0];for(let i=0;i<T.n;i++)pre.push(pre[i]+y[i]);for(let i=0;i<T.n;i++){const r=Math.min(R,i,T.n-1-i);o[i]=(pre[i+r+1]-pre[i-r])/(2*r+1)}y=o}T.y=TR[kk].t.y=y.map(v=>v+3.2);}
  // in stazione tutti i binari stanno alla stessa quota
  for(const S of STAZ){const P=S.m.map(([k,i])=>({t:TR[k].t,c:TR[k].st[i].s}));const y0=P.reduce((a,p)=>a+p.t.y[Math.min(p.t.n-1,p.c/2|0)],0)/P.length;for(const p of P)for(let i=0;i<p.t.n;i++){const d=Math.abs(i*2-p.c);if(d<620)p.t.y[i]=lerp(y0,p.t.y[i],smooth(170,620,d))}S.y=y0}
+ incroci();const SOTTO=new Set();for(const q of INCR)if(q.t=='u')eachCell(q.x,q.z,19,k=>SOTTO.add(k));
  for(const kk of NOMI){usa(kk);const T=track,TL=new Float32Array(NX*NZ).fill(999);
  const TY=new Float32Array(NX*NZ);for(let i=0;i<T.n;i+=2)eachCell(T.x[i],T.z[i],72,(k,d)=>{if(d<TL[k]){TL[k]=d;TY[k]=T.y[i]}});
  let best=0,a=-1;tunnel[0]=tunnel[1]=0;for(let i=0;i<=T.n;i++){const on=i<T.n&&natAt(T.x[i],T.z[i])>T.y[i]+11.5;if(on&&a<0)a=i;if(!on&&a>=0){if(i-a>best&&i-a>25){best=i-a;tunnel[0]=a*2;tunnel[1]=(i-1)*2}a=-1}}
  const mid=at((tunnel[0]+tunnel[1])/2,0,0),half=(tunnel[1]-tunnel[0])/2;
  for(let k=0;k<H.length;k++)if(TL[k]<71){const d=TL[k],ty=TY[k]-.75;let h=H[k];const i=k%NX,j=(k/NX)|0,x=X0+i*CELL,z=Z0+j*CELL,inT=((x-mid.x)*mid.tx+(z-mid.z)*mid.tz);
   if(half>0&&Math.hypot(x-mid.x,z-mid.z)<half+80&&Math.abs(inT)<half){if(d<12)h=ty}
-  else{const e=Math.max(0,d-13);if(h>ty)h=Math.min(h,ty+e*1.15);else if(ty-h<7.5)h=Math.max(h,ty-e*.6)}H[k]=h}
+  else{const e=Math.max(0,d-13);if(h>ty)h=Math.min(h,ty+e*1.15);else if(ty-h<7.5&&!SOTTO.has(k))h=Math.max(h,ty-e*.6)}H[k]=h}
   TR[kk].tun=[tunnel[0],tunnel[1]];for(let k=0;k<TL.length;k++)if(TL[k]<TD[k])TD[k]=TL[k]}
  // terrapieno e piazzale: in stazione niente vuoti tra i binari e niente scalini all'ingresso
  for(const S of STAZ){const D=new Map();for(const[k,i]of S.m){usa(k);const c=TR[k].st[i].s;for(let s=c-150;s<=c+150;s+=6){const p=at(s),e=smooth(105,150,Math.abs(s-c))*7;eachCell(p.x,p.z,60,(q,d)=>{d+=e*4;if(d<(D.get(q)??99))D.set(q,d)})}}
   for(const[q,d]of D){const ty=S.y-.75;if(d<17)H[q]=ty;else H[q]=Math.max(H[q],ty-(d-17)*.55)}
-  eachCell(S.x,S.z,62,(q,d)=>{if((D.get(q)??99)<13)return;H[q]=lerp(S.y-.6,H[q],smooth(20,60,d))})}
+  eachCell(S.x,S.z,72,(q,d)=>{if((D.get(q)??99)<13)return;H[q]=lerp(S.y-.6,H[q],smooth(30,70,d))})}
+ rampe();
  usa('valle');
 }
 // quota esatta della maglia disegnata (stessi triangoli del terreno fitto)
 export function suolo(x,z){const u=clamp((x-X0)/CELL,0,NX-1.001),v=clamp((z-Z0)/CELL,0,NZ-1.001),i=u|0,j=v|0,f=u-i,g=v-j,k=j*NX+i,a=H[k],b=H[k+1],c=H[k+NX],e=H[k+NX+1];return f+g<1?a+f*(b-a)+g*(c-a):e+(1-f)*(c-e)+(1-g)*(b-e)}
+// il tracciato si sposta di lato dove correrebbe sopra una strada o addosso alle case (percorso di costo minimo)
+function aggiusta(){const Q=24,RS=new Map(),BS=new Map(),kk=(x,z)=>Math.floor(x/Q)*100003+Math.floor(z/Q),put=(M,x,z,v)=>{const k=kk(x,z);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v)},vic=(M,x,z,f)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const l=M.get(kk(x+i*Q,z+j*Q));if(l)for(const v of l)f(v,Math.hypot(v[0]-x,v[1]-z))}};
+ const linea=(M,p,w,st)=>{for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.1)continue;const ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l;for(let s=0;s<l;s+=st)put(M,a[0]+ux*s,a[1]+uz*s,[a[0]+ux*s,a[1]+uz*s,ux,uz,w])}};
+ for(const q of REAL.roads)linea(RS,q.p,q.w,6);linea(RS,ROMANORD,10,6);for(const b of REAL.b)linea(BS,[...b.p,b.p[0]],0,7);
+ const altri=new Map(),NO=12,PO=5,PS=12;for(const k of['valle','civ','cse','nepi']){const L=TR[k],t=L.t,m=Math.floor((t.n-1)/PS)+1,W=2*NO+1,D=new Float32Array(m*W).fill(1e9),P=new Int8Array(m*W);
+  for(let j=0;j<m;j++){const i=j*PS,s=i*2,fisso=j<3||j>m-4||L.st.some(o=>Math.abs(o.s-s)<340),h0=REAL.h(t.x[i],t.z[i]);for(let a=0;a<W;a++){const o=(a-NO)*PO;if(fisso&&o)continue;const x=t.x[i]-t.tz[i]*o,z=t.z[i]+t.tx[i]*o;let c=Math.abs(o)*.07;if(!fisso){c+=Math.abs(REAL.h(x,z)-h0)*.9;let cr=0,cb=0,cl=0;vic(RS,x,z,(v,d)=>{const R=v[4]/2+12;if(d<R&&Math.abs(v[2]*t.tx[i]+v[3]*t.tz[i])>.72)cr=Math.max(cr,1.3-d/R)});vic(BS,x,z,(v,d)=>{if(d<19)cb=Math.max(cb,1.2-d/19)});vic(altri,x,z,(v,d)=>{if(d<24)cl=Math.max(cl,1.2-d/24)});c+=cr*60+cb*60+cl*60}
+    let b=1e9,q=0;if(!j)b=0;else for(let e=-1;e<2;e++)if(a+e>=0&&a+e<W){const v=D[(j-1)*W+a+e]+(e?9:0);if(v<b){b=v;q=e}}D[j*W+a]=b+c;P[j*W+a]=q}}
+  let a=NO,o=new Array(m);for(let j=m-1;j>=0;j--){o[j]=(a-NO)*PO;a+=P[j*W+a]}for(let v=0;v<3;v++)o=o.map((_,j)=>{let s=0,n=0;for(let e=-2;e<=2;e++)if(j+e>=0&&j+e<m){s+=o[j+e];n++}return s/n});
+  const cen=L.st.map(s=>{const i=Math.min(t.n-1,s.s/2|0);return[t.x[i],t.z[i]]}),pt=[];for(let i=0;i<t.n;i++){const f=Math.min(m-1.001,i/PS),j=f|0,v=lerp(o[j],o[Math.min(m-1,j+1)],f-j);pt.push([t.x[i]-t.tz[i]*v,t.z[i]+t.tx[i]*v])}
+  const T={ds:2,x:[],y:[],z:[],tx:[],tz:[],n:0};let acc=0,nx=0;for(let i=1;i<pt.length;i++){const A=pt[i-1],B=pt[i],l=Math.hypot(B[0]-A[0],B[1]-A[1]);while(nx<=acc+l){const f=(nx-acc)/l;T.x.push(lerp(A[0],B[0],f));T.z.push(lerp(A[1],B[1],f));nx+=2}acc+=l}
+  T.n=T.x.length;T.len=(T.n-1)*2;for(let i=0;i<T.n;i++){const A=Math.max(0,i-1),B=Math.min(T.n-1,i+1),dx=T.x[B]-T.x[A],dz=T.z[B]-T.z[A],l=Math.hypot(dx,dz);T.tx.push(dx/l);T.tz.push(dz/l)}
+  L.t=T;L.st.forEach((s,i)=>s.s=vicino(T,...cen[i])[1]*2);for(let i=0;i<T.n;i+=3)put(altri,T.x[i],T.z[i],[T.x[i],T.z[i]])}usa('valle')}
+// nessuna strada passa in mezzo ai binari di una stazione
+function sgombra(){const Z=STAZ.map(S=>{const[k,i]=S.m[0],T=TR[k].t,q=Math.min(T.n-1,TR[k].st[i].s/2|0),x=T.x[q],z=T.z[q],tx=T.tx[q],tz=T.tz[q];let a=0,b=0;for(const[k2,i2]of S.m){const U=TR[k2].t,j=Math.min(U.n-1,TR[k2].st[i2].s/2|0),v=-(U.x[j]-x)*tz+(U.z[j]-z)*tx;a=Math.min(a,v);b=Math.max(b,v)}return{x,z,tx,tz,a:a-14,b:b+14}}),den=(x,z)=>Z.some(q=>{const dx=x-q.x,dz=z-q.z,u=dx*q.tx+dz*q.tz,v=-dx*q.tz+dz*q.tx;return Math.abs(u)<132&&v>q.a&&v<q.b});
+ const N=[];for(const r of REAL.roads){if(!Z.some(q=>r.p.some((p,i)=>i&&Math.hypot((p[0]+r.p[i-1][0])/2-q.x,(p[1]+r.p[i-1][1])/2-q.z)<200+Math.hypot(p[0]-r.p[i-1][0],p[1]-r.p[i-1][1])/2))){N.push(r);continue}let c=[];const fine=()=>{if(c.length>1)N.push({...r,p:c});c=[]};r.p.forEach((p,i)=>{if(i){const a=r.p[i-1],l=Math.hypot(p[0]-a[0],p[1]-a[1]),n=Math.ceil(l/6);for(let j=1;j<n;j++){const q=[a[0]+(p[0]-a[0])*j/n,a[1]+(p[1]-a[1])*j/n];if(den(...q))fine();else c.push(q)}}if(den(...p))fine();else c.push(p)});fine()}REAL.roads.length=0;REAL.roads.push(...N)}
+// incroci tra binari e strade: a raso con le sbarre, strada sul ponte, oppure strada sotto il viadotto
+export const INCR=[];
+function incroci(){for(const k of NOMI){const T=TR[k].t,M=new Map(),c=(x,z)=>Math.floor(x/16)*100003+Math.floor(z/16);for(let i=0;i<T.n;i+=2){const q=c(T.x[i],T.z[i]);let l=M.get(q);if(!l)M.set(q,l=[]);l.push(i)}
+  const lat=(x,z)=>{let b=196,j=-1;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(const i of M.get(c(x+u*16,z+v*16))||[]){const d=(T.x[i]-x)**2+(T.z[i]-z)**2;if(d<b){b=d;j=i}}return j<0?null:[-(x-T.x[j])*T.tz[j]+(z-T.z[j])*T.tx[j],j]};
+  for(const r of REAL.roads){if(r.br)continue;for(let i=1;i<r.p.length;i++){const[a,b]=[r.p[i-1],r.p[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.2)continue;const n=Math.ceil(l/4);let pr=null;for(let j=0;j<=n;j++){const x=a[0]+(b[0]-a[0])*j/n,z=a[1]+(b[1]-a[1])*j/n,e=lat(x,z);if(e&&pr&&e[0]*pr[0]<=0&&Math.abs(e[0]-pr[0])<9){const f=Math.abs(pr[0])/(Math.abs(pr[0])+Math.abs(e[0])||1),X=lerp(pr[2],x,f),Z=lerp(pr[3],z,f),s=e[1]*2,ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l,ty=T.y[e[1]],dy=hAt(X,Z)-ty,t=dy>5.6?'o':dy<-6.3?'u':'l',g=INCR.find(q=>q.k==k&&Math.hypot(q.x-X,q.z-Z)<13);if(g){if(r.w>g.w)Object.assign(g,{w:r.w,ux,uz})}else if(inside(X,Z)&&!TR[k].st.some(o=>Math.abs(o.s-s)<128))INCR.push({k,s,x:X,z:Z,ux,uz,w:r.w,ty,t,sn:Math.abs(ux*T.tz[e[1]]-uz*T.tx[e[1]])})}pr=e&&[...e,x,z]}}}}}
+// ai passaggi a livello la strada sale o scende dolcemente fino alla quota dei binari
+function rampe(){const L=INCR.filter(q=>q.t=='l'),SW=new Float32Array(NX*NZ),SY=new Float32Array(NX*NZ),D=new Float32Array(NX*NZ).fill(99);for(const r of REAL.roads){if(r.br)continue;for(let i=1;i<r.p.length;i++){const[a,b]=[r.p[i-1],r.p[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/5));for(let j=0;j<=n;j++){const x=a[0]+(b[0]-a[0])*j/n,z=a[1]+(b[1]-a[1])*j/n;let q=null,bd=74;for(const c of L){const d=Math.hypot(c.x-x,c.z-z);if(d<bd){bd=d;q=c}}if(!q||!inside(x,z))continue;const y=lerp(q.ty-.32,NAT[0]!==undefined?natAt(x,z):hAt(x,z),smooth(8,72,bd));eachCell(x,z,r.w/2+11,(k,d)=>{const e=Math.max(0,d-r.w/2),w=1/(1+e*e);SW[k]+=w;SY[k]+=w*y;if(e<D[k])D[k]=e})}}}
+ for(let k=0;k<H.length;k++)if(SW[k])H[k]=lerp(SY[k]/SW[k],H[k],smooth(5,11,D[k]))}
 // ingresso e strada d'accesso di ogni stazione: dal piazzale alla strada vera più comoda
 function accessi(){for(const S of STAZ){let best=null;for(const[k,i,sd]of S.l){usa(k);const s=TR[k].st[i].s+4,e=at(s,sd*33),c=at(s),ed=at(s,sd*19);let co0=0;for(const b of REAL.b){const d=Math.hypot(b.x-ed.x,b.z-ed.z);if(d<34)co0+=18}
    const V=[];for(const q of REAL.roads){if(q.br||q.acc)continue;for(const v of q.p){const l=Math.hypot(v[0]-e.x,v[1]-e.z);if(l<900&&inside(v[0],v[1]))V.push([l+(q.w<4?60:0)+Math.max(0,Math.abs(hAt(v[0],v[1])-hAt(e.x,e.z))-l*.1)*9,v,l])}}

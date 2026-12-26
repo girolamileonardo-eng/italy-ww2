@@ -1,7 +1,7 @@
 // Giro libero: a piedi, sui mezzi e sui carri nei tre comuni in guerra. Strade vere, dogane, case che crollano.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {suolo,hAt,inside,rng,clamp,lerp,AERO,ELIP,nearestS} from './geo.js';
+import {suolo,hAt,inside,rng,clamp,lerp,AERO,ELIP,nearestS,INCR} from './geo.js';
 import {R as REAL,inPoly} from './real.js';
 import {LISTA,caricaCarri,crea,giraRuote,brucia} from './mezzi.js';
 
@@ -22,7 +22,7 @@ export function libero(X){
   const spingi=(o,r,y)=>{let hit=null;for(let g=0;g<2;g++)for(const[i,j]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const a=cella(o.x+i*r,o.z+j*r);if(!a)continue;for(const s of a){if(s.giu||y>s.top-.4||o.x<s.x0-r||o.x>s.x1+r||o.z<s.z0-r||o.z>s.z1+r)continue;let bd=1e9,bx=0,bz=0;for(let k=0;k<s.p.length;k++){const A=s.p[k],B=s.p[(k+1)%s.p.length],dx=B[0]-A[0],dz=B[1]-A[1],t=clamp(((o.x-A[0])*dx+(o.z-A[1])*dz)/(dx*dx+dz*dz||1),0,1),cx=A[0]+dx*t,cz=A[1]+dz*t,d=Math.hypot(o.x-cx,o.z-cz);if(d<bd){bd=d;bx=cx;bz=cz}}const dentro=inPoly(s.p,o.x,o.z);if(!dentro&&bd>=r)continue;let nx=o.x-bx,nz=o.z-bz,l=Math.hypot(nx,nz)||1e-6;if(dentro){nx=-nx;nz=-nz}o.x=bx+nx/l*r;o.z=bz+nz/l*r;hit=s;o.nx=nx/l;o.nz=nz/l}}return hit};
   // impalcati dei ponti stradali
   const ponti=new Map();
-  const terra=(x,z,y=1e9)=>{let g=suolo(x,z);const P=ponti.get(Math.floor(x/32)*4096+Math.floor(z/32));if(P)for(const s of P){const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz);if(t<-.02||t>1.02||Math.hypot(x-s.a[0]-dx*t,z-s.a[1]-dz*t)>s.w)continue;const h=s.ya+(s.yb-s.ya)*t;if(y>h-2.2)g=Math.max(g,h)}const a=cella(x,z);if(a)for(const s of a)if(!s.giu&&y>=s.top-.7&&s.top>g&&inPoly(s.p,x,z))g=s.top;return g};
+  const terra=(x,z,y=1e9)=>{let g=suolo(x,z);const P=ponti.get(Math.floor(x/32)*4096+Math.floor(z/32));if(P)for(const s of P){const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz);if(t<-.02||t>1.02||Math.hypot(x-s.a[0]-dx*t,z-s.a[1]-dz*t)>s.w)continue;const h=s.ya+(s.yb-s.ya)*t;if(y>h-(s.p||2.2))g=Math.max(g,h)}const a=cella(x,z);if(a)for(const s of a)if(!s.giu&&y>=s.top-.7&&s.top>g&&inPoly(s.p,x,z))g=s.top;return g};
 
   // ================= raggi =================
   const tO=V3(),raggio=(o,d,max,io)=>{let T=max,k=null,ob=null;
@@ -99,7 +99,7 @@ export function libero(X){
     for(const r of REAL.roads){const P=[];for(let i=1;i<r.p.length;i++){const[a,b]=[r.p[i-1],r.p[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/4));for(let j=0;j<n;j++)P.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}P.push(r.p[r.p.length-1]);if(P.length<2||!P.every(p=>inside(p[0],p[1])))continue;
       const Y=P.map(p=>suolo(p[0],p[1])),imp=P.map((p,i)=>r.br?1:0);
       // dove passa la ferrovia in trincea la strada la scavalca
-      P.forEach((p,i)=>{if(imp[i])return;const t=nearestS(p[0],p[1]);if(t.d<30&&X.natAt(p[0],p[1])-Y[i]>4)imp[i]=1});
+      P.forEach((p,i)=>{if(imp[i])return;const t=nearestS(p[0],p[1]);if(t.d<30&&X.natAt(p[0],p[1])-Y[i]>4&&!INCR.some(q=>q.t=='l'&&Math.hypot(q.x-p[0],q.z-p[1])<46))imp[i]=1});
       if(imp.some(v=>v))for(let i=0;i<P.length;i++)if(imp[i]){let j=i;while(j<P.length&&imp[j])j++;const a=Math.max(0,i-1),b=Math.min(P.length-1,j),ya=Y[a],yb=Y[b];for(let k=i;k<j;k++)Y[k]=Math.max(Y[k],lerp(ya,yb,(k-a)/Math.max(1,b-a)));for(let k=Math.max(1,i);k<=Math.min(P.length-1,j);k++){const s={a:P[k-1],b:P[k],ya:Y[k-1]+.12,yb:Y[k]+.12,w:r.w/2+.6},x0=Math.floor(Math.min(s.a[0],s.b[0])/32),x1=Math.floor(Math.max(s.a[0],s.b[0])/32),z0=Math.floor(Math.min(s.a[1],s.b[1])/32),z1=Math.floor(Math.max(s.a[1],s.b[1])/32);for(let u=x0;u<=x1;u++)for(let v=z0;v<=z1;v++){const q=u*4096+v;let l=ponti.get(q);if(!l)ponti.set(q,l=[]);l.push(s)}}i=j}
       const old=vecchio(P[P.length>>1][0],P[P.length>>1][1]),mat=old&&r.w<8?'selc':r.w>=6?'prov':'via',NC=4,hw=r.w/2+(r.w>=6?.6:.25);let u=0;
       for(let c=0;c<P.length-1;c+=30){const fine=Math.min(P.length-1,c+30),pos=[],uv=[];for(let i=c;i<=fine;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l;if(i>c)u+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);for(let k=0;k<=NC;k++){const o=(k/NC*2-1)*hw,x=P[i][0]+nx*o,z=P[i][1]+nz*o,y=imp[i]?Y[i]+.12:suolo(x,z)+.1;pos.push(x,y,z);uv.push(mat=='prov'?k/NC:(o+hw)/4,u/(mat=='prov'?8:4))}}const[o,b]=put(mat,P[c][0],P[c][1],pos,uv),w=NC+1;for(let i=0;i<fine-c;i++)for(let k=0;k<NC;k++){const a=b+i*w+k;o.i.push(a,a+1,a+w,a+1,a+w+1,a+w)}}
@@ -229,7 +229,7 @@ export function libero(X){
       if(m.torre){m.ric=Math.max(0,m.ric-dt);const w=ang(L.cy-m.yaw);if(m.d.fisso){m.tor=clamp(w,-.3,.3);if(!mx&&Math.abs(w)>.3&&Math.abs(m.v)<1)m.yaw+=clamp(w,-1,1)*dt*.8}else m.tor+=clamp(ang(w-m.tor),-2.2*dt,2.2*dt);m.alz+=(clamp(L.cp+.05-m.pitch*Math.cos(m.tor),-.2,.6)-m.alz)*Math.min(1,dt*8);if(clk)spara(m,io)}
       if(m.rott&&io.in===m)io.in=null;return}
     const l=Math.min(1,Math.hypot(mx,my)),cor=K.shift||J.on&&Math.hypot(J.x,J.y)>.92,vm=l?(cor&&!clk?7.2:3)*l:0,dir=L.cy-Math.atan2(mx,my);if(l){io.dir=dir}io.v+=(vm-io.v)*Math.min(1,dt*10);const pun=clk||io.sp>0||L.zoom;io.mira+=((pun?1:0)-io.mira)*Math.min(1,dt*14);io.pit=L.cp;const y=pun?L.cy:l?dir:io.yaw;io.yaw+=ang(y-io.yaw)*Math.min(1,dt*(pun?20:10));io.x+=Math.cos(io.dir||0)*io.v*dt;io.z-=Math.sin(io.dir||0)*io.v*dt;spingi(io,.34,io.y+.4);for(const o of L.mezzi){const dx=io.x-o.p.x,dz=io.z-o.p.z,c=Math.cos(o.yaw),s=-Math.sin(o.yaw);let u=dx*c+dz*s,w=-dx*s+dz*c;if(Math.abs(u)<o.L/2+.3&&Math.abs(w)<o.W/2+.3&&io.y<o.p.y+o.H-.3&&io.y>o.p.y-1.5){if(o.L/2-Math.abs(u)<o.W/2-Math.abs(w))u=Math.sign(u)*(o.L/2+.3);else w=Math.sign(w)*(o.W/2+.3);io.x=o.p.x+u*c-w*s;io.z=o.p.z+u*s+w*c}}
-    const g=terra(io.x,io.z,io.y+.7);if(io.y>g+.06||io.vy>0){io.vy-=15*dt;io.y+=io.vy*dt;if(io.y<=g){if(io.vy<-13)ferisci(io,(-io.vy-12)*9,null);io.y=g;io.vy=0}}else{io.y=g;io.vy=0}if((K[' ']||L.su)&&!io.vy&&io.y<=g+.05)io.vy=5.4;io.ph+=io.v*dt*(cor?1.75:2.7);if(clk){const a=ARMI[io.ar];if(a.a||clk!==2){fuoco();clk=a.a?1:2}}};
+    const g=terra(io.x,io.z,io.y+.7);if(io.y>g+.06||io.vy>0){io.vy-=15*dt;io.y+=io.vy*dt;if(io.y<=g){if(io.vy<-13)ferisci(io,(-io.vy-12)*9,null);io.y=g;io.vy=0}}else{io.y=g>io.y+.12?Math.min(g,io.y+dt*(g-io.y>.5?4.2:6.5)):g;io.vy=0}if((K[' ']||L.su)&&!io.vy&&io.y<=g+.05)io.vy=5.4;io.ph+=io.v*dt*(cor?1.75:2.7);if(clk){const a=ARMI[io.ar];if(a.a||clk!==2){fuoco();clk=a.a?1:2}}};
 
   // ================= telecamera =================
   const cp=V3(),cl=V3();
