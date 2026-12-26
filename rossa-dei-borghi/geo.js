@@ -88,6 +88,8 @@ export function buildTerrain(){
   for(const[q,d]of D){const ty=S.y-.75;if(d<17)H[q]=ty;else H[q]=Math.max(H[q],ty-(d-17)*.55)}
   eachCell(S.x,S.z,72,(q,d)=>{if((D.get(q)??99)<13)return;H[q]=lerp(S.y-.6,H[q],smooth(30,70,d))})}
  rampe();
+ // l'erba non copre mai la massicciata
+ for(const k of NOMI){const L=TR[k],T=L.t;for(let i=0;i<T.n;i+=3){const s=i*2;if(L.tun[1]&&s>L.tun[0]-4&&s<L.tun[1]+4)continue;eachCell(T.x[i],T.z[i],13.5,(q,d)=>{const y=T.y[i]-(d<9?.34:.5);if(H[q]>y)H[q]=y})}}
  usa('valle');
 }
 // quota esatta della maglia disegnata (stessi triangoli del terreno fitto)
