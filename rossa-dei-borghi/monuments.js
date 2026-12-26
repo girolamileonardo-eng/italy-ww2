@@ -38,7 +38,7 @@ export const LANDMARKS=[
  {id:'forte',n:'Forte Sangallo',x:2600,z:-2330,h:14,r:140,a:-.55,el:.3,t:"Disegnato da Antonio da Sangallo il Vecchio, con il mastio ottagonale al centro. Oggi è il museo dell'Agro Falisco. Il capolinea è qui davanti."}];
 const LM=id=>LANDMARKS.find(l=>l.id==id);
 export function buildMonuments(m,rot){const G=new THREE.Group(),r=rng(4),put=b=>{const g=b.build();G.add(g);return g};
- const gira=(id,a,rr,el,h)=>{const l=LM(id);Object.assign(l,{a,r:rr,el,h})};gira('duomo',rot.duomo+.22,58,.02,11.5);gira('basilica',rot.basilica+.3,40,.0,9.5);if(rot.nepi){const n=rot.nepi,l=LM('duomonepi');l.x=n.x;l.z=n.z;l.a=Math.atan2(n.nx,n.nz)-.35}
+ const gira=(id,a,rr,el,h)=>{const l=LM(id);Object.assign(l,{a,r:rr,el,h})};gira('duomo',rot.duomo+.22,58,.02,11.5);gira('basilica',rot.basilica+.3,40,.0,9.5);if(rot.nepi){const n=rot.nepi,l=LM('duomonepi');l.x=n.x;l.z=n.z;l.a=Math.atan2(n.nx,n.nz)+.12;l.r=21;l.h=6.5}
  {// Acquedotto di Nepi: due ordini, piloni intonacati con cantonali di tufo, ghiere e cornici, sommità in piano
   const pts=[[-2742,2443],[-2640,2575],[-2645,2632]],cg=hAt(-2640,2575),top=Math.max(cg+22.5,hAt(-2715,2475)+7),yS=top-11.4;
   const ring=(r,w,d)=>{const s=new THREE.Shape();s.absarc(0,0,r+w,0,Math.PI,false);s.lineTo(-r,0);s.absarc(0,0,r,Math.PI,0,true);s.lineTo(r+w,0);const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:16});g.translate(0,0,-d/2);return g};

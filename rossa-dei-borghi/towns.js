@@ -34,6 +34,7 @@ export function buildTowns({std,grp,W,TX}){
   let H=ch?clamp(6+Math.sqrt(A)*.28,8,15):ind?7.5:f*3.05+r()*.5;if(!ch&&A<38)H=2.9;
   const base=lo-1.5,top=Math.min(hi,lo+3)+H,k=ch?'ch':ind?'ind':f+'|'+tuf,c=new THREE.Color(ind?0xe4e0d8:tuf?pick([0xffffff,0xe9d2b4,0xd8c0a0]):ch?pick([0xf6ead0,0xf2dcb0,0xffffff]):ol>=0?pick(PAL[ol]):pick(NEW));
   cur={p:b.p,x:b.x,z:b.z,top:top+(ind?0:.6),lo,H,A,ch,ind,ol,parti:[],hp:Math.min(480,45+A*.75)};W.edifici.push(cur);
+  if(/Santa Maria Assunta/.test(b.n)&&b.x<-2300)c.set(0xd8ad86);
   const p=areaS(b.p)>0?b.p:b.p.slice().reverse(),P=[],N=[],U=[];
   for(let i=0;i<p.length;i++){const a=p[i],d=p[(i+1)%p.length],dx=d[0]-a[0],dz=d[1]-a[1],l=Math.hypot(dx,dz);if(l<.05)continue;const nx=dz/l,nz=-dx/l;let u0=0,u1=l,v1=top-base;const plain=ch||ind;if(!plain){const m=Math.round(l/2.6);if(m){u0=(r()*4|0)*.25;u1=u0+m*.25}else{u0=.002;u1=.02}v1=1}
    const q=(ya,yb,va,vb)=>{P.push(a[0],ya,a[1],a[0],yb,a[1],d[0],yb,d[1],a[0],ya,a[1],d[0],yb,d[1],d[0],ya,d[1]);for(let j=0;j<6;j++)N.push(nx,0,nz);U.push(u0,va,u0,vb,u1,vb,u0,va,u1,vb,u1,va)},y0=plain?base:top-H;q(y0,top,0,v1);if(y0>base+.05)q(base,y0,.004,.012)}
