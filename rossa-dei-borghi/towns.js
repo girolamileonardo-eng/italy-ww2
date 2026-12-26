@@ -4,7 +4,7 @@ import {hAt,nearestS,rng,clamp,STATIONS} from './geo.js';
 import {R,obb,areaS} from './real.js';
 import {roofG} from './monuments.js';
 // centri antichi: x, z, raggio x, raggio z, quota di case in tufo a vista
-const OLD=[[-2230,2820,480,170,.42],[-430,1890,290,110,.6],[2900,-2350,360,190,.22]];
+const OLD=[[-2230,2820,480,170,.42],[-430,1890,330,125,.55],[2900,-2350,360,190,.22]];
 const PAL=[[0xf0cf9a,0xe9b98c,0xf3e2c0,0xdba679,0xead2a6],[0xefe3cc,0xe6c79a,0xd9a878,0xf2ead9,0xe2b48a],[0xf2b56e,0xf3dcae,0xeeb98a,0xf7ecd2,0xe7a06a,0xf4e6cf]],NEW=[0xf6efe0,0xf1e2c6,0xeed9b8,0xf4e9dc,0xe9d3b6,0xf3e6c8,0xf0d3b0];
 export function buildTowns({std,grp,W,TX}){
  const r=rng(5),B={},rot={basilica:0,duomo:0},F={},pick=a=>a[r()*a.length|0];
@@ -13,7 +13,7 @@ export function buildTowns({std,grp,W,TX}){
  const add=(k,x,z,pos,nor,uv,c)=>{const key=k+'#'+Math.floor(x/420)+'#'+Math.floor(z/420),o=B[key]??={k,p:[],n:[],u:[],c:[]};for(const v of pos)o.p.push(v);for(const v of nor)o.n.push(v);for(const v of uv)o.u.push(v);for(let i=0;i<pos.length/3;i++)o.c.push(c.r,c.g,c.b)};
  const addG=(k,x,z,g,c)=>{if(g.index)g=g.toNonIndexed();add(k,x,z,g.attributes.position.array,g.attributes.normal.array,g.attributes.uv.array,c)};
  const face=(o,t)=>{const s=((t[0]-o.x)*o.c+(t[1]-o.z)*o.s)<0?-1:1;return Math.atan2(o.c*s,o.s*s)};
- let n=0;
+ let n=0;const LIGHT=new THREE.Color(0xd8cfbf),DARK=new THREE.Color(0x2b2825);
  for(const b of R.b){const A=Math.abs(areaS(b.p));if(A<14)continue;const o=obb(b.p);
   if(/Basilica di Sant'Elia/.test(b.n)){rot.basilica=face(o,[-345,1968]);continue}
   if(/Santa Maria Maggiore/.test(b.n)){rot.duomo=face(o,[2860,-2300]);continue}
@@ -30,6 +30,8 @@ export function buildTowns({std,grp,W,TX}){
   for(let i=0;i<p.length;i++){const a=p[i],d=p[(i+1)%p.length],dx=d[0]-a[0],dz=d[1]-a[1],l=Math.hypot(dx,dz);if(l<.05)continue;const nx=dz/l,nz=-dx/l;let u0=0,u1=l,v1=top-base;const plain=ch||ind;if(!plain){const m=Math.round(l/2.6);if(m){u0=(r()*4|0)*.25;u1=u0+m*.25}else{u0=.002;u1=.02}v1=1}
    const q=(ya,yb,va,vb)=>{P.push(a[0],ya,a[1],a[0],yb,a[1],d[0],yb,d[1],a[0],ya,a[1],d[0],yb,d[1],d[0],ya,d[1]);for(let j=0;j<6;j++)N.push(nx,0,nz);U.push(u0,va,u0,vb,u1,vb,u0,va,u1,vb,u1,va)},y0=plain?base:top-H;q(y0,top,0,v1);if(y0>base+.05)q(base,y0,.004,.012)}
   add(k,b.x,b.z,P,N,U,c);n++;
+  // balconi in ferro sulle facciate lunghe
+  if(!ch&&!ind&&f>1&&H>5){let m=0;for(let i=0;i<p.length&&m<2;i++){const a=p[i],d=p[(i+1)%p.length],l=Math.hypot(d[0]-a[0],d[1]-a[1]);if(l<6||r()>.4)continue;m++;const ux=(d[0]-a[0])/l,uz=(d[1]-a[1])/l,ry=-Math.atan2(uz,ux),fl=1+(r()*(f-1)|0),c0=2.6*(Math.floor(r()*Math.floor(l/2.6-.01))+.5)*l/(Math.round(l/2.6)*2.6),y=top-H+fl*(H/f)+.12,bx=a[0]+ux*c0+uz*.55,bz=a[1]+uz*c0-ux*.55,w=Math.min(2.5,l*.4);const box=(W1,H1,D1,dx,dy,dz,q)=>addG('ch',b.x,b.z,new THREE.BoxGeometry(W1,H1,D1).translate(dx,dy,dz).rotateY(ry).translate(bx,y,bz),q);box(w,.16,1.1,0,0,0,LIGHT);box(w,.05,.05,0,1,-.52,DARK);for(let e=0;e<=6;e++)box(.03,.95,.03,(e/6-.5)*w,.5,-.52,DARK);for(const e of[-1,1])box(.04,.05,1.05,e*w/2,1,0,DARK)}}
   const rc=new THREE.Color().setHSL(.055,.12+r()*.16,.74+r()*.22);
   if(!ind&&A/o.A>.7&&o.W<26){ // tetto a due falde
    const h=clamp(o.W*(ch?.3:.19),.7,5),g=roofG(o.W,h,o.L,.42);g.rotateY(Math.atan2(o.c,o.s));g.translate(o.x,top,o.z);addG('roof',b.x,b.z,g,rc);
@@ -41,6 +43,6 @@ export function buildTowns({std,grp,W,TX}){
   if(ch&&A>150){ // campanile
    const s=clamp(Math.sqrt(A)*.18,3,5.5),h=H+9+r()*4,x=o.x+(o.L/2-s*.4)*o.c-(o.W/2+s*.35)*o.s,z=o.z+(o.L/2-s*.4)*o.s+(o.W/2+s*.35)*o.c,ry=-Math.atan2(o.s,o.c),y=hAt(x,z)-1;addG('ch',b.x,b.z,new THREE.BoxGeometry(s,h+1,s).rotateY(ry).translate(x,y+(h+1)/2,z),c);addG('roof',b.x,b.z,new THREE.ConeGeometry(s*.8,2.6,4).rotateY(Math.PI/4+ry).translate(x,y+h+2.2,z),rc);for(let q=0;q<4;q++)addG('ch',b.x,b.z,new THREE.BoxGeometry(s*.34,2.6,.15).translate(0,0,s/2+.02).rotateY(ry+q*Math.PI/2).translate(x,y+h-2.2,z),new THREE.Color(0x15120f))}}
  // mura urbane
- for(const w of R.walls){const h=w[0][0]<-1500?10:w[0][0]<1000?7:6;for(let i=1;i<w.length;i++){const a=w[i-1],d=w[i],l=Math.hypot(d[0]-a[0],d[1]-a[1]);if(l<.5)continue;const m=Math.ceil(l/10);for(let j=0;j<m;j++){const x=a[0]+(d[0]-a[0])*(j+.5)/m,z=a[1]+(d[1]-a[1])*(j+.5)/m;if(nearestS(x,z).d<11)continue;const g=new THREE.BoxGeometry(l/m+.6,h+5,2.6),u=g.attributes.uv,ps=g.attributes.position;for(let q=0;q<u.count;q++){u.setXY(q,u.getX(q)*l/m+j*10,u.getY(q)*(h+5));if(ps.getY(q)<0)ps.setZ(q,ps.getZ(q)*1.9)}g.computeVertexNormals();g.rotateY(-Math.atan2(d[1]-a[1],d[0]-a[0])).translate(x,hAt(x,z)+(h-5)/2,z);addG('mura',x,z,g,new THREE.Color(1,1,1))}}}
+ for(const w of R.walls){const h=w[0][0]<-1500?10:w[0][0]<1000?7:6;for(let i=1;i<w.length;i++){const a=w[i-1],d=w[i],l=Math.hypot(d[0]-a[0],d[1]-a[1]);if(l<.5)continue;const m=Math.ceil(l/10);for(let j=0;j<m;j++){const x=a[0]+(d[0]-a[0])*(j+.5)/m,z=a[1]+(d[1]-a[1])*(j+.5)/m;if(nearestS(x,z).d<11)continue;const g=new THREE.BoxGeometry(l/m+.6,h+5,2.6),u=g.attributes.uv,ps=g.attributes.position;for(let q=0;q<u.count;q++){u.setXY(q,u.getX(q)*l/m+j*10,u.getY(q)*(h+5));if(ps.getY(q)<0)ps.setZ(q,ps.getZ(q)*1.9)}g.computeVertexNormals();g.rotateY(-Math.atan2(d[1]-a[1],d[0]-a[0])).translate(x,hAt(x,z)+(h-5)/2,z);addG('mura',x,z,g,new THREE.Color(1,1,1));if(w[0][0]>-700&&w[0][0]<-400)for(let q=0;q<4;q++){const e=(q+.5)/4*l/m-l/m/2,ang=Math.atan2(d[1]-a[1],d[0]-a[0]),hh=hAt(x,z)+h-.1;for(const s of[-.42,0,.42])addG('mura',x,z,new THREE.BoxGeometry(.45,s?1.9:1.25,.7).translate(e+s,s?.95:.6,0).rotateY(-ang).translate(x,hh,z),new THREE.Color(1,1,1))}}}}
  for(const key in B){const o=B[key],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(o.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));const m=new THREE.Mesh(g,F[o.k]);m.castShadow=m.receiveShadow=true;grp.add(m)}
  return{n,rot}}

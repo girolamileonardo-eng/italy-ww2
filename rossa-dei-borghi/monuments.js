@@ -26,7 +26,7 @@ export const LANDMARKS=[
  {id:'acquedotto',n:'Acquedotto di Nepi',x:-2662,z:2548,h:9,r:105,a:1.35,el:.13,t:"Gli archi del Cinquecento, su progetto di Antonio da Sangallo il Giovane, si attaccano alle mura. Il treno ci passa sotto."},
  {id:'rocca',n:'Rocca dei Borgia',x:-2539,z:2852,h:12,r:135,a:-.9,el:.34,t:'La fortezza di Nepi, legata a papa Alessandro VI e a sua figlia Lucrezia, con il mastio al centro.'},
  {id:'nepi',n:'Nepi, il centro storico',x:-2230,z:2810,h:0,r:430,a:.35,el:.42,t:'La pianta vera del borgo, casa per casa, sullo sperone tra i due fossi.'},
- {id:'paese',n:"Castel Sant'Elia",x:-420,z:1900,h:-10,r:380,a:.25,el:.24,t:'Il paese sopra la rupe, visto dalla valle Suppentonia, dove passa la linea.'},
+ {id:'paese',n:"Castel Sant'Elia",x:-400,z:1905,h:-4,r:300,a:.32,el:.13,t:'Il paese sopra la rupe, visto dalla valle Suppentonia, dove passa la linea.'},
  {id:'basilica',n:"Basilica di Sant'Elia",x:-271,z:1987,h:6,r:80,a:-.75,el:.24,t:"Romanica, dell'XI secolo, sotto il paese e con la rupe alle spalle."},
  {id:'santuario',n:'Santuario ad Rupes',x:-20,z:2030,h:-4,r:210,a:.1,el:.12,t:'Sul ciglio della rupe. Alla grotta si scende per 144 gradini scavati nel tufo da fra Giuseppe Rodio, in 14 anni.'},
  {id:'soratte',n:'Monte Soratte',x:-900,z:2300,h:95,r:60,a:-1.62,el:.03,look:[10410,2426,420],t:'691 metri, isolato sulla valle del Tevere: si vede da tutta la linea, con la sua sagoma vera.'},

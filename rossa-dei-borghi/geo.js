@@ -42,8 +42,12 @@ export function buildTerrain(){
  // le pareti di tufo: nei tratti ripidi il pendio diventa rupe e gradone (il rilievo a 14 m le smussa)
  const src=H.slice();for(let j=1,k;j<NZ-1;j++)for(let i=1;i<NX-1;i++){k=j*NX+i;const sl=Math.hypot(src[k+1]-src[k-1],src[k+NX]-src[k-NX])/(2*CELL),u=smooth(.15,.28,sl);if(u>0){const x=X0+i*CELL,z=Z0+j*CELL,st=30,o=noise(x*.004,z*.004)*20+(noise(x*.03,z*.03)-.5)*7,v=(src[k]+o)/st,f=Math.floor(v),t=v-f;const s=t<.55?t*.36:t<.72?lerp(.2,.93,(t-.55)/.17):lerp(.93,1,(t-.72)/.28);H[k]=lerp(src[k],(f+s)*st-o,u*.92)}}
  for(let j=0,k=0;j<NZ;j++)for(let i=0;i<NX;i++,k++){const u=Math.min(w-1.01,i/q),v=Math.min(h-1.01,j/q),a=u|0,b=v|0,f=u-a,g=v-b,n=b*w+a;CARVE[k]=Math.max(0,(mb[n]*(1-f)+mb[n+1]*f)*(1-g)+(mb[n+w]*(1-f)+mb[n+w+1]*f)*g-H[k]-7)}
- for(const b of REAL.b){const x=b.p.reduce((a,p)=>a+p[0],0)/b.p.length,z=b.p.reduce((a,p)=>a+p[1],0)/b.p.length;b.x=x;b.z=z;eachCell(x,z,26,(k,d)=>{TOWN[k]=Math.min(1.2,TOWN[k]+.42*(1-d/27))})}
+ for(const b of REAL.b){const x=b.p.reduce((a,p)=>a+p[0],0)/b.p.length,z=b.p.reduce((a,p)=>a+p[1],0)/b.p.length;b.x=x;b.z=z;eachCell(x,z,34,(k,d)=>{TOWN[k]=Math.min(1.2,TOWN[k]+.45*(1-d/35))})}
  {const c=document.createElement('canvas');c.width=NX;c.height=NZ;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#f00';for(const p of REAL.wood){g.beginPath();p.forEach((v,i)=>{const a=(v[0]-X0)/CELL,b=(v[1]-Z0)/CELL;i?g.lineTo(a,b):g.moveTo(a,b)});g.fill()}const d=g.getImageData(0,0,NX,NZ).data;for(let i=0;i<WOOD.length;i++)WOOD[i]=d[i*4]}
+ for(const q of RUPI)for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);q.sg??=Math.sign(((q.c[0]-a[0])*dz-(q.c[1]-a[1])*dx))}
+ {const best=new Map();for(const q of RUPI){for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);eachCell((a[0]+b[0])/2,(a[1]+b[1])/2,l/2+150,k=>{const x=X0+k%NX*CELL,z=Z0+(k/NX|0)*CELL,t=((x-a[0])*dx+(z-a[1])*dz)/(l*l),u=clamp(t,0,1),d=Math.hypot(x-a[0]-dx*u,z-a[1]-dz*u);const o=best.get(k);if(o&&o[0]<=d)return;const side=Math.sign((x-a[0])*dz-(z-a[1])*dx)*(q.c[0]!=null?q.sg:1),end=(i==1&&t<0||i==q.p.length-1&&t>1)?smooth(60,0,d):1;best.set(k,[d,side,q.d*end])})}}
+  for(const[k,[d,s,D]]of best)if(s<0)H[k]-=D*smooth(0,7,d)*(1-smooth(35,150,d));else H[k]+=1.5*(1-smooth(0,30,d))}
+ for(const[x,z,r]of[[-275,1985,27],[2814,-2225,34],[2600,-2330,56],[-2539,2852,34]]){let s=0,n=0;eachCell(x,z,r*.7,k=>{s+=H[k];n++});const h=s/n;eachCell(x,z,r*1.6,(k,d)=>{H[k]=lerp(h,H[k],smooth(r,r*1.6,d))})}
  NAT.set(H);
  // livelletta: segue il terreno, taglia i dossi e scavalca i fossi
  let y=[];for(let i=0;i<T.n;i++)y.push(REAL.h(T.x[i],T.z[i]));for(let p=0;p<3;p++){const o=new Array(T.n),R=105,pre=[0];for(let i=0;i<T.n;i++)pre.push(pre[i]+y[i]);for(let i=0;i<T.n;i++){const r=Math.min(R,i,T.n-1-i);o[i]=(pre[i+r+1]-pre[i-r])/(2*r+1)}y=o}T.y=y.map(v=>v+3.2);
@@ -56,5 +60,13 @@ export function buildTerrain(){
 }
 export function eachCell(x,z,r,f){const i0=Math.max(0,Math.ceil((x-r-X0)/CELL)),i1=Math.min(NX-1,Math.floor((x+r-X0)/CELL)),j0=Math.max(0,Math.ceil((z-r-Z0)/CELL)),j1=Math.min(NZ-1,Math.floor((z+r-Z0)/CELL));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(X0+i*CELL-x,Z0+j*CELL-z);if(d<=r)f(j*NX+i,d)}}
 export const TOWNS=[];
+// ciglio delle rupi, ricalcato da mappa e foto: salto in metri, punto interno (lato alto), tracciato
+export const RUPI=[
+ {d:20,c:[-430,1840],p:[[-1010,2150],[-900,2125],[-790,2075],[-690,2030],[-600,1985],[-548,1998],[-505,1975],[-470,1925],[-400,1898],[-330,1902],[-262,1915],[-222,1955],[-182,2012],[-130,2042],[-85,2068],[0,2072],[55,2052],[115,2018],[190,1965],[270,1905],[360,1850]]},
+ {d:17,c:[-2250,2830],p:[[-2590,2945],[-2540,2938],[-2440,2958],[-2340,2952],[-2235,2938],[-2185,2918],[-2130,2902],[-2075,2872],[-1980,2838],[-1905,2856],[-1850,2830],[-1790,2802],[-1735,2765]]},
+ {d:12,c:[-2250,2800],p:[[-2370,2722],[-2280,2712],[-2180,2702],[-2080,2722],[-1950,2762],[-1860,2752],[-1760,2732]]},
+ {d:22,c:[2900,-2330],p:[[2655,-2225],[2740,-2168],[2815,-2148],[2900,-2165],[2985,-2182],[3130,-2198],[3230,-2232],[3340,-2262],[3440,-2290]]},
+ {d:22,c:[2900,-2350],p:[[2560,-2392],[2650,-2408],[2740,-2470],[2790,-2525],[2850,-2528],[2900,-2512]]},{d:20,c:[2950,-2350],p:[[3035,-2498],[3140,-2488],[3260,-2492],[3400,-2482],[3520,-2490]]},
+ {d:18,c:[2500,-1500],p:[[3150,-1900],[3420,-1880],[3530,-1990],[3520,-2060],[3600,-2090],[3760,-2065]],s:1}];
 const town=samp(TOWN);export const townAt=(x,z)=>Math.min(1,town(x,z));
 export function forestAt(x,z){const i=Math.round((x-X0)/CELL),j=Math.round((z-Z0)/CELL),wd=i>=0&&j>=0&&i<NX&&j<NZ&&WOOD[j*NX+i]>100?1:0,c=carveAt(x,z);return Math.max(wd,smooth(8,20,c)*.85)*(1-Math.min(1,townAt(x,z)*1.8))}
