@@ -233,6 +233,7 @@ function autoQuote(){const M=AUTO.M,n=M.n,hw=AUTO.hw,h=[],PR=new Uint8Array(NX*N
  for(let i=0;i<n;i++){const d=Math.min(i,n-1-i)*2,e=i<n/2?0:n-1,cp=AUTO.capi[e?1:0],y0=(cp?hAt(...cp):h[e])+.12;if(d<300)y[i]=lerp(y0+(y[i]-y0)*0,y[i],smooth(20,300,d))}
  M.y=y;M.dk=new Uint8Array(n);for(let i=0;i<n;i++){let v=y[i]-h[i]>6.5?1:0;if(!v&&i>40&&i<n-41)for(const o of[-9,0,9]){const s=suM(M,i*2,o);if(PR[cel(s.x,s.z)]&&y[i]-hAt(s.x,s.z)>3.5)v=1}M.dk[i]=v}
  {const d=M.dk.slice();for(let i=0;i<n;i++)if(d[i])for(let k=Math.max(0,i-5);k<=Math.min(n-1,i+5);k++)M.dk[k]=1}
+ for(let i=0;i<40;i++)M.dk[i]=M.dk[n-1-i]=0; // gli imbocchi stanno su rilevato, in piano con la rotatoria
  for(const R of AUTO.R){const T=R.T,yr=hAt(...R.e)+.12;R.pr=[];for(let i=0;i<T.n;i++){const[,j]=vicino(M,T.x[i],T.z[i]),d=Math.abs(j*2-AUTO.sc);T.y.push(lerp(yr,y[j]-.03,smooth(24,235,d)))}T.dk=new Uint8Array(T.n)}
  // rilevati e trincee: il terreno segue la strada, tranne sotto i viadotti e sulle strade che passano sotto
  const F=new Map();for(const[T,w]of[[M,hw],...AUTO.R.map(r=>[r.T,r.hw])])for(let i=0;i<T.n;i+=2)eachCell(T.x[i],T.z[i],w+30,(k,d)=>{const e=Math.max(0,d-w-2.5),q=F.get(k)||[-1e9,1e9];if(!T.dk[i])q[0]=Math.max(q[0],T.y[i]-.3-e*.62);q[1]=Math.min(q[1],T.y[i]-(T.dk[i]?1.7:.3)+e*.95);F.set(k,q)});
