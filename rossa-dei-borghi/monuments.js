@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {hAt,rng,at,nearestS} from './geo.js';
+import {R as REAL} from './real.js';
 const M4=()=>new THREE.Matrix4(),Q=new THREE.Quaternion(),V=(x,y,z)=>new THREE.Vector3(x,y,z),UP=V(0,1,0);
 export class Builder{constructor(m){this.m=m;this.g={};this.base=M4()}
  at(x,y,z,ry=0){this.base=M4().compose(V(x,y,z),Q.clone().setFromAxisAngle(UP,ry),V(1,1,1));return this}
@@ -139,9 +140,15 @@ b.box('selciato',50,.5,22,0,.1,38);put(b)}
   // timpano della navata e campanile
   b.box('mattone',9.4,h+3.6,1.2,px+3.4,0,-7.5);b.gable('coppi','mattone',9.4,2.6,1.4,px+3.4,h+3.6,-7.5);b.box('ferro',.09,1.7,.09,px+3.4,h+6,-7.5);b.box('ferro',.8,.09,.09,px+3.4,h+7,-7.5);
   const T=h+13;b.box('mattone',6.4,T,6.4,px-5.4,0,-10);b.box('marmo',6.8,.3,6.8,px-5.4,h+1.8,-10);b.box('marmo',6.7,.3,6.7,px-5.4,h+7.4,-10);for(const y of[h+3,h+8.4])for(let k=0;k<4;k++){const ry=k*Math.PI/2;for(const o of(y>h+5?[-1,1]:[0])){const a=new THREE.Shape();a.moveTo(-.5,0);a.lineTo(.5,0);a.lineTo(.5,2);a.absarc(0,2,.5,0,Math.PI,false);const g=new THREE.ExtrudeGeometry(a,{depth:.1,bevelEnabled:false});b.add('buio',g,px-5.4+Math.cos(ry)*o+Math.sin(ry)*3.22,y,-10-Math.sin(ry)*o+Math.cos(ry)*3.22,ry)}}{const g=new THREE.ConeGeometry(4.9,2.2,4);g.rotateY(Math.PI/4);b.add('coppi',g,px-5.4,T+1.1,-10)}put(b)}
- {// Ponte Clementino: due ordini di arcate
-  const x=2965,za=-2498,zc=-2602,L=za-zc,cz=(za+zc)/2,top=Math.min(hAt(x,za+6),hAt(x,zc-6))+.6,fl=hAt(x,cz);const D=top-fl,b=new Builder(m).at(x,fl,cz,Math.PI/2);
-  b.ext('tufo',arcade(L,D*.46,7,7,14,D*.46-13.5),11);b.ext('tufo',arcade(L,D*.54,7,5.4,0,D*.54-12.5),9.4,0,D*.46,0);b.box('marmo',L,.7,11.8,0,D*.46-.3,0);b.box('selciato',L+24,.8,9.4,0,D-.7,0);for(const s of[-1,1]){b.box('tufo',L+16,1.5,.7,0,D,s*4.7);b.box('marmo',L+16,.25,.9,0,D+1.5,s*4.7)}for(let i=1;i<7;i++)b.box('tufo',5,D*.4,14,-L/2+i*L/7,-12,0);put(b)}
+ {// Ponte Clementino: sotto un ordine di arcate basse, sopra archi alti e snelli, pile chiare a lesena; segue la strada vera
+  let A=[2965,-2498],B=[2965,-2602],bw=9.4;{let q=null;for(const r of REAL.roads){if(!r.br)continue;const a=r.p[0],c=r.p[r.p.length-1],mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2,l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(Math.hypot(mx-2965,mz+2550)<150&&l>45&&(!q||l>q.l))q={l,a,c,w:r.w}}if(q){A=q.a;B=q.c;bw=Math.max(8,q.w+2.6)}}
+  const L=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/L,uz=(B[1]-A[1])/L,cx=(A[0]+B[0])/2,cz=(A[1]+B[1])/2,top=Math.min(hAt(...A),hAt(...B))-.12;let fl=1e9;for(let s=.15;s<.86;s+=.05)fl=Math.min(fl,hAt(A[0]+ux*L*s,A[1]+uz*L*s));const D=Math.max(12,top-fl),n=Math.max(5,Math.round(L/12.5)),pa=L/n,b=new Builder(m).at(cx,fl,cz,Math.atan2(-uz,ux)),q=D*.4,l=LM('ponte');Object.assign(l,{x:cx,z:cz});
+  const ar=(H,pw,base,sp)=>arcade(L,H,n,pw,base,sp);b.ext('tufo',ar(q,pa*.36,10,q-1.6-(pa*.64)/2),bw+2.4);b.ext('tufo',ar(D-q,pa*.32,0,D-q-2.2-(pa*.68)/2),bw,0,q,0);
+  b.box('marmo',L,.55,bw+3,0,q-.3,0);b.box('marmo',L+4,.5,bw+1.2,0,D-1.25,0);
+  for(let i=0;i<=n;i++){const X=-L/2+i*pa,g=hAt(A[0]+ux*(X+L/2),A[1]+uz*(X+L/2))-fl;for(const s of[-1,1]){if(g<q)b.box('acqT',pa*.24,q-Math.max(-8,g-3)-.3,.7,X,Math.max(-8,g-3),s*(bw/2+1.4));b.box('acqT',pa*.2,D-q-1.4,.55,X,q+.2,s*(bw/2+.15));b.box('marmo',pa*.27,.4,.9,X,D-1.9,s*(bw/2+.2))}}
+  // ghiere degli archi
+  for(let i=0;i<n;i++){const X=-L/2+(i+.5)*pa,R=pa*.34,y=q+D-q-2.2-R;for(const s of[-1,1]){const g=new THREE.Shape();g.absarc(0,0,R+.55,0,Math.PI,false);g.lineTo(-R,0);g.absarc(0,0,R,Math.PI,0,true);const e=new THREE.ExtrudeGeometry(g,{depth:.18,bevelEnabled:false,curveSegments:14});e.translate(0,0,s>0?bw/2:-bw/2-.18);b.add('acqT',e,X,y,0)}}
+  for(const s of[-1,1]){b.box('tufo',L+10,1.15,.55,0,D-.8+.75,s*(bw/2-.05));b.box('marmo',L+10,.2,.75,0,D+1.1,s*(bw/2-.05));b.box('marmo',2.6,2.7,.5,0,D-.1,s*(bw/2-.05));b.box('marmo',3,.3,.8,0,D+2.6,s*(bw/2-.05));const o=new THREE.CylinderGeometry(.6,.6,.12,18);o.rotateX(Math.PI/2);b.add('mosaico',o,0,D+1.55,s*(bw/2-.35))}put(b)}
  {// Forte Sangallo: mura a scarpa brune, cordone di travertino, mastio ottagonale chiaro
   const x=LM('forte').x,z=LM('forte').z,b=new Builder(m).at(x,hAt(x,z)-1,z,.12),R=44,P=[];for(let i=0;i<5;i++){const a=i/5*6.283+Math.PI/2+.63;P.push([Math.cos(a)*R,Math.sin(a)*R])}
   const prof=new THREE.Shape([[-4.6,-7],[7.4,-7],[4.2,9.6],[4,15],[-4.6,15]].map(p=>new THREE.Vector2(...p)));
