@@ -1,11 +1,11 @@
 // Case vere: pianta da OpenStreetMap, alzate con facciate, tetti e mura.
 import * as THREE from 'three';
-import {hAt,nearestS,rng,clamp,STATIONS} from './geo.js';
-import {R,obb,areaS} from './real.js';
+import {hAt,nearestS,rng,clamp,STATIONS,BORGO,inBorgo} from './geo.js';
+import {R,obb,areaS,inPoly} from './real.js';
 import {roofG} from './monuments.js';
 // centri antichi: x, z, raggio x, raggio z, quota di case in tufo a vista
 const OLD=[[-2230,2820,480,170,.42],[-430,1890,330,125,.55],[2900,-2350,360,190,.22]];
-const PAL=[[0xf0cf9a,0xe9b98c,0xf3e2c0,0xdba679,0xead2a6],[0xefe3cc,0xe6c79a,0xd9a878,0xf2ead9,0xe2b48a],[0xf2b56e,0xf3dcae,0xeeb98a,0xf7ecd2,0xe7a06a,0xf4e6cf]],NEW=[0xf6efe0,0xf1e2c6,0xeed9b8,0xf4e9dc,0xe9d3b6,0xf3e6c8,0xf0d3b0];
+const PAL=[[0xf0cf9a,0xe9b98c,0xf3e2c0,0xdba679,0xead2a6],[0xe8906a,0xf0dcc0,0xe9b45c,0xd98b86,0xefe8da,0xe8bb98,0xf0d79a,0xcfc3b2,0xf3ebdc,0xe7a77c],[0xf2b56e,0xf3dcae,0xeeb98a,0xf7ecd2,0xe7a06a,0xf4e6cf]],NEW=[0xf6efe0,0xf1e2c6,0xeed9b8,0xf4e9dc,0xe9d3b6,0xf3e6c8,0xf0d3b0];
 export function buildTowns({std,grp,W,TX}){
  const r=rng(5),B={},rot={basilica:0,duomo:0},F={},pick=a=>a[r()*a.length|0];
  for(const f of[1,2,3,4])for(const s of[0,1]){const t=TX.facade(f,s,f*2+s+3);const m=F[f+'|'+s]=std({map:t.map,emissiveMap:t.em,emissive:0xffffff,emissiveIntensity:.05,vertexColors:true});W.wins.push(m)}
@@ -16,6 +16,10 @@ export function buildTowns({std,grp,W,TX}){
  let n=0;const LIGHT=new THREE.Color(0xd8cfbf),DARK=new THREE.Color(0x2b2825);
  // le schiere disegnate come un blocco unico tornano case singole, ognuna con altezza e colore suoi
  const SRC=[];for(const b of R.b){const A=Math.abs(areaS(b.p)),old=OLD.some(q=>((b.x-q[0])/q[2])**2+((b.z-q[1])/q[3])**2<1);if(!old||b.n||A<150||/church|cathedral|chapel|monastery/.test(b.k)){SRC.push(b);continue}const o=obb(b.p);if(A/o.A<.7||o.L<15||o.W>24){SRC.push(b);continue}const n=Math.max(2,Math.round(o.L/(8+r()*3)));let e=-o.L/2;for(let i=0;i<n;i++){const f=i==n-1?o.L/2:e+o.L/n*(.85+r()*.3),W=o.W/2*(A/o.A>.92?1:.95),ju=(r()-.5)*.7,P=[[e,-W+ju],[f,-W+ju],[f,W],[e,W]].map(([u,v])=>[o.x+u*o.c-v*o.s,o.z+u*o.s+v*o.c]);SRC.push({p:P,n:'',k:'yes',f:0,x:P.reduce((a,v)=>a+v[0],0)/4,z:P.reduce((a,v)=>a+v[1],0)/4,ax:[o.c,o.s]});e=f}}
+ // borgo di Castel Sant'Elia: isolati fitti tra i vicoli, case strette addossate
+ {const seg=(x,z,W)=>R.roads.some(q=>{for(let i=1;i<q.p.length;i++){const a=q.p[i-1],b=q.p[i];if(Math.min(a[0],b[0])>x+12||Math.max(a[0],b[0])<x-12||Math.min(a[1],b[1])>z+12||Math.max(a[1],b[1])<z-12)continue;const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<W+Math.min(q.w,5)/2)return true}return false}),have=R.b.filter(b=>b.x>-620&&b.x<-300&&b.z>1820&&b.z<2010);
+  BORGO.forEach((P,n)=>{const an=n?.05:.09,c=Math.cos(an),s=Math.sin(an),cx=n?-440:-480,cz=n?1880:1946,W=8.6,D=9.4;for(let j=-9;j<9;j++)for(let i=-20;i<21;i++){const alley=n?(j%2?1.5:0):0,u=i*W+(Math.floor(i/3))*2.4+(j%2?3:0),v=j*D+Math.floor(j/2)*3.4+alley,x=cx+u*c-v*s,z=cz+u*s+v*c;if(!inPoly(P,x,z)||r()<.05||W2(x,z))continue;const w=W*(.92+r()*.12),d=D*(.92+r()*.16),Q=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,b])=>[x+a*c-b*s,z+a*s+b*c]);if(seg(x,z,3.7)||have.some(b=>Math.hypot(b.x-x,b.z-z)<7||inPoly(b.p,x,z)||Q.some(q=>inPoly(b.p,q[0],q[1]))))continue;const tr=r()<.5;SRC.push({p:Q,n:'',k:'yes',f:n?(r()<.5?2:3):(r()<.35?2:r()<.8?3:4),x,z,ax:tr?[c,s]:[-s,c],bg:1})}})}
+ function W2(x,z){return Math.hypot(x+528,z-1965)<17||x<-549&&z>1905}
  for(const b of SRC){const A=Math.abs(areaS(b.p));if(A<14)continue;const o=obb(b.p);if(b.ax&&Math.abs(o.c*b.ax[0]+o.s*b.ax[1])<.7){[o.L,o.W]=[o.W,o.L];[o.c,o.s]=[-o.s,o.c]}
   if(/Basilica di Sant'Elia/.test(b.n)){rot.basilica=face(o,[-345,1968]);continue}
   if(/Santa Maria Maggiore/.test(b.n)){rot.duomo=face(o,[2860,-2300]);continue}
@@ -25,7 +29,7 @@ export function buildTowns({std,grp,W,TX}){
   let ol=-1;OLD.forEach((q,i)=>{if(((b.x-q[0])/q[2])**2+((b.z-q[1])/q[3])**2<1)ol=i});
   const ch=/church|cathedral|chapel|basilica|monastery/.test(b.k)||/Chiesa|^San |^Santa |Basilica|Monastero/.test(b.n),ind=!ch&&(/industrial|warehouse|retail|commercial|supermarket|greenhouse/.test(b.k)||A>1100&&ol<0);
   let lo=1e9,hi=-1e9;for(const v of b.p){const h=hAt(v[0],v[1]);lo=Math.min(lo,h);hi=Math.max(hi,h)}
-  let f=b.f||(A<38?1:ol>=0?(r()<.3?2:r()<.75?3:4):r()<.65?2:3);f=clamp(f,1,4);const tuf=ol>=0&&r()<OLD[ol][4]?1:0;
+  let f=b.f||(A<38?1:ol>=0?(r()<.3?2:r()<.75?3:4):r()<.65?2:3);f=clamp(f,1,4);const tuf=ol==1?(r()<(b.bg||inBorgo(b.x,b.z)>=0?.5:.1)?1:0):ol>=0&&r()<OLD[ol][4]?1:0;
   let H=ch?clamp(6+Math.sqrt(A)*.28,8,15):ind?7.5:f*3.05+r()*.5;if(!ch&&A<38)H=2.9;
   const base=lo-1.5,top=Math.min(hi,lo+3)+H,k=ch?'ch':ind?'ind':f+'|'+tuf,c=new THREE.Color(ind?0xe4e0d8:tuf?pick([0xffffff,0xe9d2b4,0xd8c0a0]):ch?pick([0xf6ead0,0xf2dcb0,0xffffff]):ol>=0?pick(PAL[ol]):pick(NEW));
   const p=areaS(b.p)>0?b.p:b.p.slice().reverse(),P=[],N=[],U=[];
@@ -46,6 +50,6 @@ export function buildTowns({std,grp,W,TX}){
   if(ch&&A>150){ // campanile
    const s=clamp(Math.sqrt(A)*.18,3,5.5),h=H+9+r()*4,x=o.x+(o.L/2-s*.4)*o.c-(o.W/2+s*.35)*o.s,z=o.z+(o.L/2-s*.4)*o.s+(o.W/2+s*.35)*o.c,ry=-Math.atan2(o.s,o.c),y=hAt(x,z)-1;addG('ch',b.x,b.z,new THREE.BoxGeometry(s,h+1,s).rotateY(ry).translate(x,y+(h+1)/2,z),c);addG('roof',b.x,b.z,new THREE.ConeGeometry(s*.8,2.6,4).rotateY(Math.PI/4+ry).translate(x,y+h+2.2,z),rc);for(let q=0;q<4;q++)addG('ch',b.x,b.z,new THREE.BoxGeometry(s*.34,2.6,.15).translate(0,0,s/2+.02).rotateY(ry+q*Math.PI/2).translate(x,y+h-2.2,z),new THREE.Color(0x15120f))}}
  // mura urbane
- for(const w of R.walls){const h=w[0][0]<-1500?10:w[0][0]<1000?7:6;for(let i=1;i<w.length;i++){const a=w[i-1],d=w[i],l=Math.hypot(d[0]-a[0],d[1]-a[1]);if(l<.5)continue;const m=Math.ceil(l/10);for(let j=0;j<m;j++){const x=a[0]+(d[0]-a[0])*(j+.5)/m,z=a[1]+(d[1]-a[1])*(j+.5)/m;if(nearestS(x,z).d<11)continue;const g=new THREE.BoxGeometry(l/m+.6,h+5,2.6),u=g.attributes.uv,ps=g.attributes.position;for(let q=0;q<u.count;q++){u.setXY(q,u.getX(q)*l/m+j*10,u.getY(q)*(h+5));if(ps.getY(q)<0)ps.setZ(q,ps.getZ(q)*1.9)}g.computeVertexNormals();g.rotateY(-Math.atan2(d[1]-a[1],d[0]-a[0])).translate(x,hAt(x,z)+(h-5)/2,z);addG('mura',x,z,g,new THREE.Color(1,1,1));if(w[0][0]>-700&&w[0][0]<-400)for(let q=0;q<4;q++){const e=(q+.5)/4*l/m-l/m/2,ang=Math.atan2(d[1]-a[1],d[0]-a[0]),hh=hAt(x,z)+h-.1;for(const s of[-.42,0,.42])addG('mura',x,z,new THREE.BoxGeometry(.45,s?1.9:1.25,.7).translate(e+s,s?.95:.6,0).rotateY(-ang).translate(x,hh,z),new THREE.Color(1,1,1))}}}}
+ for(const w of R.walls){if(w[0][0]>-700&&w[0][0]<-400)continue;const h=w[0][0]<-1500?10:w[0][0]<1000?7:6;for(let i=1;i<w.length;i++){const a=w[i-1],d=w[i],l=Math.hypot(d[0]-a[0],d[1]-a[1]);if(l<.5)continue;const m=Math.ceil(l/10);for(let j=0;j<m;j++){const x=a[0]+(d[0]-a[0])*(j+.5)/m,z=a[1]+(d[1]-a[1])*(j+.5)/m;if(nearestS(x,z).d<11)continue;const g=new THREE.BoxGeometry(l/m+.6,h+5,2.6),u=g.attributes.uv,ps=g.attributes.position;for(let q=0;q<u.count;q++){u.setXY(q,u.getX(q)*l/m+j*10,u.getY(q)*(h+5));if(ps.getY(q)<0)ps.setZ(q,ps.getZ(q)*1.9)}g.computeVertexNormals();g.rotateY(-Math.atan2(d[1]-a[1],d[0]-a[0])).translate(x,hAt(x,z)+(h-5)/2,z);addG('mura',x,z,g,new THREE.Color(1,1,1));if(0)for(let q=0;q<4;q++){const e=(q+.5)/4*l/m-l/m/2,ang=Math.atan2(d[1]-a[1],d[0]-a[0]),hh=hAt(x,z)+h-.1;for(const s of[-.42,0,.42])addG('mura',x,z,new THREE.BoxGeometry(.45,s?1.9:1.25,.7).translate(e+s,s?.95:.6,0).rotateY(-ang).translate(x,hh,z),new THREE.Color(1,1,1))}}}}
  for(const key in B){const o=B[key],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(o.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));const m=new THREE.Mesh(g,F[o.k]);m.castShadow=m.receiveShadow=true;grp.add(m)}
  return{n,rot}}

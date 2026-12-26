@@ -14,7 +14,7 @@ export const fbm=(x,z)=>noise(x,z)*.53+noise(x*2.1+9,z*2.1)*.27+noise(x*4.3,z*4.
 // fiumi e fossi: [x,y,profondità,mezza larghezza]
 export const RIVERS=[];export const ROADS=[];
 // linea ferroviaria del gioco
-const TP=[[-5300,3000],[-4500,2760],[-3800,2570],[-3350,2512],[-2980,2512],[-2790,2555],[-2643,2603],[-2450,2645],[-2200,2665],[-1950,2690],[-1650,2670],[-1350,2540],[-1050,2350],[-780,2185],[-520,2115],[-250,2110],[50,2130],[330,2050],[640,1850],[900,1570],[1180,1230],[1480,830],[1780,380],[2080,-60],[2330,-500],[2500,-950],[2590,-1400],[2600,-1800],[2592,-2060],[2592,-2215]];
+const TP=[[-5300,2900],[-4500,2660],[-3800,2470],[-3350,2400],[-3000,2395],[-2840,2415],[-2722,2446],[-2640,2503],[-2575,2568],[-2500,2622],[-2400,2650],[-2250,2664],[-2100,2672],[-1950,2690],[-1650,2670],[-1350,2540],[-1050,2350],[-780,2185],[-520,2115],[-250,2110],[50,2130],[330,2050],[640,1850],[900,1570],[1180,1230],[1480,830],[1780,380],[2080,-60],[2330,-500],[2500,-950],[2590,-1400],[2600,-1800],[2592,-2060],[2592,-2215]];
 export const track={ds:2,x:[],y:[],z:[],tx:[],tz:[],n:0};
 function buildTrack(){ // Catmull-Rom centripeta ricampionata ogni 2 m
  const P=TP.map(p=>p.slice()),pts=[];P.unshift([2*P[0][0]-P[1][0],2*P[0][1]-P[1][1]]);const L=P.length;P.push([2*P[L-1][0]-P[L-2][0],2*P[L-1][1]-P[L-2][1]]);
@@ -27,7 +27,7 @@ buildTrack();
 export function at(s,off=0,up=0,o={}){const T=track,f=clamp(s/T.ds,0,T.n-1.001),i=f|0,t=f-i,L=k=>T[k][i]+(T[k][i+1]-T[k][i])*t;const ex=s-clamp(s,0,T.len);o.tx=L('tx');o.tz=L('tz');o.x=L('x')-o.tz*off+o.tx*ex;o.z=L('z')+o.tx*off+o.tz*ex;o.y=L('y')+up;return o}
 export function nearestS(x,z){let b=1e18,k=0;for(let i=0;i<track.n;i+=2){const d=(track.x[i]-x)**2+(track.z[i]-z)**2;if(d<b){b=d;k=i}}return{s:k*2,d:Math.sqrt(b)}}
 const sP=(a,b)=>nearestS(a,b).s;
-export const STATIONS=[{n:'Nepi',s:sP(-3080,2512)},{n:"Castel Sant'Elia",s:sP(-330,2110)},{n:'Civita Castellana',s:track.len-165}];
+export const STATIONS=[{n:'Nepi',s:sP(-3080,2396)},{n:"Castel Sant'Elia",s:sP(-330,2110)},{n:'Civita Castellana',s:track.len-165}];
 export const H=new Float32Array(NX*NZ),NAT=new Float32Array(NX*NZ),CARVE=new Float32Array(NX*NZ),TD=new Float32Array(NX*NZ).fill(999);
 const samp=A=>(x,z)=>{const u=clamp((x-X0)/CELL,0,NX-1.001),v=clamp((z-Z0)/CELL,0,NZ-1.001),i=u|0,j=v|0,f=u-i,g=v-j,k=j*NX+i;return(A[k]*(1-f)+A[k+1]*f)*(1-g)+(A[k+NX]*(1-f)+A[k+NX+1]*f)*g};
 export const hAt=samp(H),natAt=samp(NAT),carveAt=samp(CARVE),tdAt=samp(TD);
@@ -44,6 +44,7 @@ export function buildTerrain(){
  for(let j=0,k=0;j<NZ;j++)for(let i=0;i<NX;i++,k++){const u=Math.min(w-1.01,i/q),v=Math.min(h-1.01,j/q),a=u|0,b=v|0,f=u-a,g=v-b,n=b*w+a;CARVE[k]=Math.max(0,(mb[n]*(1-f)+mb[n+1]*f)*(1-g)+(mb[n+w]*(1-f)+mb[n+w+1]*f)*g-H[k]-7)}
  for(const b of REAL.b){const x=b.p.reduce((a,p)=>a+p[0],0)/b.p.length,z=b.p.reduce((a,p)=>a+p[1],0)/b.p.length;b.x=x;b.z=z;eachCell(x,z,34,(k,d)=>{TOWN[k]=Math.min(1.2,TOWN[k]+.62*(1-d/35))})}
  {const c=document.createElement('canvas');c.width=NX;c.height=NZ;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#f00';for(const p of REAL.wood){g.beginPath();p.forEach((v,i)=>{const a=(v[0]-X0)/CELL,b=(v[1]-Z0)/CELL;i?g.lineTo(a,b):g.moveTo(a,b)});g.fill()}const d=g.getImageData(0,0,NX,NZ).data;for(let i=0;i<WOOD.length;i++)WOOD[i]=d[i*4]}
+ {const h0=REAL.h(-572,1935);eachCell(-480,1925,130,k=>{const x=X0+k%NX*CELL,z=Z0+(k/NX|0)*CELL,b=inBorgo(x,z);if(b==0||x>-590&&x<-548&&z>1905&&z<1992)H[k]=Math.max(H[k],h0-Math.max(0,x+555)*.022);TOWN[k]=Math.max(TOWN[k],b>=0||x>-592&&x<-548&&z>1905&&z<1990?1:0)})}
  for(const q of RUPI)for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);q.sg??=Math.sign(((q.c[0]-a[0])*dz-(q.c[1]-a[1])*dx))}
  {const best=new Map();for(const q of RUPI){for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);eachCell((a[0]+b[0])/2,(a[1]+b[1])/2,l/2+150,k=>{const x=X0+k%NX*CELL,z=Z0+(k/NX|0)*CELL,t=((x-a[0])*dx+(z-a[1])*dz)/(l*l),u=clamp(t,0,1),d=Math.hypot(x-a[0]-dx*u,z-a[1]-dz*u);const o=best.get(k);if(o&&o[0]<=d)return;const side=Math.sign((x-a[0])*dz-(z-a[1])*dx)*(q.c[0]!=null?q.sg:1),end=(i==1&&t<0||i==q.p.length-1&&t>1)?smooth(60,0,d):1;best.set(k,[d,side,q.d*end])})}}
   for(const[k,[d,s,D]]of best)if(s<0)H[k]-=D*smooth(0,7,d)*(1-smooth(35,150,d));else H[k]+=1.5*(1-smooth(0,30,d))}
@@ -61,8 +62,13 @@ export function buildTerrain(){
 export function eachCell(x,z,r,f){const i0=Math.max(0,Math.ceil((x-r-X0)/CELL)),i1=Math.min(NX-1,Math.floor((x+r-X0)/CELL)),j0=Math.max(0,Math.ceil((z-r-Z0)/CELL)),j1=Math.min(NZ-1,Math.floor((z+r-Z0)/CELL));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(X0+i*CELL-x,Z0+j*CELL-z);if(d<=r)f(j*NX+i,d)}}
 export const TOWNS=[];
 // ciglio delle rupi, ricalcato da mappa e foto: salto in metri, punto interno (lato alto), tracciato
+// borgo vecchio di Castel Sant'Elia, dalla foto aerea: la mappa libera non ne riporta le case
+const pw=(a,b)=>[-516+(a-684)*.47,1903.5+(b-440)*.47];
+export const BORGO=[[[600,447],[690,455],[790,470],[900,490],[910,545],[880,592],[800,602],[700,618],[604,612]].map(p=>pw(...p)),[[602,328],[760,318],[1000,330],[1092,345],[1012,425],[950,468],[850,462],[780,440],[604,425]].map(p=>pw(...p))];
+const inP=(p,x,z)=>{let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!=(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r;return r};
+export const inBorgo=(x,z)=>BORGO.findIndex(p=>inP(p,x,z));
 export const RUPI=[
- {d:20,c:[-430,1840],p:[[-1010,2150],[-900,2125],[-790,2075],[-690,2030],[-600,1985],[-548,1998],[-505,1975],[-470,1925],[-400,1898],[-330,1902],[-262,1915],[-222,1955],[-182,2012],[-130,2042],[-85,2068],[0,2072],[55,2052],[115,2018],[190,1965],[270,1905],[360,1850]]},
+ {d:20,c:[-430,1840],p:[[-1010,2150],[-900,2125],[-790,2078],[-722,2052],[-660,2030],[-612,2003],[-575,1995],[-530,1996],[-480,1994],[-436,1983],[-406,1962],[-398,1934],[-372,1918],[-330,1910],[-282,1908],[-248,1922],[-222,1958],[-182,2012],[-130,2042],[-85,2068],[0,2072],[55,2052],[115,2018],[190,1965],[270,1905],[360,1850]]},
  {d:17,c:[-2250,2830],p:[[-2590,2945],[-2540,2938],[-2440,2958],[-2340,2952],[-2235,2938],[-2185,2918],[-2130,2902],[-2075,2872],[-1980,2838],[-1905,2856],[-1850,2830],[-1790,2802],[-1735,2765]]},
  {d:12,c:[-2250,2800],p:[[-2370,2722],[-2280,2712],[-2180,2702],[-2080,2722],[-1950,2762],[-1860,2752],[-1760,2732]]},
  {d:22,c:[2900,-2330],p:[[2655,-2225],[2740,-2168],[2815,-2148],[2900,-2165],[2985,-2182],[3130,-2198],[3230,-2232],[3340,-2262],[3440,-2290]]},
