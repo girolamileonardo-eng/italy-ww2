@@ -1,6 +1,6 @@
 // Case vere: pianta da OpenStreetMap, alzate con facciate, tetti e mura.
 import * as THREE from 'three';
-import {hAt,nearestS,rng,clamp,STATIONS,BORGO,inBorgo} from './geo.js';
+import {hAt,vicSt,nearestS,rng,clamp,STATIONS,BORGO,inBorgo} from './geo.js';
 import {R,obb,areaS,inPoly} from './real.js';
 import {roofG} from './monuments.js';
 // centri antichi: x, z, raggio x, raggio z, quota di case in tufo a vista
@@ -26,7 +26,7 @@ export function buildTowns({std,grp,W,TX}){
   if(/Santa Maria Maggiore/.test(b.n)){rot.duomo=face(o,[2860,-2300]);W.fissi.push(b.p);continue}
   if(/Rocca dei Borgia|Mastio|Acquedotto/.test(b.n)||Math.hypot(o.x-2600,o.z+2330)<45&&A>2500||W.near(b.x,b.z)&&A<3000){if(b.n||A>2500)W.fissi.push(b.p);continue}
   // si toglie solo ciò che sta sui binari
-  const t=nearestS(b.x,b.z);let dm=1e9;if(t.d<90)for(const v of b.p)dm=Math.min(dm,nearestS(v[0],v[1]).d);if(dm<(STATIONS.some(s=>Math.abs(s.s-t.s)<125)?13:15)||t.d<14)continue;
+  const t=nearestS(b.x,b.z);let dm=1e9;if(t.d<90)for(const v of b.p)dm=Math.min(dm,nearestS(v[0],v[1]).d);if(dm<(vicSt(t,125)?13:15)||t.d<14)continue;
   let ol=-1;OLD.forEach((q,i)=>{if(((b.x-q[0])/q[2])**2+((b.z-q[1])/q[3])**2<1)ol=i});
   const ch=/church|cathedral|chapel|basilica|monastery/.test(b.k)||/Chiesa|^San |^Santa |Basilica|Monastero/.test(b.n),ind=!ch&&(/industrial|warehouse|retail|commercial|supermarket|greenhouse/.test(b.k)||(A>1100||A>420&&b.x>1350&&b.x<2500&&b.z>-1500&&b.z<950)&&ol<0);
   let lo=1e9,hi=-1e9;for(const v of b.p){const h=hAt(v[0],v[1]);lo=Math.min(lo,h);hi=Math.max(hi,h)}

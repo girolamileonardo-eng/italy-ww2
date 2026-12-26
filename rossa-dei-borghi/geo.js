@@ -14,29 +14,34 @@ export const fbm=(x,z)=>noise(x,z)*.53+noise(x*2.1+9,z*2.1)*.27+noise(x*4.3,z*4.
 // fiumi e fossi: [x,y,profondità,mezza larghezza]
 export const RIVERS=[];export const ROADS=[];
 // linea ferroviaria del gioco
-export const LINEE={valle:{n:"Nepi – Castel Sant'Elia – Civita Castellana"},cse:{n:"San Lorenzo – Castel Sant'Elia",st:['San Lorenzo',"Castel Sant'Elia"],p:[[-2160,-650],[-1980,-645],[-1800,-620],[-1560,-580],[-1400,-420],[-1280,-220],[-1200,20],[-1120,260],[-1040,500],[-960,740],[-840,940],[-680,1100],[-600,1340],[-575,1470]]},civ:{n:'San Lorenzo – Civita Castellana (Roma Nord)',st:['San Lorenzo','Civita Castellana'],p:[[-2160,-560],[-1980,-590],[-1800,-620],[-1560,-700],[-1320,-780],[-1160,-940],[-1000,-1100],[-840,-1260],[-680,-1420],[-520,-1580],[-280,-1660],[-40,-1740],[120,-1900],[280,-2060],[400,-2260],[480,-2500],[640,-2660],[880,-2740],[1120,-2820],[1280,-2980],[1520,-3020],[1760,-2980],[1880,-2780],[2040,-2620],[2240,-2500],[2480,-2540],[2720,-2540],[2920,-2660]]},nepi:{n:'San Lorenzo – Nepi',st:['San Lorenzo','Nepi'],p:[[-1480,-760],[-1640,-690],[-1800,-620],[-2040,-540],[-2280,-460],[-2520,-380],[-2680,-220],[-2760,20],[-2840,260],[-2920,500],[-3000,740],[-3160,900],[-3280,1100],[-3360,1340],[-3440,1580],[-3480,1820],[-3440,2060],[-3360,2280],[-3200,2395],[-3060,2410]]}};
-let lq='valle';try{lq=new URLSearchParams(location.search).get('linea')||'valle'}catch{}export const LINEA=LINEE[lq]?lq:'valle';
+export const LINEE={valle:{n:"Nepi – Castel Sant'Elia – Civita Castellana",c:'#e0303c'},
+ cse:{n:"San Lorenzo – Castel Sant'Elia",c:'#3fbf5f',st:['San Lorenzo',"Castel Sant'Elia nord"],p:[[-2160,-650],[-1980,-645],[-1800,-620],[-1560,-580],[-1400,-420],[-1280,-220],[-1200,20],[-1120,260],[-1040,500],[-960,740],[-840,940],[-680,1100],[-600,1340],[-575,1470]]},
+ civ:{n:'San Lorenzo – Civita Castellana',c:'#4a93e0',st:['San Lorenzo','Civita Castellana nord'],p:[[-1890,-700],[-1720,-695],[-1560,-735],[-1320,-800],[-1160,-940],[-1000,-1100],[-840,-1260],[-680,-1420],[-520,-1580],[-280,-1660],[-40,-1740],[120,-1900],[280,-2060],[400,-2260],[480,-2500],[640,-2660],[880,-2740],[1120,-2820],[1280,-2980],[1520,-3020],[1760,-2980],[1880,-2780],[2040,-2620],[2240,-2500],[2480,-2540],[2720,-2540],[2920,-2660]]},
+ nepi:{n:'San Lorenzo – Nepi',c:'#f0a030',st:['San Lorenzo','Nepi'],p:[[-1480,-880],[-1640,-850],[-1800,-815],[-1960,-750],[-2140,-630],[-2320,-480],[-2520,-370],[-2680,-220],[-2760,20],[-2840,260],[-2920,500],[-3000,740],[-3160,900],[-3280,1100],[-3360,1340],[-3440,1580],[-3480,1820],[-3450,2020],[-3370,2180],[-3230,2290],[-3060,2330]]}};
 // ferrovia vera Roma–Civita Castellana–Viterbo, da OpenStreetMap
 export const ROMANORD='6461,-12 6488,-158 6465,-536 6411,-750 6353,-878 6246,-959 6108,-1040 5928,-1309 5868,-1472 5749,-1595 5703,-1733 5728,-1909 5703,-2040 5656,-2206 5640,-2426 5628,-2660 5544,-2803 5448,-2939 5355,-3039 5345,-3173 5220,-3243 5101,-3175 4955,-3165 4807,-3137 4662,-3032 4528,-2995 4406,-3166 4469,-3307 4584,-3382 4691,-3508 4731,-3647 4813,-3773 4989,-3906 5104,-3998 5119,-4178 5082,-4305 4937,-4355 4802,-4283 4607,-4224 4264,-4192 3999,-4092 3922,-3980 3962,-3820 3934,-3670 3830,-3566 3692,-3650 3579,-3815 3447,-3845 3407,-3710 3413,-3556 3372,-3422 3416,-3277 3393,-3145 3312,-3031 3181,-2962 3189,-2820 3256,-2703 3154,-2615 3037,-2686 2960,-2812 2902,-2947 2573,-3039 2405,-3096 2232,-3162 2103,-3209 1879,-3283 1690,-3311 1483,-3321 1300,-3331 1002,-3345 504,-3373 340,-3390 -26,-3545 -240,-3637 -384,-3669 -521,-3692 -835,-3807 -1108,-3915 -1243,-3970 -1590,-4111 -1842,-4213 -1975,-4243'.split(' ').map(p=>p.split(',').map(Number));
-const TP=LINEE[LINEA].p||[[-5300,2900],[-4500,2660],[-3800,2470],[-3350,2398],[-3080,2398],[-2900,2405],[-2790,2408],[-2705,2436],[-2635,2490],[-2578,2556],[-2500,2622],[-2400,2650],[-2250,2664],[-2100,2672],[-1950,2690],[-1650,2670],[-1350,2540],[-1050,2350],[-780,2185],[-520,2115],[-250,2110],[40,2120],[280,2085],[520,2070],[720,1990],[920,1870],[1110,1720],[1260,1540],[1440,1390],[1610,1250],[1730,1070],[1830,860],[1980,700],[2200,600],[2400,500],[2560,320],[2690,120],[2840,-60],[3000,-220],[3130,-400],[3270,-570],[3420,-780],[3600,-1050],[3740,-1400],[3780,-1720],[3680,-1960],[3460,-1945],[3200,-1885],[2960,-1880],[2760,-1950],[2650,-2050],[2592,-2215]];
+LINEE.valle.p=[[-5300,2900],[-4500,2660],[-3800,2470],[-3350,2398],[-3080,2398],[-2900,2405],[-2790,2408],[-2705,2436],[-2635,2490],[-2578,2556],[-2500,2622],[-2400,2650],[-2250,2664],[-2100,2672],[-1950,2690],[-1650,2670],[-1350,2540],[-1050,2350],[-780,2185],[-520,2115],[-250,2110],[40,2120],[280,2085],[520,2070],[720,1990],[920,1870],[1110,1720],[1260,1540],[1440,1390],[1610,1250],[1730,1070],[1830,860],[1980,700],[2200,600],[2400,500],[2560,320],[2690,120],[2840,-60],[3000,-220],[3130,-400],[3270,-570],[3420,-780],[3600,-1050],[3740,-1400],[3780,-1720],[3680,-1960],[3460,-1945],[3200,-1885],[2960,-1880],[2760,-1950],[2650,-2050],[2592,-2215]];
 export const track={ds:2,x:[],y:[],z:[],tx:[],tz:[],n:0};
-function buildTrack(){ // Catmull-Rom centripeta ricampionata ogni 2 m
+function buildTrack(TP,track){ // Catmull-Rom centripeta ricampionata ogni 2 m
  const P=TP.map(p=>p.slice()),pts=[];P.unshift([2*P[0][0]-P[1][0],2*P[0][1]-P[1][1]]);const L=P.length;P.push([2*P[L-1][0]-P[L-2][0],2*P[L-1][1]-P[L-2][1]]);
  for(let i=1;i<P.length-2;i++){const[a,b,c,d]=[P[i-1],P[i],P[i+1],P[i+2]],q=(u,v)=>Math.sqrt(Math.hypot(u[0]-v[0],u[1]-v[1])),t1=q(a,b),t2=t1+q(b,c),t3=t2+q(c,d);
   for(let k=0;k<200;k++){const t=t1+(t2-t1)*k/200,o=[];for(const m of[0,1]){const A1=(t1-t)/t1*a[m]+t/t1*b[m],A2=(t2-t)/(t2-t1)*b[m]+(t-t1)/(t2-t1)*c[m],A3=(t3-t)/(t3-t2)*c[m]+(t-t2)/(t3-t2)*d[m],B1=(t2-t)/t2*A1+t/t2*A2,B2=(t3-t)/(t3-t1)*A2+(t-t1)/(t3-t1)*A3;o.push((t2-t)/(t2-t1)*B1+(t-t1)/(t2-t1)*B2)}pts.push(o)}}
  let acc=0,next=0;const T=track;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);while(next<=acc+l){const f=(next-acc)/l;T.x.push(lerp(a[0],b[0],f));T.z.push(lerp(a[1],b[1],f));next+=T.ds}acc+=l}
  for(let pass=0;pass<30;pass++)for(const k of['x','z']){const o=T[k].slice();for(let i=4;i<o.length-4;i++)T[k][i]=(o[i-4]+2*o[i]+o[i+4])/4}
  T.n=T.x.length;T.len=(T.n-1)*T.ds;for(let i=0;i<T.n;i++){const a=Math.max(0,i-1),b=Math.min(T.n-1,i+1),dx=T.x[b]-T.x[a],dz=T.z[b]-T.z[a],l=Math.hypot(dx,dz);T.tx.push(dx/l);T.tz.push(dz/l)}}
-buildTrack();
 export function at(s,off=0,up=0,o={}){const T=track,f=clamp(s/T.ds,0,T.n-1.001),i=f|0,t=f-i,L=k=>T[k][i]+(T[k][i+1]-T[k][i])*t;const ex=s-clamp(s,0,T.len);o.tx=L('tx');o.tz=L('tz');o.x=L('x')-o.tz*off+o.tx*ex;o.z=L('z')+o.tx*off+o.tz*ex;o.y=L('y')+up;return o}
-export function nearestS(x,z){let b=1e18,k=0;for(let i=0;i<track.n;i+=2){const d=(track.x[i]-x)**2+(track.z[i]-z)**2;if(d<b){b=d;k=i}}return{s:k*2,d:Math.sqrt(b)}}
-const sP=(a,b)=>nearestS(a,b).s;
-export const STATIONS=LINEA=='valle'?[{n:'Nepi',s:sP(-3080,2396)},{n:"Castel Sant'Elia",s:sP(-330,2110)},{n:'Civita Castellana',s:track.len-165}]:LINEE[LINEA].st.map((n,i)=>({n,s:i?track.len-165:175}));STATIONS.forEach((s,k)=>s.k=k);
+const vicino=(T,x,z)=>{let b=1e18,k=0;for(let i=0;i<T.n;i+=14){const d=(T.x[i]-x)**2+(T.z[i]-z)**2;if(d<b){b=d;k=i}}for(let i=Math.max(0,k-14),e=Math.min(T.n-1,k+14);i<=e;i++){const d=(T.x[i]-x)**2+(T.z[i]-z)**2;if(d<b){b=d;k=i}}return[b,k]};
+// tutte le linee stanno nello stesso mondo; "track" punta a quella in uso
+export const TR={},NOMI=Object.keys(LINEE),STATIONS=[],tunnel=[0,0];
+for(const k of NOMI){const t={ds:2,x:[],y:[],z:[],tx:[],tz:[],n:0};buildTrack(LINEE[k].p,t);const s=(a,b)=>vicino(t,a,b)[1]*2;TR[k]={k,t,tun:[0,0],st:k=='valle'?[{n:'Nepi',s:s(-3080,2396)},{n:"Castel Sant'Elia",s:s(-330,2110)},{n:'Civita Castellana',s:t.len-165}]:LINEE[k].st.map((n,i)=>({n,s:i?t.len-165:175}))};TR[k].st.forEach((s,i)=>s.k=i)}
+export function usa(k){const L=TR[k];for(const q in L.t)track[q]=L.t[q];tunnel[0]=L.tun[0];tunnel[1]=L.tun[1];STATIONS.length=0;STATIONS.push(...L.st);usa.k=k}
+usa('valle');
+export function nearestS(x,z){let b=1e18,s=0,l='';for(const k of NOMI){const[d,i]=vicino(TR[k].t,x,z);if(d<b){b=d;s=i*2;l=k}}return{s,d:Math.sqrt(b),k:l}}
+export const vicSt=(n,m)=>TR[n.k].st.some(s=>Math.abs(s.s-n.s)<m);
 export const H=new Float32Array(NX*NZ),NAT=new Float32Array(NX*NZ),CARVE=new Float32Array(NX*NZ),TD=new Float32Array(NX*NZ).fill(999);
 const samp=A=>(x,z)=>{const u=clamp((x-X0)/CELL,0,NX-1.001),v=clamp((z-Z0)/CELL,0,NZ-1.001),i=u|0,j=v|0,f=u-i,g=v-j,k=j*NX+i;return(A[k]*(1-f)+A[k+1]*f)*(1-g)+(A[k+NX]*(1-f)+A[k+NX+1]*f)*g};
 export const hAt=samp(H),natAt=samp(NAT),carveAt=samp(CARVE),tdAt=samp(TD);
 export const inside=(x,z)=>x>X0&&z>Z0&&x<X0+(NX-1)*CELL&&z<Z0+(NZ-1)*CELL;
-export let tunnel=[0,0];
 const TOWN=new Float32Array(NX*NZ),WOOD=new Uint8Array(NX*NZ);
 function blur(A,w,h,r,n=2){let s=A,t=new Float32Array(A.length);for(let p=0;p<n;p++){for(let j=0;j<h;j++){let a=0;for(let i=-r;i<=r;i++)a+=s[j*w+clamp(i,0,w-1)];for(let i=0;i<w;i++){t[j*w+i]=a/(2*r+1);a+=s[j*w+Math.min(w-1,i+r+1)]-s[j*w+Math.max(0,i-r)]}}const u=new Float32Array(A.length);for(let i=0;i<w;i++){let a=0;for(let j=-r;j<=r;j++)a+=t[clamp(j,0,h-1)*w+i];for(let j=0;j<h;j++){u[j*w+i]=a/(2*r+1);a+=t[Math.min(h-1,j+r+1)*w+i]-t[Math.max(0,j-r)*w+i]}}s=u}return s}
 export function buildTerrain(){
@@ -59,13 +64,16 @@ export function buildTerrain(){
  for(const[x,z,r]of[[-275,1985,27],[2814,-2225,34],[2600,-2330,56],[-2540,2846,44]]){let s=0,n=0;eachCell(x,z,r*.7,k=>{s+=H[k];n++});const h=s/n;eachCell(x,z,r*1.6,(k,d)=>{H[k]=lerp(h,H[k],smooth(r,r*1.6,d))})}
  NAT.set(H);
  // livelletta: segue il terreno, taglia i dossi e scavalca i fossi
- let y=[];for(let i=0;i<T.n;i++)y.push(REAL.h(T.x[i],T.z[i]));for(let p=0;p<3;p++){const o=new Array(T.n),R=105,pre=[0];for(let i=0;i<T.n;i++)pre.push(pre[i]+y[i]);for(let i=0;i<T.n;i++){const r=Math.min(R,i,T.n-1-i);o[i]=(pre[i+r+1]-pre[i-r])/(2*r+1)}y=o}T.y=y.map(v=>v+3.2);
- const TY=new Float32Array(NX*NZ);for(let i=0;i<T.n;i+=2)eachCell(T.x[i],T.z[i],72,(k,d)=>{if(d<TD[k]){TD[k]=d;TY[k]=T.y[i]}});
+ for(const kk of NOMI){usa(kk);const T=track,TL=new Float32Array(NX*NZ).fill(999);
+ let y=[];for(let i=0;i<T.n;i++)y.push(REAL.h(T.x[i],T.z[i]));for(let p=0;p<3;p++){const o=new Array(T.n),R=105,pre=[0];for(let i=0;i<T.n;i++)pre.push(pre[i]+y[i]);for(let i=0;i<T.n;i++){const r=Math.min(R,i,T.n-1-i);o[i]=(pre[i+r+1]-pre[i-r])/(2*r+1)}y=o}T.y=TR[kk].t.y=y.map(v=>v+3.2);
+ const TY=new Float32Array(NX*NZ);for(let i=0;i<T.n;i+=2)eachCell(T.x[i],T.z[i],72,(k,d)=>{if(d<TL[k]){TL[k]=d;TY[k]=T.y[i]}});
  let best=0,a=-1;tunnel[0]=tunnel[1]=0;for(let i=0;i<=T.n;i++){const on=i<T.n&&natAt(T.x[i],T.z[i])>T.y[i]+11.5;if(on&&a<0)a=i;if(!on&&a>=0){if(i-a>best&&i-a>25){best=i-a;tunnel[0]=a*2;tunnel[1]=(i-1)*2}a=-1}}
  const mid=at((tunnel[0]+tunnel[1])/2,0,0),half=(tunnel[1]-tunnel[0])/2;
- for(let k=0;k<H.length;k++)if(TD[k]<71){const d=TD[k],ty=TY[k]-.75;let h=H[k];const i=k%NX,j=(k/NX)|0,x=X0+i*CELL,z=Z0+j*CELL,inT=((x-mid.x)*mid.tx+(z-mid.z)*mid.tz);
+ for(let k=0;k<H.length;k++)if(TL[k]<71){const d=TL[k],ty=TY[k]-.75;let h=H[k];const i=k%NX,j=(k/NX)|0,x=X0+i*CELL,z=Z0+j*CELL,inT=((x-mid.x)*mid.tx+(z-mid.z)*mid.tz);
   if(half>0&&Math.hypot(x-mid.x,z-mid.z)<half+80&&Math.abs(inT)<half){if(d<12)h=ty}
   else{const e=Math.max(0,d-13);if(h>ty)h=Math.min(h,ty+e*1.15);else if(ty-h<7.5)h=Math.max(h,ty-e*.6)}H[k]=h}
+  TR[kk].tun=[tunnel[0],tunnel[1]];for(let k=0;k<TL.length;k++)if(TL[k]<TD[k])TD[k]=TL[k]}
+ usa('valle');
 }
 // quota esatta della maglia disegnata (stessi triangoli del terreno fitto)
 export function suolo(x,z){const u=clamp((x-X0)/CELL,0,NX-1.001),v=clamp((z-Z0)/CELL,0,NZ-1.001),i=u|0,j=v|0,f=u-i,g=v-j,k=j*NX+i,a=H[k],b=H[k+1],c=H[k+NX],e=H[k+NX+1];return f+g<1?a+f*(b-a)+g*(c-a):e+(1-f)*(c-e)+(1-g)*(b-e)}
@@ -79,7 +87,7 @@ function stradeNelTerreno(){const SW=new Float32Array(NX*NZ),SY=new Float32Array
 export const AERO={x:0,z:0,a:0,y:0,L:1050,W:150,ok:0},ELIP={x:0,z:0,y:0,ok:0};
 export const inAero=(x,z,m=0)=>{const c=Math.cos(AERO.a),s=Math.sin(AERO.a),u=(x-AERO.x)*c+(z-AERO.z)*s,v=-(x-AERO.x)*s+(z-AERO.z)*c;return AERO.ok&&Math.abs(u)<AERO.L/2+m&&Math.abs(v)<AERO.W/2+m||ELIP.ok&&Math.hypot(x-ELIP.x,z-ELIP.z)<30+m};
 function cercaCampi(){const O=new Uint8Array(NX*NZ),seg=(p,r)=>{for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/8));for(let j=0;j<=n;j++)eachCell(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,r,k=>O[k]=1)}};
- for(const b of REAL.b)eachCell(b.x??b.p[0][0],b.z??b.p[0][1],26,k=>O[k]=1);for(const q of REAL.roads)seg(q.p,16);seg(ROMANORD,40);for(const w of REAL.water)seg(w.p,40);for(let i=0;i<track.n;i+=4)eachCell(track.x[i],track.z[i],75,k=>O[k]=1);
+ for(const b of REAL.b)eachCell(b.x??b.p[0][0],b.z??b.p[0][1],26,k=>O[k]=1);for(const q of REAL.roads)seg(q.p,16);seg(ROMANORD,40);for(const w of REAL.water)seg(w.p,40);for(const l of NOMI){const t=TR[l].t;for(let i=0;i<t.n;i+=4)eachCell(t.x[i],t.z[i],75,k=>O[k]=1)}
  const at2=(x,z)=>{const i=Math.round((x-X0)/CELL),j=Math.round((z-Z0)/CELL);return i<2||j<2||i>NX-3||j>NZ-3?-1:j*NX+i};
  let B=1e9;for(let x=X0+500;x<X0+NX*CELL-500;x+=70)for(let z=Z0+500;z<Z0+NZ*CELL-500;z+=70){if(O[at2(x,z)])continue;for(let q=0;q<9;q++){const a=q*Math.PI/9,c=Math.cos(a),s=Math.sin(a);let lo=1e9,hi=-1e9,bad=0;for(let u=-540;u<=540&&bad<3;u+=36)for(const v of[-80,-27,27,80]){const k=at2(x+u*c-v*s,z+u*s+v*c);if(k<0){bad=99;break}bad+=O[k]+(WOOD[k]>100?.25:0);lo=Math.min(lo,H[k]);hi=Math.max(hi,H[k])}if(bad>=3)continue;const sc=(hi-lo)*7+Math.hypot(x+430,z-1700)/90+bad*6;if(sc<B){B=sc;Object.assign(AERO,{x,z,a,ok:1})}}}
  if(AERO.ok){const c=Math.cos(AERO.a),s=Math.sin(AERO.a),V=[];eachCell(AERO.x,AERO.z,640,k=>{const X=X0+k%NX*CELL-AERO.x,Z=Z0+(k/NX|0)*CELL-AERO.z,u=X*c+Z*s,v=-X*s+Z*c,d=Math.hypot(Math.max(0,Math.abs(u)-AERO.L/2-12),Math.max(0,Math.abs(v)-AERO.W/2-6));V.push([k,d])});let t=0,n=0;for(const[k,d]of V)if(d==0){t+=H[k];n++}AERO.y=t/n;for(const[k,d]of V)if(d<80)H[k]=lerp(AERO.y,H[k],smooth(0,80,d))}
