@@ -67,7 +67,7 @@ export function buildTerrain(){
  for(const q of RUPI)for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);q.sg??=Math.sign(((q.c[0]-a[0])*dz-(q.c[1]-a[1])*dx))}
  {const best=new Map();for(const q of RUPI){for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);eachCell((a[0]+b[0])/2,(a[1]+b[1])/2,l/2+150,k=>{const x=X0+k%NX*CELL,z=Z0+(k/NX|0)*CELL,t=((x-a[0])*dx+(z-a[1])*dz)/(l*l),u=clamp(t,0,1),d=Math.hypot(x-a[0]-dx*u,z-a[1]-dz*u);const o=best.get(k);if(o&&o[0]<=d)return;const side=Math.sign((x-a[0])*dz-(z-a[1])*dx)*(q.c[0]!=null?q.sg:1),end=(i==1&&t<0||i==q.p.length-1&&t>1)?smooth(60,0,d):1;best.set(k,[d,side,q.d*end])})}}
   for(const[k,[d,s,D]]of best)if(s<0)H[k]-=D*smooth(0,7,d)*(1-smooth(35,150,d));else H[k]+=1.5*(1-smooth(0,30,d))}
- aggiusta();sgombra();accessi();basi();liscia();stradeNelTerreno();liscia(3);stradeNelTerreno();cercaCampi();
+ aggiusta();sgombra();accessi();basi();forra();liscia();stradeNelTerreno();liscia(3);stradeNelTerreno();cigli();cercaCampi();
  for(const[x,z,r]of[[-275,1985,27],[2814,-2225,34],[2600,-2330,56],[-2540,2846,44]]){let s=0,n=0;eachCell(x,z,r*.7,k=>{s+=H[k];n++});const h=s/n;eachCell(x,z,r*1.6,(k,d)=>{H[k]=lerp(h,H[k],smooth(r,r*1.6,d))})}
  NAT.set(H);
  // livelletta: segue il terreno, taglia i dossi e scavalca i fossi
@@ -138,6 +138,12 @@ function stradeNelTerreno(){const SW=new Float32Array(NX*NZ),SY=new Float32Array
 // aeroporto ed eliporto: il campo libero più piano, lontano da case, strade, fossi e binari
 export const AERO={x:0,z:0,a:0,y:0,L:1050,W:150,ok:0},ELIP={x:0,z:0,y:0,ok:0};
 export const inAero=(x,z,m=0)=>{if(inBase(x,z,m))return true;const c=Math.cos(AERO.a),s=Math.sin(AERO.a),u=(x-AERO.x)*c+(z-AERO.z)*s,v=-(x-AERO.x)*s+(z-AERO.z)*c;return AERO.ok&&Math.abs(u)<AERO.L/2+m&&Math.abs(v)<AERO.W/2+m||ELIP.ok&&Math.hypot(x-ELIP.x,z-ELIP.z)<30+m};
+// Ponte Clementino: il rilievo pubblico spiana la gola del Rio Maggiore; qui tornano i cigli in quota e il fondo vero
+export const PONTE={ok:0};
+function forra(){let q=null;for(const r of REAL.roads){if(!r.br)continue;const a=r.p[0],c=r.p[r.p.length-1],l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(l>45&&Math.hypot((a[0]+c[0])/2-2965,(a[1]+c[1])/2+2550)<150&&(!q||l>q.l))q={a,c,l}}if(!q)return;const{a,c,l}=q,ux=(c[0]-a[0])/l,uz=(c[1]-a[1])/l,F=110,h0=hAt(a[0]-ux*F,a[1]-uz*F),h1=hAt(c[0]+ux*F,c[1]+uz*F),yd=Math.max(h0,h1,hAt(...a)+20),src=H.slice();Object.assign(PONTE,{ok:1,a,c,l,y:yd});
+ eachCell((a[0]+c[0])/2,(a[1]+c[1])/2,l/2+F+60,k=>{const X=X0+k%NX*CELL-a[0],Z=Z0+(k/NX|0)*CELL-a[1],s=X*ux+Z*uz,v=Math.abs(-X*uz+Z*ux);if(s<-F||s>l+F)return;if(s>4&&s<l-4){const t=yd-33*Math.min(smooth(2,17,s),smooth(l-2,l-17,s));H[k]=lerp(Math.min(src[k],t),src[k],smooth(70,170,v))}else{const o=s<l/2?-s:s-l,T=lerp(yd,s<l/2?h0:h1,smooth(20,F,o));H[k]=lerp(Math.max(src[k],T),src[k],smooth(o>0?26:14,s<l/2?90:62,v))}})}
+// le due spalle del ponte finiscono alla stessa quota, con la strada che ci arriva in piano
+function cigli(){if(!PONTE.ok)return;const{a,c,l,y}=PONTE,ux=(c[0]-a[0])/l,uz=(c[1]-a[1])/l;for(const[p,sg]of[[a,-1],[c,1]])eachCell(p[0]+ux*sg*16,p[1]+uz*sg*16,46,k=>{const X=X0+k%NX*CELL-p[0],Z=Z0+(k/NX|0)*CELL-p[1],o=(X*ux+Z*uz)*sg,v=Math.abs(-X*uz+Z*ux);if(o<-9||o>46||v>22)return;H[k]=lerp(y,H[k],Math.max(smooth(18,46,o),smooth(9,22,v)))})}
 // nei centri antichi il suolo tra le case è lastricato e regolare: si tolgono le gobbe, non le rupi
 export const ANTICHI=[[-2230,2820,480,170],[-430,1890,330,125],[2900,-2350,360,190]];
 function liscia(n=9){for(const[x,z,rx,rz]of ANTICHI){const K=[];eachCell(x,z,Math.max(rx,rz)*1.1,k=>{const X=X0+k%NX*CELL,Z=Z0+(k/NX|0)*CELL,e=((X-x)/rx)**2+((Z-z)/rz)**2;if(e<1.15&&TOWN[k]>.35)K.push(k)});for(let t=0;t<n;t++){const v=K.map(k=>{const a=H[k-1],b=H[k+1],c=H[k-NX],d=H[k+NX],m=(a+b+c+d)/4,sl=Math.max(Math.abs(a-b),Math.abs(c-d))/(2*CELL);return lerp(H[k],m,.7*(1-smooth(.22,.5,sl)))});K.forEach((k,i)=>H[k]=v[i])}}}
