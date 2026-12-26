@@ -15,12 +15,12 @@ export const fbm=(x,z)=>noise(x,z)*.53+noise(x*2.1+9,z*2.1)*.27+noise(x*4.3,z*4.
 export const RIVERS=[];export const ROADS=[];
 // linea ferroviaria del gioco
 export const LINEE={valle:{n:"Nepi – Castel Sant'Elia – Civita Castellana",c:'#e0303c'},
- cse:{n:"San Lorenzo – Castel Sant'Elia",c:'#3fbf5f',st:['San Lorenzo',"Castel Sant'Elia nord"],p:[[-2160,-650],[-1980,-645],[-1800,-620],[-1560,-580],[-1400,-420],[-1280,-220],[-1200,20],[-1120,260],[-1040,500],[-960,740],[-840,940],[-680,1100],[-600,1340],[-575,1470]]},
- civ:{n:'San Lorenzo – Civita Castellana',c:'#4a93e0',st:['San Lorenzo','Civita Castellana nord'],p:[[-1890,-700],[-1720,-695],[-1560,-735],[-1320,-800],[-1160,-940],[-1000,-1100],[-840,-1260],[-680,-1420],[-520,-1580],[-280,-1660],[-40,-1740],[120,-1900],[280,-2060],[400,-2260],[480,-2500],[640,-2660],[880,-2740],[1120,-2820],[1280,-2980],[1520,-3020],[1760,-2980],[1880,-2780],[2040,-2620],[2240,-2500],[2480,-2540],[2720,-2540],[2920,-2660]]},
- nepi:{n:'San Lorenzo – Nepi',c:'#f0a030',st:['San Lorenzo','Nepi'],p:[[-1480,-880],[-1640,-850],[-1800,-815],[-1960,-750],[-2140,-630],[-2320,-480],[-2520,-370],[-2680,-220],[-2760,20],[-2840,260],[-2920,500],[-3000,740],[-3160,900],[-3280,1100],[-3360,1340],[-3440,1580],[-3480,1820],[-3450,2020],[-3370,2180],[-3230,2290],[-3060,2330]]}};
+ cse:{n:"San Lorenzo – Castel Sant'Elia",c:'#3fbf5f',st:['San Lorenzo',"Castel Sant'Elia"],p:[[-2000,-620],[-1900,-620],[-1780,-620],[-1650,-617],[-1520,-560],[-1400,-420],[-1280,-220],[-1200,20],[-1190,400],[-1220,800],[-1270,1200],[-1330,1600],[-1342,1950],[-1350,2170],[-1270,2325],[-1150,2355],[-1030,2310],[-800,2166]],acc:['valle',1,-26,240]},
+ civ:{n:'San Lorenzo – Civita Castellana',c:'#4a93e0',st:['San Lorenzo','Civita Castellana'],p:[[-2000,-646],[-1900,-646],[-1780,-646],[-1610,-648],[-1450,-735],[-1320,-800],[-1160,-940],[-1000,-1100],[-840,-1260],[-680,-1420],[-520,-1580],[-280,-1660],[-40,-1740],[120,-1900],[280,-2060],[400,-2260],[480,-2500],[640,-2660],[880,-2740],[1120,-2820],[1280,-2980],[1520,-3020],[1760,-2980],[1880,-2780],[2040,-2620],[2240,-2500],[2480,-2540],[2720,-2540],[2920,-2660]]},
+ nepi:{n:'San Lorenzo – Nepi',c:'#f0a030',st:['San Lorenzo','Nepi'],p:[[-1650,-672],[-1750,-672],[-1880,-672],[-1990,-670],[-2140,-605],[-2320,-480],[-2520,-370],[-2680,-220],[-2760,20],[-2840,260],[-2920,500],[-3000,740],[-3160,900],[-3280,1100],[-3360,1340],[-3440,1580],[-3480,1820],[-3500,2050],[-3445,2240],[-3345,2350]],acc:['valle',0,-26,200]}};
 // ferrovia vera Roma–Civita Castellana–Viterbo, da OpenStreetMap
 export const ROMANORD='6461,-12 6488,-158 6465,-536 6411,-750 6353,-878 6246,-959 6108,-1040 5928,-1309 5868,-1472 5749,-1595 5703,-1733 5728,-1909 5703,-2040 5656,-2206 5640,-2426 5628,-2660 5544,-2803 5448,-2939 5355,-3039 5345,-3173 5220,-3243 5101,-3175 4955,-3165 4807,-3137 4662,-3032 4528,-2995 4406,-3166 4469,-3307 4584,-3382 4691,-3508 4731,-3647 4813,-3773 4989,-3906 5104,-3998 5119,-4178 5082,-4305 4937,-4355 4802,-4283 4607,-4224 4264,-4192 3999,-4092 3922,-3980 3962,-3820 3934,-3670 3830,-3566 3692,-3650 3579,-3815 3447,-3845 3407,-3710 3413,-3556 3372,-3422 3416,-3277 3393,-3145 3312,-3031 3181,-2962 3189,-2820 3256,-2703 3154,-2615 3037,-2686 2960,-2812 2902,-2947 2573,-3039 2405,-3096 2232,-3162 2103,-3209 1879,-3283 1690,-3311 1483,-3321 1300,-3331 1002,-3345 504,-3373 340,-3390 -26,-3545 -240,-3637 -384,-3669 -521,-3692 -835,-3807 -1108,-3915 -1243,-3970 -1590,-4111 -1842,-4213 -1975,-4243'.split(' ').map(p=>p.split(',').map(Number));
-LINEE.valle.p=[[-5300,2900],[-4500,2660],[-3800,2470],[-3350,2398],[-3080,2398],[-2900,2405],[-2790,2408],[-2705,2436],[-2635,2490],[-2578,2556],[-2500,2622],[-2400,2650],[-2250,2664],[-2100,2672],[-1950,2690],[-1650,2670],[-1350,2540],[-1050,2350],[-780,2185],[-520,2115],[-250,2110],[40,2120],[280,2085],[520,2070],[720,1990],[920,1870],[1110,1720],[1260,1540],[1440,1390],[1610,1250],[1730,1070],[1830,860],[1980,700],[2200,600],[2400,500],[2560,320],[2690,120],[2840,-60],[3000,-220],[3130,-400],[3270,-570],[3420,-780],[3600,-1050],[3740,-1400],[3780,-1720],[3680,-1960],[3460,-1945],[3200,-1885],[2960,-1880],[2760,-1950],[2650,-2050],[2592,-2215]];
+LINEE.valle.p=[[-5300,2900],[-4500,2660],[-3800,2470],[-3350,2398],[-3080,2398],[-2900,2405],[-2790,2408],[-2705,2436],[-2635,2490],[-2578,2556],[-2500,2622],[-2400,2650],[-2250,2664],[-2100,2672],[-1950,2690],[-1650,2670],[-1350,2540],[-1050,2350],[-780,2185],[-520,2115],[-250,2110],[40,2120],[280,2085],[520,2070],[720,1990],[920,1870],[1110,1720],[1260,1540],[1440,1390],[1610,1250],[1730,1070],[1830,860],[1980,700],[2200,600],[2400,500],[2560,320],[2690,120],[2840,-60],[3000,-220],[3130,-400],[3270,-570],[3420,-780],[3600,-1050],[3740,-1400],[3780,-1720],[3680,-1960],[3460,-1945],[3200,-1885],[2960,-1880],[2760,-1935],[2600,-1965],[2450,-1995],[2352,-2075],[2314,-2200],[2316,-2330],[2340,-2425],[2400,-2487],[2480,-2514]];LINEE.valle.acc=['civ',1,26,200];
 export const track={ds:2,x:[],y:[],z:[],tx:[],tz:[],n:0};
 function buildTrack(TP,track){ // Catmull-Rom centripeta ricampionata ogni 2 m
  const P=TP.map(p=>p.slice()),pts=[];P.unshift([2*P[0][0]-P[1][0],2*P[0][1]-P[1][1]]);const L=P.length;P.push([2*P[L-1][0]-P[L-2][0],2*P[L-1][1]-P[L-2][1]]);
@@ -33,7 +33,14 @@ export function at(s,off=0,up=0,o={}){const T=track,f=clamp(s/T.ds,0,T.n-1.001),
 const vicino=(T,x,z)=>{let b=1e18,k=0;for(let i=0;i<T.n;i+=14){const d=(T.x[i]-x)**2+(T.z[i]-z)**2;if(d<b){b=d;k=i}}for(let i=Math.max(0,k-14),e=Math.min(T.n-1,k+14);i<=e;i++){const d=(T.x[i]-x)**2+(T.z[i]-z)**2;if(d<b){b=d;k=i}}return[b,k]};
 // tutte le linee stanno nello stesso mondo; "track" punta a quella in uso
 export const TR={},NOMI=Object.keys(LINEE),STATIONS=[],tunnel=[0,0];
-for(const k of NOMI){const t={ds:2,x:[],y:[],z:[],tx:[],tz:[],n:0};buildTrack(LINEE[k].p,t);const s=(a,b)=>vicino(t,a,b)[1]*2;TR[k]={k,t,tun:[0,0],st:k=='valle'?[{n:'Nepi',s:s(-3080,2396)},{n:"Castel Sant'Elia",s:s(-330,2110)},{n:'Civita Castellana',s:t.len-165}]:LINEE[k].st.map((n,i)=>({n,s:i?t.len-165:175}))};TR[k].st.forEach((s,i)=>s.k=i)}
+{const nuova=()=>({ds:2,x:[],y:[],z:[],tx:[],tz:[],n:0}),s=(t,a,b)=>vicino(t,a,b)[1]*2,off=(t,s,o)=>{const i=clamp(Math.round(s/2),0,t.n-1);return[t.x[i]-t.tz[i]*o,t.z[i]+t.tx[i]*o]};
+ // ogni linea entra nella stazione unica del paese correndo di fianco al binario dell'altra
+ const fai=(k,ref)=>{const L=LINEE[k],p=L.p.slice();let c=null;if(L.acc){const[,,o,d]=L.acc;for(let u=-d;u<=165;u+=36.5)p.push(off(ref.t,ref.s+u,o));p.push(off(ref.t,ref.s+165,o));c=off(ref.t,ref.s,o)}const t=nuova();buildTrack(p,t);return{t,c}};
+ const civ=fai('civ').t,valle=fai('valle',{t:civ,s:civ.len-165}),V=valle.t,sn=s(V,-3080,2396),sc=s(V,-330,2110),cse=fai('cse',{t:V,s:sc}),nepi=fai('nepi',{t:V,s:sn});
+ const mk=(k,t,st)=>{TR[k]={k,t,tun:[0,0],st:st.map(([n,s],i)=>({n,s,k:i}))}},CS="Castel Sant'Elia",CC='Civita Castellana',SL='San Lorenzo';
+ mk('valle',V,[['Nepi',sn],[CS,sc],[CC,s(V,...valle.c)]]);mk('cse',cse.t,[[SL,175],[CS,s(cse.t,...cse.c)]]);mk('civ',civ,[[SL,175],[CC,civ.len-165]]);mk('nepi',nepi.t,[[SL,175],['Nepi',s(nepi.t,...nepi.c)]])}
+// le quattro stazioni uniche: binari che ci arrivano e lati esterni dove può stare l'ingresso
+export const STAZ=[{n:'Nepi',m:[['valle',0],['nepi',1]],l:[['valle',0,1],['nepi',1,-1]]},{n:"Castel Sant'Elia",m:[['valle',1],['cse',1]],l:[['cse',1,-1],['valle',1,1]]},{n:'Civita Castellana',m:[['civ',1],['valle',2]],l:[['valle',2,1],['civ',1,-1]]},{n:'San Lorenzo',m:[['civ',0],['cse',0],['nepi',0]],l:[['cse',0,1],['nepi',0,1]]}];
 export function usa(k){const L=TR[k];for(const q in L.t)track[q]=L.t[q];tunnel[0]=L.tun[0];tunnel[1]=L.tun[1];STATIONS.length=0;STATIONS.push(...L.st);usa.k=k}
 usa('valle');
 export function nearestS(x,z){let b=1e18,s=0,l='';for(const k of NOMI){const[d,i]=vicino(TR[k].t,x,z);if(d<b){b=d;s=i*2;l=k}}return{s,d:Math.sqrt(b),k:l}}
@@ -60,12 +67,14 @@ export function buildTerrain(){
  for(const q of RUPI)for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);q.sg??=Math.sign(((q.c[0]-a[0])*dz-(q.c[1]-a[1])*dx))}
  {const best=new Map();for(const q of RUPI){for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);eachCell((a[0]+b[0])/2,(a[1]+b[1])/2,l/2+150,k=>{const x=X0+k%NX*CELL,z=Z0+(k/NX|0)*CELL,t=((x-a[0])*dx+(z-a[1])*dz)/(l*l),u=clamp(t,0,1),d=Math.hypot(x-a[0]-dx*u,z-a[1]-dz*u);const o=best.get(k);if(o&&o[0]<=d)return;const side=Math.sign((x-a[0])*dz-(z-a[1])*dx)*(q.c[0]!=null?q.sg:1),end=(i==1&&t<0||i==q.p.length-1&&t>1)?smooth(60,0,d):1;best.set(k,[d,side,q.d*end])})}}
   for(const[k,[d,s,D]]of best)if(s<0)H[k]-=D*smooth(0,7,d)*(1-smooth(35,150,d));else H[k]+=1.5*(1-smooth(0,30,d))}
- stradeNelTerreno();cercaCampi();
+ accessi();stradeNelTerreno();cercaCampi();
  for(const[x,z,r]of[[-275,1985,27],[2814,-2225,34],[2600,-2330,56],[-2540,2846,44]]){let s=0,n=0;eachCell(x,z,r*.7,k=>{s+=H[k];n++});const h=s/n;eachCell(x,z,r*1.6,(k,d)=>{H[k]=lerp(h,H[k],smooth(r,r*1.6,d))})}
  NAT.set(H);
  // livelletta: segue il terreno, taglia i dossi e scavalca i fossi
+ for(const kk of NOMI){usa(kk);const T=track;let y=[];for(let i=0;i<T.n;i++)y.push(REAL.h(T.x[i],T.z[i]));for(let p=0;p<3;p++){const o=new Array(T.n),R=105,pre=[0];for(let i=0;i<T.n;i++)pre.push(pre[i]+y[i]);for(let i=0;i<T.n;i++){const r=Math.min(R,i,T.n-1-i);o[i]=(pre[i+r+1]-pre[i-r])/(2*r+1)}y=o}T.y=TR[kk].t.y=y.map(v=>v+3.2);}
+ // in stazione tutti i binari stanno alla stessa quota
+ for(const S of STAZ){const P=S.m.map(([k,i])=>({t:TR[k].t,c:TR[k].st[i].s}));const y0=P.reduce((a,p)=>a+p.t.y[Math.min(p.t.n-1,p.c/2|0)],0)/P.length;for(const p of P)for(let i=0;i<p.t.n;i++){const d=Math.abs(i*2-p.c);if(d<620)p.t.y[i]=lerp(y0,p.t.y[i],smooth(170,620,d))}S.y=y0}
  for(const kk of NOMI){usa(kk);const T=track,TL=new Float32Array(NX*NZ).fill(999);
- let y=[];for(let i=0;i<T.n;i++)y.push(REAL.h(T.x[i],T.z[i]));for(let p=0;p<3;p++){const o=new Array(T.n),R=105,pre=[0];for(let i=0;i<T.n;i++)pre.push(pre[i]+y[i]);for(let i=0;i<T.n;i++){const r=Math.min(R,i,T.n-1-i);o[i]=(pre[i+r+1]-pre[i-r])/(2*r+1)}y=o}T.y=TR[kk].t.y=y.map(v=>v+3.2);
  const TY=new Float32Array(NX*NZ);for(let i=0;i<T.n;i+=2)eachCell(T.x[i],T.z[i],72,(k,d)=>{if(d<TL[k]){TL[k]=d;TY[k]=T.y[i]}});
  let best=0,a=-1;tunnel[0]=tunnel[1]=0;for(let i=0;i<=T.n;i++){const on=i<T.n&&natAt(T.x[i],T.z[i])>T.y[i]+11.5;if(on&&a<0)a=i;if(!on&&a>=0){if(i-a>best&&i-a>25){best=i-a;tunnel[0]=a*2;tunnel[1]=(i-1)*2}a=-1}}
  const mid=at((tunnel[0]+tunnel[1])/2,0,0),half=(tunnel[1]-tunnel[0])/2;
@@ -73,10 +82,21 @@ export function buildTerrain(){
   if(half>0&&Math.hypot(x-mid.x,z-mid.z)<half+80&&Math.abs(inT)<half){if(d<12)h=ty}
   else{const e=Math.max(0,d-13);if(h>ty)h=Math.min(h,ty+e*1.15);else if(ty-h<7.5)h=Math.max(h,ty-e*.6)}H[k]=h}
   TR[kk].tun=[tunnel[0],tunnel[1]];for(let k=0;k<TL.length;k++)if(TL[k]<TD[k])TD[k]=TL[k]}
+ // terrapieno e piazzale: in stazione niente vuoti tra i binari e niente scalini all'ingresso
+ for(const S of STAZ){const D=new Map();for(const[k,i]of S.m){usa(k);const c=TR[k].st[i].s;for(let s=c-150;s<=c+150;s+=6){const p=at(s),e=smooth(105,150,Math.abs(s-c))*7;eachCell(p.x,p.z,60,(q,d)=>{d+=e*4;if(d<(D.get(q)??99))D.set(q,d)})}}
+  for(const[q,d]of D){const ty=S.y-.75;if(d<17)H[q]=ty;else H[q]=Math.max(H[q],ty-(d-17)*.55)}
+  eachCell(S.x,S.z,62,(q,d)=>{if((D.get(q)??99)<13)return;H[q]=lerp(S.y-.6,H[q],smooth(20,60,d))})}
  usa('valle');
 }
 // quota esatta della maglia disegnata (stessi triangoli del terreno fitto)
 export function suolo(x,z){const u=clamp((x-X0)/CELL,0,NX-1.001),v=clamp((z-Z0)/CELL,0,NZ-1.001),i=u|0,j=v|0,f=u-i,g=v-j,k=j*NX+i,a=H[k],b=H[k+1],c=H[k+NX],e=H[k+NX+1];return f+g<1?a+f*(b-a)+g*(c-a):e+(1-f)*(c-e)+(1-g)*(b-e)}
+// ingresso e strada d'accesso di ogni stazione: dal piazzale alla strada vera più comoda
+function accessi(){for(const S of STAZ){let best=null;for(const[k,i,sd]of S.l){usa(k);const s=TR[k].st[i].s+4,e=at(s,sd*33),c=at(s),ed=at(s,sd*19);let co0=0;for(const b of REAL.b){const d=Math.hypot(b.x-ed.x,b.z-ed.z);if(d<34)co0+=18}
+   const V=[];for(const q of REAL.roads){if(q.br||q.acc)continue;for(const v of q.p){const l=Math.hypot(v[0]-e.x,v[1]-e.z);if(l<900&&inside(v[0],v[1]))V.push([l+(q.w<4?60:0)+Math.max(0,Math.abs(hAt(v[0],v[1])-hAt(e.x,e.z))-l*.1)*9,v,l])}}
+   V.sort((a,b)=>a[0]-b[0]);for(const[co,v,l]of V.slice(0,40)){let ok=1,pen=0;for(let u=12;u<l&&ok;u+=9){const x=e.x+(v[0]-e.x)*u/l,z=e.z+(v[1]-e.z)*u/l;if(nearestS(x,z).d<17)ok=0;else for(const b of REAL.b)if(Math.abs(b.x-x)<9&&Math.abs(b.z-z)<9)pen+=14}if(ok&&(!best||co0+co+pen<best.co))best={co:co0+co+pen,k,i,sd,e:{x:e.x,z:e.z},c:{x:c.x,z:c.z},v}}
+   if(!best)S.ris??={k,i,sd,e:{x:e.x,z:e.z},c:{x:c.x,z:c.z}}}
+  best??=S.ris;Object.assign(S,{k:best.k,i:best.i,sd:best.sd,x:best.e.x,z:best.e.z,a:Math.atan2(-(best.c.z-best.e.z),best.c.x-best.e.x)});S.acc=[[best.e.x,best.e.z]];if(best.v){S.acc.push(best.v);REAL.roads.push({w:5,p:S.acc.map(p=>p.slice()),br:false,acc:1})}}usa('valle')}
+export const inAccesso=(x,z,m)=>STAZ.some(S=>{if(Math.hypot(x-S.x,z-S.z)<22+m)return true;for(let i=1;i<S.acc.length;i++){const[a,b]=[S.acc[i-1],S.acc[i]],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<m+3)return true}return false});
 // ogni strada vera riceve una livelletta dolce: niente gradoni sotto le ruote
 function stradeNelTerreno(){const SW=new Float32Array(NX*NZ),SY=new Float32Array(NX*NZ),D=new Float32Array(NX*NZ).fill(99);
  for(const q of[...REAL.roads,{w:6,p:ROMANORD,lu:1}]){if(q.br)continue;const P=[];for(let i=1;i<q.p.length;i++){const[a,b]=[q.p[i-1],q.p[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/5));for(let j=0;j<n;j++)P.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}P.push(q.p[q.p.length-1]);if(!P.some(p=>inside(p[0],p[1])))continue;
