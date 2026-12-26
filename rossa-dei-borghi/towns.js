@@ -1,0 +1,46 @@
+// Case vere: pianta da OpenStreetMap, alzate con facciate, tetti e mura.
+import * as THREE from 'three';
+import {hAt,nearestS,rng,clamp,STATIONS} from './geo.js';
+import {R,obb,areaS} from './real.js';
+import {roofG} from './monuments.js';
+// centri antichi: x, z, raggio x, raggio z, quota di case in tufo a vista
+const OLD=[[-2230,2820,480,170,.42],[-430,1890,290,110,.6],[2900,-2350,360,190,.22]];
+const PAL=[[0xf0cf9a,0xe9b98c,0xf3e2c0,0xdba679,0xead2a6],[0xefe3cc,0xe6c79a,0xd9a878,0xf2ead9,0xe2b48a],[0xf2b56e,0xf3dcae,0xeeb98a,0xf7ecd2,0xe7a06a,0xf4e6cf]],NEW=[0xf6efe0,0xf1e2c6,0xeed9b8,0xf4e9dc,0xe9d3b6,0xf3e6c8,0xf0d3b0];
+export function buildTowns({std,grp,W,TX}){
+ const r=rng(5),B={},rot={basilica:0,duomo:0},F={},pick=a=>a[r()*a.length|0];
+ for(const f of[1,2,3,4])for(const s of[0,1]){const t=TX.facade(f,s,f*2+s+3);const m=F[f+'|'+s]=std({map:t.map,emissiveMap:t.em,emissive:0xffffff,emissiveIntensity:.05,vertexColors:true});W.wins.push(m)}
+ F.ind=std({map:TX.concrete(),vertexColors:true});F.roof=std({map:TX.tiles(),vertexColors:true});F.piatto=std({map:TX.concrete(),vertexColors:true,color:0xc9a58c});F.ch=std({map:TX.plaster(),vertexColors:true});F.mura=std({map:TX.tufa([146,112,82],37),vertexColors:true});
+ const add=(k,x,z,pos,nor,uv,c)=>{const key=k+'#'+Math.floor(x/420)+'#'+Math.floor(z/420),o=B[key]??={k,p:[],n:[],u:[],c:[]};for(const v of pos)o.p.push(v);for(const v of nor)o.n.push(v);for(const v of uv)o.u.push(v);for(let i=0;i<pos.length/3;i++)o.c.push(c.r,c.g,c.b)};
+ const addG=(k,x,z,g,c)=>{if(g.index)g=g.toNonIndexed();add(k,x,z,g.attributes.position.array,g.attributes.normal.array,g.attributes.uv.array,c)};
+ const face=(o,t)=>{const s=((t[0]-o.x)*o.c+(t[1]-o.z)*o.s)<0?-1:1;return Math.atan2(o.c*s,o.s*s)};
+ let n=0;
+ for(const b of R.b){const A=Math.abs(areaS(b.p));if(A<14)continue;const o=obb(b.p);
+  if(/Basilica di Sant'Elia/.test(b.n)){rot.basilica=face(o,[-345,1968]);continue}
+  if(/Santa Maria Maggiore/.test(b.n)){rot.duomo=face(o,[2860,-2300]);continue}
+  if(/Rocca dei Borgia|Mastio|Acquedotto/.test(b.n)||Math.hypot(o.x-2600,o.z+2330)<45&&A>2500||W.near(b.x,b.z)&&A<3000)continue;
+  // si toglie solo ciò che sta sui binari
+  const t=nearestS(b.x,b.z);let dm=1e9;if(t.d<90)for(const v of b.p)dm=Math.min(dm,nearestS(v[0],v[1]).d);if(dm<(STATIONS.some(s=>Math.abs(s.s-t.s)<125)?13:9.5)||t.d<8)continue;
+  let ol=-1;OLD.forEach((q,i)=>{if(((b.x-q[0])/q[2])**2+((b.z-q[1])/q[3])**2<1)ol=i});
+  const ch=/church|cathedral|chapel|basilica|monastery/.test(b.k)||/Chiesa|^San |^Santa |Basilica|Monastero/.test(b.n),ind=!ch&&(/industrial|warehouse|retail|commercial|supermarket|greenhouse/.test(b.k)||A>1100&&ol<0);
+  let lo=1e9,hi=-1e9;for(const v of b.p){const h=hAt(v[0],v[1]);lo=Math.min(lo,h);hi=Math.max(hi,h)}
+  let f=b.f||(A<38?1:ol>=0?(r()<.3?2:r()<.75?3:4):r()<.65?2:3);f=clamp(f,1,4);const tuf=ol>=0&&r()<OLD[ol][4]?1:0;
+  let H=ch?clamp(6+Math.sqrt(A)*.28,8,15):ind?7.5:f*3.05+r()*.5;if(!ch&&A<38)H=2.9;
+  const base=lo-1.5,top=Math.min(hi,lo+3)+H,k=ch?'ch':ind?'ind':f+'|'+tuf,c=new THREE.Color(ind?0xe4e0d8:tuf?pick([0xffffff,0xe9d2b4,0xd8c0a0]):ch?pick([0xf6ead0,0xf2dcb0,0xffffff]):ol>=0?pick(PAL[ol]):pick(NEW));
+  const p=areaS(b.p)>0?b.p:b.p.slice().reverse(),P=[],N=[],U=[];
+  for(let i=0;i<p.length;i++){const a=p[i],d=p[(i+1)%p.length],dx=d[0]-a[0],dz=d[1]-a[1],l=Math.hypot(dx,dz);if(l<.05)continue;const nx=dz/l,nz=-dx/l;let u0=0,u1=l,v1=top-base;const plain=ch||ind;if(!plain){const m=Math.round(l/2.6);if(m){u0=(r()*4|0)*.25;u1=u0+m*.25}else{u0=.002;u1=.02}v1=1}
+   const q=(ya,yb,va,vb)=>{P.push(a[0],ya,a[1],a[0],yb,a[1],d[0],yb,d[1],a[0],ya,a[1],d[0],yb,d[1],d[0],ya,d[1]);for(let j=0;j<6;j++)N.push(nx,0,nz);U.push(u0,va,u0,vb,u1,vb,u0,va,u1,vb,u1,va)},y0=plain?base:top-H;q(y0,top,0,v1);if(y0>base+.05)q(base,y0,.004,.012)}
+  add(k,b.x,b.z,P,N,U,c);n++;
+  const rc=new THREE.Color().setHSL(.055,.12+r()*.16,.74+r()*.22);
+  if(!ind&&A/o.A>.7&&o.W<26){ // tetto a due falde
+   const h=clamp(o.W*(ch?.3:.19),.7,5),g=roofG(o.W,h,o.L,.42);g.rotateY(Math.atan2(o.c,o.s));g.translate(o.x,top,o.z);addG('roof',b.x,b.z,g,rc);
+   for(const s of[-1,1]){const w=o.W/2-.02,e=s*(o.L/2-.02),at=a=>[o.x+e*o.c-a*o.s,o.z+e*o.s+a*o.c],a=at(-w),d=at(w),m=at(0),v=[[a[0],top,a[1]],[m[0],top+h,m[1]],[d[0],top,d[1]]];if(s<0)v.reverse();add(k,b.x,b.z,v.flat(),[o.c*s,0,o.s*s,o.c*s,0,o.s*s,o.c*s,0,o.s*s],ch?[0,0,o.W/2,h,o.W,0]:[.003,.004,.01,.01,.015,.004],c)}
+   if(!ch&&A>45&&r()<.8)addG('ch',b.x,b.z,new THREE.BoxGeometry(.7,1.5,.8).translate(o.x+(r()-.5)*o.W*.4,top+h+.1,o.z+(r()-.5)*o.W*.4),rc)}
+  else{ // piante irregolari: copertura che segue il perimetro, con gronda
+   const sh=p.map(v=>new THREE.Vector2(v[0],v[1])),P2=[],N2=[],U2=[];for(const q of THREE.ShapeUtils.triangulateShape(sh,[])){let a=q.map(i=>[sh[i].x,top+.28,sh[i].y]);if((a[1][0]-a[0][0])*(a[2][2]-a[0][2])-(a[1][2]-a[0][2])*(a[2][0]-a[0][0])>0)a=[a[0],a[2],a[1]];for(const v of a){P2.push(...v);N2.push(0,1,0);U2.push(v[0]*o.c+v[2]*o.s,-v[0]*o.s+v[2]*o.c)}}add(ind?'piatto':'roof',b.x,b.z,P2,N2,U2,rc);
+   for(let i=0;i<p.length;i++){const a=p[i],d=p[(i+1)%p.length],dx=d[0]-a[0],dz=d[1]-a[1],l=Math.hypot(dx,dz);if(l<.05)continue;const nx=dz/l,nz=-dx/l,e=.32,v=[[a[0]+nx*e,top-.05,a[1]+nz*e],[a[0]+nx*e,top+.28,a[1]+nz*e],[d[0]+nx*e,top+.28,d[1]+nz*e],[d[0]+nx*e,top-.05,d[1]+nz*e],[a[0],top+.28,a[1]],[d[0],top+.28,d[1]]],no=[];for(let j=0;j<6;j++)no.push(nx,0,nz);for(let j=0;j<6;j++)no.push(0,1,0);add('roof',b.x,b.z,[v[0],v[1],v[2],v[0],v[2],v[3],v[1],v[4],v[5],v[1],v[5],v[2]].flat(),no,[0,0,0,.3,l,.3,0,0,l,.3,l,0,0,0,0,.3,l,.3,0,0,l,.3,l,0],rc)}}
+  if(ch&&A>150){ // campanile
+   const s=clamp(Math.sqrt(A)*.18,3,5.5),h=H+9+r()*4,x=o.x+(o.L/2-s*.4)*o.c-(o.W/2+s*.35)*o.s,z=o.z+(o.L/2-s*.4)*o.s+(o.W/2+s*.35)*o.c,ry=-Math.atan2(o.s,o.c),y=hAt(x,z)-1;addG('ch',b.x,b.z,new THREE.BoxGeometry(s,h+1,s).rotateY(ry).translate(x,y+(h+1)/2,z),c);addG('roof',b.x,b.z,new THREE.ConeGeometry(s*.8,2.6,4).rotateY(Math.PI/4+ry).translate(x,y+h+2.2,z),rc);for(let q=0;q<4;q++)addG('ch',b.x,b.z,new THREE.BoxGeometry(s*.34,2.6,.15).translate(0,0,s/2+.02).rotateY(ry+q*Math.PI/2).translate(x,y+h-2.2,z),new THREE.Color(0x15120f))}}
+ // mura urbane
+ for(const w of R.walls){const h=w[0][0]<-1500?10:w[0][0]<1000?7:6;for(let i=1;i<w.length;i++){const a=w[i-1],d=w[i],l=Math.hypot(d[0]-a[0],d[1]-a[1]);if(l<.5)continue;const m=Math.ceil(l/10);for(let j=0;j<m;j++){const x=a[0]+(d[0]-a[0])*(j+.5)/m,z=a[1]+(d[1]-a[1])*(j+.5)/m;if(nearestS(x,z).d<11)continue;const g=new THREE.BoxGeometry(l/m+.6,h+5,2.6),u=g.attributes.uv,ps=g.attributes.position;for(let q=0;q<u.count;q++){u.setXY(q,u.getX(q)*l/m+j*10,u.getY(q)*(h+5));if(ps.getY(q)<0)ps.setZ(q,ps.getZ(q)*1.9)}g.computeVertexNormals();g.rotateY(-Math.atan2(d[1]-a[1],d[0]-a[0])).translate(x,hAt(x,z)+(h-5)/2,z);addG('mura',x,z,g,new THREE.Color(1,1,1))}}}
+ for(const key in B){const o=B[key],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(o.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));const m=new THREE.Mesh(g,F[o.k]);m.castShadow=m.receiveShadow=true;grp.add(m)}
+ return{n,rot}}
