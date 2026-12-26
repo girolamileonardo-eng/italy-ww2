@@ -23,7 +23,7 @@ const door=(b,mat,w,h,x,y,z)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.line
 const merli=(b,mat,L,x,y,z,ry)=>{const n=Math.max(2,Math.round(L/2.6));for(let i=0;i<n;i+=1){const o=(i+.5)/n*L-L/2;b.box(mat,1.35,1.5,.8,x+Math.cos(ry)*o,y,z-Math.sin(ry)*o,ry)}};
 const campanile=(b,w,h,x,y,z,mat='tufo')=>{b.box(mat,w,h,w,x,y,z);for(let k=0;k<3;k++){const yy=y+h*(.45+k*.18);b.box('marmo',w+.5,.4,w+.5,x,yy-1,z);for(const r of[0,1])for(const s of[-1,1])for(const o of[-w*.2,w*.2]){r?b.box('buio',.12,2.6,w*.2,x+s*(w/2+.02),yy,z+o):b.box('buio',w*.2,2.6,.12,x+o,yy,z+s*(w/2+.02))}}b.box('marmo',w+.8,.5,w+.8,x,y+h,z);const g=new THREE.ConeGeometry(w*.78,3.4,4);g.rotateY(Math.PI/4);b.add('coppi',g,x,y+h+2.2,z)};
 export const LANDMARKS=[
- {id:'acquedotto',n:'Acquedotto di Nepi',x:-2672,z:2540,h:9,r:120,a:-1.0,el:.16,t:"Gli archi del Cinquecento, su progetto di Antonio da Sangallo il Giovane, si attaccano alle mura. Il treno ci passa sotto."},
+ {id:'acquedotto',n:'Acquedotto di Nepi',x:-2662,z:2548,h:9,r:105,a:1.35,el:.13,t:"Gli archi del Cinquecento, su progetto di Antonio da Sangallo il Giovane, si attaccano alle mura. Il treno ci passa sotto."},
  {id:'rocca',n:'Rocca dei Borgia',x:-2539,z:2852,h:12,r:135,a:-.9,el:.34,t:'La fortezza di Nepi, legata a papa Alessandro VI e a sua figlia Lucrezia, con il mastio al centro.'},
  {id:'nepi',n:'Nepi, il centro storico',x:-2230,z:2810,h:0,r:430,a:.35,el:.42,t:'La pianta vera del borgo, casa per casa, sullo sperone tra i due fossi.'},
  {id:'paese',n:"Castel Sant'Elia",x:-420,z:1900,h:-10,r:380,a:.25,el:.24,t:'Il paese sopra la rupe, visto dalla valle Suppentonia, dove passa la linea.'},
@@ -36,10 +36,18 @@ export const LANDMARKS=[
  {id:'forte',n:'Forte Sangallo',x:2600,z:-2330,h:14,r:140,a:-.55,el:.3,t:"Disegnato da Antonio da Sangallo il Vecchio, con il mastio ottagonale al centro. Oggi è il museo dell'Agro Falisco. Il capolinea è qui davanti."}];
 const LM=id=>LANDMARKS.find(l=>l.id==id);
 export function buildMonuments(m,rot){const G=new THREE.Group(),r=rng(4),put=b=>{const g=b.build();G.add(g);return g};
- {// Acquedotto: muro pieno di base e un ordine di archi, due bracci; nel secondo passa la ferrovia
-  const pts=[[-2715,2475],[-2640,2575],[-2645,2630]];let top=-1e9;for(let k=0;k<2;k++)for(let i=0;i<=10;i++)top=Math.max(top,hAt(pts[k][0]+(pts[k+1][0]-pts[k][0])*i/10,pts[k][1]+(pts[k+1][1]-pts[k][1])*i/10));top=Math.max(top,at(nearestS(-2643,2603).s).y-1);
-  for(let k=0;k<2;k++){const[a,c]=[pts[k],pts[k+1]],L=Math.hypot(c[0]-a[0],c[1]-a[1]),ry=-Math.atan2(c[1]-a[1],c[0]-a[0]),b=new Builder(m).at((a[0]+c[0])/2,top,(a[1]+c[1])/2,ry),n=Math.round(L/6.4);
-   if(k){const s=arcade(L,10.4,1,L-17,14,3.2);b.ext('acq',s,3.2);b.ext('acq',arcade(L,8.6,n,2.7,0,6),2.8,0,10.4,0)}else{b.ext('acq',arcade(L,8.6,n,2.7,0,6),2.8,0,10.4,0);b.box('acq',L,24,3.2,0,-13.6,0)}b.box('acq',L,.7,3.7,0,10.2,0);b.box('acq',L,.6,3.3,0,19,0);put(b)}}
+ {// Acquedotto di Nepi: archi alti fino a terra, piloni con contrafforti, archetti bassi dove è più alto, sommità in piano
+  const pts=[[-2715,2475],[-2640,2575],[-2645,2632]],tr=at(nearestS(-2643,2603).s);let hi=-1e9;for(let i=0;i<=6;i++)hi=Math.max(hi,hAt(pts[0][0]+75*i/40,pts[0][1]+100*i/40));const top=Math.max(hi+5.2,tr.y+14);
+  for(let k=0;k<2;k++){const[a,c]=[pts[k],pts[k+1]],L=Math.hypot(c[0]-a[0],c[1]-a[1]),dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,ry=-Math.atan2(dz,dx),cx=(a[0]+c[0])/2,cz=(a[1]+c[1])/2,b=new Builder(m).at(cx,0,cz,ry),W=6.9,bays=[];
+   if(k){const s=(tr.x-a[0])*dx+(tr.z-a[1])*dz,w=16.5;const u=(p,q)=>{const n=Math.max(1,Math.round((q-p)/W));for(let i=0;i<n;i++)bays.push([p+(q-p)*i/n,p+(q-p)*(i+1)/n,0])};u(0,s-w/2);bays.push([s-w/2,s+w/2,1]);u(s+w/2,L)}else{const n=Math.round(L/W);for(let i=0;i<n;i++)bays.push([L*i/n,L*(i+1)/n,0])}
+   const gy=s=>{let g=1e9;for(const o of[-3,0,3])g=Math.min(g,hAt(a[0]+dx*s-dz*o,a[1]+dz*s+dx*o));return g};
+   for(const[p,q,rail]of bays){const mid=(p+q)/2,g=rail?tr.y-.8:Math.max(gy(p+1),gy(mid),gy(q-1)),lo=Math.min(gy(p),gy(mid),gy(q))-3,hw=(q-p)/2,cxx=mid-L/2,s=new THREE.Shape();const Y=y=>y;
+    s.moveTo(-hw-.02,lo);s.lineTo(hw+.02,lo);s.lineTo(hw+.02,top);s.lineTo(-hw-.02,top);s.lineTo(-hw-.02,lo);
+    const hole=(w,y0,spr)=>{const h=new THREE.Path(),r=w/2;h.moveTo(-r,y0);h.lineTo(r,y0);h.lineTo(r,spr);h.absarc(0,spr,r,0,Math.PI,false);h.lineTo(-r,y0);s.holes.push(h)};
+    if(rail)hole(13.6,g-1.5,g+3.6);else{const w=(q-p)*.62,r=w/2,spr=top-2.3-r,H=top-g;if(H>14.5){hole(w,g+5.6,spr);hole(w*.72,g-.4,g+2.1)}else hole(w,Math.min(g+.5,spr-.8),spr)}
+    b.ext('acq',s,3,cxx,0,0);
+    if(!rail)for(const e of[p]){const X0=e-L/2,G=gy(e),h=top-G;for(const z of[-1,1]){b.box('acq',1.7,h-3.4+3,1.1,X0,G-3,z*1.9);b.box('acq',2.3,3.8,1.6,X0,G-3,z*2);const c=new THREE.BoxGeometry(1.75,.35,1.4);c.rotateX(z*.6);b.add('acq',c,X0,top-3.3,z*1.75)}}}
+   b.box('acq',L+2.6,.35,3.5,0,top-1.5,0);b.box('acq',L+2.6,1.1,3.2,0,top-.02,0);const r2=rng(8+k);for(let i=0;i<L/2.4;i++)b.box('acq',.8+r2()*1.6,.2+r2()*.45,2.4,-L/2+r2()*L,top+1,0);put(b)}}
 
  {// Rocca dei Borgia
   const x=LM('rocca').x,z=LM('rocca').z,y=hAt(x,z)-1,b=new Builder(m).at(x,y,z,-.27),q=21;
