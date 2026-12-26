@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {suolo,hAt,clamp,lerp,smooth} from './geo.js';
-const VIA=[[-551,1946.4],[-540,1946.2],[-522,1946.6],[-505,1951],[-487,1958],[-470,1963],[-455,1963.8],[-440,1961.4],[-428,1960.8],[-414,1962.6],[-400,1966.5],[-389,1975],[-385,1987],[-390,1999],[-403,2007],[-440,2010],[-490,2012],[-526,2015],[-543,2023],[-546,2032],[-538,2041],[-520,2045],[-490,2046],[-450,2045],[-400,2044],[-365,2043.4],[-345,2043.2]];
+const VIA=[[-551,1946.4],[-540,1946.2],[-523,1947.4],[-513,1950.8],[-503,1953.6],[-487,1958],[-470,1963],[-455,1963.8],[-440,1961.4],[-428,1960.8],[-414,1962.6],[-400,1966.5],[-389,1975],[-385,1987],[-390,1999],[-403,2007],[-440,2010],[-490,2012],[-526,2015],[-543,2023],[-546,2032],[-538,2041],[-520,2045],[-490,2046],[-450,2045],[-400,2044],[-365,2043.4],[-345,2043.2]];
 export function costruisciTram({W,addSol,quad,LU,L,io,msg,mob,K,J}){const m=W.mats,std=W.std;
  // asse ricampionato ogni metro
- const cu=new THREE.CatmullRomCurve3(VIA.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal'),n=Math.round(cu.getLength()),P=cu.getSpacedPoints(n).map(p=>[p.x,0,p.z]);let u0=0;while(P[u0][0]<-416||u0<20)u0++;const y1=suolo(P[n][0],P[n][2])+.1;let ys=P.map((p,i)=>i<=u0?suolo(p[0],p[2])+.1:0);const yA=ys[u0];for(let i=u0;i<=n;i++)ys[i]=lerp(yA,y1,smooth(0,1,clamp((i-u0)/(n-14-u0),0,1))*.25+clamp((i-u0)/(n-14-u0),0,1)*.75);
+ const cu=new THREE.CatmullRomCurve3(VIA.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal'),n=Math.round(cu.getLength()),P=cu.getSpacedPoints(n).map(p=>[p.x,0,p.z]);let u0=0;while(P[u0][0]<-429||u0<20)u0++;const y1=suolo(P[n][0],P[n][2])+.1;let ys=P.map((p,i)=>i<=u0?suolo(p[0],p[2])+.1:0);const yA=ys[u0];for(let i=u0;i<=n;i++)ys[i]=lerp(yA,y1,smooth(0,1,clamp((i-u0)/(n-14-u0),0,1))*.25+clamp((i-u0)/(n-14-u0),0,1)*.75);
  for(let v=0;v<3;v++)ys=ys.map((y,i)=>{let s=0,c=0;for(let k=-4;k<=4;k++)if(ys[i+k]!==undefined){s+=ys[i+k];c++}return s/c});for(let i=0;i<=n;i++)ys[i]=Math.max(ys[i],suolo(P[i][0],P[i][2])+(i<=u0?.08:.12));P.forEach((p,i)=>p[1]=ys[i]);
  const at=(s,o=0)=>{s=clamp(s,0,n-.001);const i=s|0,f=s-i,a=P[i],b=P[i+1],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1;return{x:lerp(a[0],b[0],f)-dz/l*o,y:lerp(a[1],b[1],f),z:lerp(a[2],b[2],f)+dx/l*o,tx:dx/l,tz:dz/l}};
  const met=(g,mt,vd=900,om=true)=>{const o=new THREE.Mesh(g,mt);o.castShadow=om;o.receiveShadow=true;o.userData.vd=vd;W.grp.add(o);return o};
@@ -29,7 +29,7 @@ export function costruisciTram({W,addSol,quad,LU,L,io,msg,mob,K,J}){const m=W.ma
  const FE=[{s:9,n:'Porta della Torretta',a:'la stazione',o:3.1},{s:n-9,n:'Stazione ferroviaria',a:'la Porta della Torretta',o:-3.6}];
  for(const f of FE){const q=at(f.s,f.o),y=suolo(q.x,q.z),pl=met(new THREE.CylinderGeometry(.05,.05,2.9,7),m.ferro,250);pl.position.set(q.x,y+1.45,q.z);const c=cart('TRAM\n'+f.n.toUpperCase(),1.7,.85,'#e0a21c','#1b1d20');c.position.set(q.x,y+2.55,q.z);c.rotation.y=Math.atan2(q.tx,q.tz)+Math.PI;c.userData.vd=200;W.grp.add(c);f.x=q.x;f.z=q.z;const v=at(f.s,f.o*.8);LU.push({c:'staz',n:'Tram: '+f.n,x:v.x,z:v.z,a:Math.atan2(-q.tz,q.tx)})}
  // ================= marcia =================
- const S={s:FE[0].s,v:0,k:0,t:14,d:0,su:0};L.tram=S;S.via=P;S.len=n;const Q=new THREE.Quaternion(),E=new THREE.Euler(0,0,0,'YZX');
+ const S={s:FE[0].s,v:0,k:0,t:14,d:0,su:0};L.tram=S;S.g=ro;S.via=P;S.len=n;const Q=new THREE.Quaternion(),E=new THREE.Euler(0,0,0,'YZX');
  const posa=()=>{const a=at(S.s-3),b=at(S.s+3),l=Math.hypot(b.x-a.x,b.z-a.z);car.position.set((a.x+b.x)/2,(a.y+b.y)/2+.0,(a.z+b.z)/2);E.set(0,Math.atan2(-(b.z-a.z),b.x-a.x),Math.atan2(b.y-a.y,l));car.quaternion.setFromEuler(E)};posa();
  const vic=()=>{if(io.in)return -1;let r=-1;FE.forEach((f,i)=>{if(Math.hypot(f.x-io.x,f.z-io.z)<7.5||Math.hypot(at(f.s).x-io.x,at(f.s).z-io.z)<6)r=i});return r};
  S.testo=()=>S.su?'':(i=>i<0?'':(mob?'':'E: ')+'prendi il tram per '+FE[i].a)(vic());
