@@ -26,6 +26,7 @@ export const LANDMARKS=[
  {id:'acquedotto',n:'Acquedotto di Nepi',x:-2660,z:2550,h:14,r:104,a:1.95,el:.3,t:"Gli archi del Cinquecento, su progetto di Antonio da Sangallo il Giovane, si attaccano alle mura: due ordini, oltre venti metri."},
  {id:'rocca',n:'Rocca dei Borgia',x:-2540,z:2846,h:9,r:118,a:-1.25,el:.2,t:'La fortezza di Nepi, legata a papa Alessandro VI e a sua figlia Lucrezia, con il mastio al centro.'},
  {id:'nepi',n:'Nepi, il centro storico',x:-2230,z:2810,h:0,r:430,a:.35,el:.42,t:'La pianta vera del borgo, casa per casa, sullo sperone tra i due fossi.'},
+ {id:'duomonepi',n:'Duomo di Nepi',x:-2418,z:2774,h:7,r:30,a:1.5,el:.02,t:'Il portico a tre archi e il campanile, sulla piazza dentro le mura.'},
  {id:'piazza',n:'Piazza Regina Margherita',x:-555,z:1948,h:9.5,r:44,a:-1.3,el:.0,t:"L'ingresso al borgo di Castel Sant'Elia: la porta, le mura con i merli e la torre dell'orologio."},
  {id:'paese',n:"Castel Sant'Elia",x:-400,z:1905,h:-4,r:300,a:.32,el:.13,t:'Il paese sopra la rupe, visto dalla valle Suppentonia, dove passa la linea.'},
  {id:'basilica',n:"Basilica di Sant'Elia",x:-271,z:1987,h:6,r:80,a:-.75,el:.24,t:"Romanica, dell'XI secolo, sotto il paese e con la rupe alle spalle."},
@@ -37,6 +38,7 @@ export const LANDMARKS=[
  {id:'forte',n:'Forte Sangallo',x:2600,z:-2330,h:14,r:140,a:-.55,el:.3,t:"Disegnato da Antonio da Sangallo il Vecchio, con il mastio ottagonale al centro. Oggi è il museo dell'Agro Falisco. Il capolinea è qui davanti."}];
 const LM=id=>LANDMARKS.find(l=>l.id==id);
 export function buildMonuments(m,rot){const G=new THREE.Group(),r=rng(4),put=b=>{const g=b.build();G.add(g);return g};
+ const gira=(id,a,rr,el,h)=>{const l=LM(id);Object.assign(l,{a,r:rr,el,h})};gira('duomo',rot.duomo+.22,58,.02,11.5);gira('basilica',rot.basilica+.3,40,.0,9.5);if(rot.nepi){const n=rot.nepi,l=LM('duomonepi');l.x=n.x;l.z=n.z;l.a=Math.atan2(n.nx,n.nz)-.35}
  {// Acquedotto di Nepi: due ordini, piloni intonacati con cantonali di tufo, ghiere e cornici, sommità in piano
   const pts=[[-2742,2443],[-2640,2575],[-2645,2632]],cg=hAt(-2640,2575),top=Math.max(cg+22.5,hAt(-2715,2475)+7),yS=top-11.4;
   const ring=(r,w,d)=>{const s=new THREE.Shape();s.absarc(0,0,r+w,0,Math.PI,false);s.lineTo(-r,0);s.absarc(0,0,r,Math.PI,0,true);s.lineTo(r+w,0);const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:16});g.translate(0,0,-d/2);return g};
@@ -64,12 +66,18 @@ export function buildMonuments(m,rot){const G=new THREE.Group(),r=rng(4),put=b=>
   const x=-2525,z=2862,y=bz;b.box('rocca',10.5,8,10.5,x,y-3,z,.3);b.box('rocca',9.2,22,9.2,x,y,z,.3);for(let i=0;i<16;i++){const s=i>>2,o=(i%4-1.5)*2.3,[u,v]=[[o,4.1],[4.1,o],[o,-4.1],[-4.1,o]][s];b.box('rocca',2.2,.6+r()*2.6,1.4,x+u*Math.cos(.3)+v*Math.sin(.3),y+21.9,z-u*Math.sin(.3)+v*Math.cos(.3),.3+(s%2)*1.5708)}for(let k=0;k<4;k++)for(const h of[8,15]){const a=.3+k*1.5708;b.box('buio',1,1.9,.3,x+Math.sin(a)*4.6,y+h,z+Math.cos(a)*4.6,a)}put(b)}
 
  {// Basilica di Sant'Elia: tufo bruno, tetti in lastre di pietra, facciata a spioventi continui, portali di marmo
-  const x=LM('basilica').x,z=LM('basilica').z,b=new Builder(m).at(x,hAt(x,z)-.6,z,rot.basilica);b.box('pietra',9.8,10.6,30,0,0,0);b.gable('lastre','pietra',9.8,3,30,0,10.6,0);
-  for(const s of[-1,1]){b.box('pietra',4.7,5.8,30,s*7.2,0,0);const g=new THREE.BoxGeometry(5.6,.3,30.8);g.rotateZ(-s*.4);b.add('lastre',g,s*7.2,7,0);for(let i=0;i<7;i++){b.box('buio',.12,1.5,.5,s*9.56,3,-12+i*4);b.box('buio',.12,1.5,.55,s*4.92,8.3,-12+i*4);b.box('marmo',.1,.25,1,s*4.96,9.9,-12+i*4)}}
-  const f=new THREE.Shape([[-9.8,-1],[9.8,-1],[9.8,6.3],[5.2,9.7],[0,13.9],[-5.2,9.7],[-9.8,6.3]].map(p=>new THREE.Vector2(...p)));b.ext('pietra',f,1.2,0,0,15.2);for(let i=-4;i<=4;i++){b.box('pietra',.42,.7,.4,i*1.1,12.4-Math.abs(i)*.88,15.95)}
-  for(const s of[-1,1]){const g=new THREE.BoxGeometry(12.2,.3,1.7);g.rotateZ(-s*.665);b.add('lastre',g,s*4.9,10.2,15.2)}
-  b.box('pietra',22,10.4,7.4,0,0,-15.5);b.gable('lastre','pietra',7.4,2.6,22,0,10.4,-15.5,Math.PI/2);b.cyl('pietra',4,4,7.4,0,0,-19.4,24);b.cone('lastre',4.5,1.8,0,7.4,-19.4,24);for(const s of[-1,1]){b.cyl('pietra',2,2,5,s*7.6,0,-19.3,16);b.cone('lastre',2.4,1.3,s*7.6,5,-19.3,16)}
-  door(b,'marmo',3.9,3.7,0,0,15.95);door(b,'buio',2.3,3.5,0,0,16.1);b.box('marmo',2.2,1.1,.3,0,6.3,15.95);for(const s of[-1,1]){door(b,'marmo',2.4,2.4,s*7,0,15.95);door(b,'buio',1.4,2.3,s*7,0,16.1);door(b,'marmo',1.5,1.9,s*1.9,8.2,15.95);door(b,'buio',.8,1.7,s*1.9,8.3,16.1)}
+  const x=LM('basilica').x,z=LM('basilica').z,b=new Builder(m).at(x,hAt(x,z)-.6,z,rot.basilica);b.box('basil',9,10.6,30,0,0,0);b.gable('lastre','basil',9,2.5,30,0,10.6,0);
+  for(const s of[-1,1]){b.box('basil',4.9,6.9,30,s*7.2,0,0);const g=boxG(5.6,.3,30.8);g.rotateZ(-s*.4);b.add('lastre',g,s*7.2,8.05,0);for(let i=0;i<7;i++){b.box('buio',.12,1.5,.5,s*9.56,3,-12+i*4);b.box('buio',.12,1.5,.55,s*4.92,8.3,-12+i*4);b.box('marmo',.1,.25,1,s*4.96,9.9,-12+i*4)}}
+  // facciata ripresa dalle foto: navata alta, falde laterali, archetti ciechi, due monofore, lapide e tre portali di marmo
+  const f=new THREE.Shape([[-9.8,-1],[9.8,-1],[9.8,7.2],[4.6,9.3],[4.6,11],[0,13.3],[-4.6,11],[-4.6,9.3],[-9.8,7.2]].map(p=>new THREE.Vector2(...p)));b.ext('basil',f,1.2,0,0,15.2);
+  const falda=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0)+.5,g=boxG(L,.24,1.9);g.rotateZ(Math.atan2(y1-y0,x1-x0));b.add('lastre',g,(x0+x1)/2,(y0+y1)/2+.12,15.2)};for(const s of[-1,1]){falda(s*4.7,11,0,13.35);falda(s*9.9,7.15,s*4.6,9.3)}
+  const arch=(x,y,r,w)=>{const s=new THREE.Shape();s.absarc(0,0,r+w,0,Math.PI,false);s.lineTo(-r,0);s.absarc(0,0,r,Math.PI,0,true);const g=new THREE.ExtrudeGeometry(s,{depth:.16,bevelEnabled:false,curveSegments:10});return[g,x,y]};
+  for(let i=-6;i<=6;i++){const[g,x,y]=arch(i*.66,10.15,.24,.1);b.add('basil',g,x,y,15.8)}b.box('basil',9,.14,.2,0,10.9,15.85);for(const s of[-1,1])for(let i=0;i<8;i++){const x=s*(4.95+i*.6),[g,,y]=arch(x,8.75-i*.243,.22,.1);b.add('basil',g,x,y,15.8)}
+  for(const s of[-1,1]){b.box('basil',.34,3.6,.12,s*4.4,6.9,15.84);const w=1.5*s;b.box('marmo',1.02,1.25,.1,w,8.25,15.84);{const[g,x,y]=arch(w,9.5,.2,.31);b.add('marmo',g,x,y,15.8)}door(b,'buio',.42,1.15,w,8.3,15.95)}
+  b.box('marmo',1.45,.82,.12,0,6.25,15.85);b.box('intonaco',1.2,.58,.14,0,6.37,15.86);
+  // portale maggiore
+  for(const s of[-1,1])b.box('marmo',.62,3.95,.42,s*1.42,0,15.9);b.box('marmo',3.5,.34,.5,0,3.95,15.92);{const[g,x,y]=arch(0,4.29,1.2,.55);g.scale(1,1,2.6);b.add('marmo',g,x,y,15.8);const l=new THREE.CircleGeometry(1.22,20,0,Math.PI);b.add('intonaco',l,0,4.29,15.86)}b.box('buio',2.22,3.95,.14,0,0,15.86);for(let i=-4;i<=4;i++)b.box('ferro',.05,3.9,.05,i*.25,0,16);
+  for(const s of[-1,1]){const x=s*6.65;for(const e of[-1,1])b.box('marmo',.3,2.45,.24,x+e*.68,0,15.88);b.box('marmo',1.66,.24,.26,x,2.45,15.88);const[g]=arch(0,0,.52,.24);b.add('marmo',g,x,2.69,15.8);b.add('intonaco',new THREE.CircleGeometry(.54,16,0,Math.PI),x,2.69,15.85);b.box('buio',1.06,2.45,.12,x,0,15.86)}
   b.box('selciato',40,.7,20,0,-.25,26);b.box('pietra',14,2.6,.7,17,0,15);b.box('tufo',42,2.4,1,0,-1.2,36);put(b)}
 
  {// Castel Sant'Elia: porta del borgo, mura merlate e torre dell'orologio su Piazza Regina Margherita
@@ -100,12 +108,37 @@ export function buildMonuments(m,rot){const G=new THREE.Group(),r=rng(4),put=b=>
   put(a).name='autoPiazza';const la=new Builder(m).at(0,0,0);
   for(const[xx,zz]of[[-588,1950],[-586,1968],[-583,1986],[-566,1989],[-590,1930]]){const yy=hAt(xx,zz);la.cyl('ferro',.07,.14,3.6,xx,yy,zz,8);la.box('vetro',.34,.45,.34,xx,yy+3.6,zz);la.cone('ferro',.32,.25,xx,yy+4.05,zz,6)}put(la)}
  {// Duomo di Civita Castellana: mattone bruno, rosone, campanile romanico a sinistra, portico cosmatesco su gradinata
-  const x=LM('duomo').x,z=LM('duomo').z,b=new Builder(m).at(x,hAt(x,z)-1,z,rot.duomo);b.box('mattone',21,14.5,44,0,0,-6);b.gable('coppi','mattone',21,5.4,44,0,14.5,-6);for(const s of[-1,1]){b.box('mattone',8,9.5,40,s*14,0,-8);const g=new THREE.BoxGeometry(9.2,.3,40.6);g.rotateZ(-s*.32);b.add('coppi',g,s*14,11,-8)}
-  for(let i=0;i<8;i++)b.box('selciato',42-i*.2,.2,12-i*.75,0,1+i*.2,23.5-i*.38);
-  for(const s of[-1,1]){for(let i=0;i<6;i++){const q=s*(5.6+i*2.75);b.cyl('marmo',.3,.36,3.9,q,2.6,24.2,14);b.box('marmo',.9,.4,.9,q,6.5,24.2);b.box('marmo',.8,.3,.8,q,2.5,24.2)}b.box('marmo',16,.9,1.1,s*12.2,6.9,24.2);b.box('mosaico',15.8,.38,1.16,s*12.2,7.8,24.2);b.box('marmo',16.2,.5,1.4,s*12.2,8.2,24.2);b.box('marmo',2,8.6,1.8,s*3.7,2.4,24.2);const g=new THREE.BoxGeometry(16.6,.3,8.2);g.rotateX(.24);b.add('muschio',g,s*12.2,9.6,20.6)}
-  const a=new THREE.Shape();a.moveTo(-4.8,0);a.lineTo(-2.8,0);a.lineTo(-2.8,.4);a.absarc(0,.4,2.8,Math.PI,0,true);a.lineTo(2.8,0);a.lineTo(4.8,0);a.lineTo(4.8,4.4);a.lineTo(-4.8,4.4);b.ext('marmo',a,2,0,10.6,24.2);b.box('mosaico',9.2,.5,2.1,0,14.2,24.2);b.box('marmo',10.4,.6,2.6,0,15,24.2);
-  door(b,'marmo',4,4,0,2.4,16.1);door(b,'buio',2.6,3.8,0,2.4,16.3);for(const o of[-8,8])door(b,'buio',2.2,3,o,2.4,16.1);disc(b,'marmo',2,0,14.6,16.1);disc(b,'buio',1.55,0,14.6,16.3);for(let i=0;i<8;i++){const t=new THREE.BoxGeometry(.16,1.6,.2);t.translate(0,.8,0);t.rotateZ(i*Math.PI/4);b.add('marmo',t,0,14.6,16.5)}
-  campanile(b,6.6,27,-15,0,11,'mattone');b.box('selciato',50,.5,22,0,.1,38);put(b)}
+  const x=LM('duomo').x,z=LM('duomo').z,b=new Builder(m).at(x,hAt(x,z)-1,z,rot.duomo),F0=2.4;
+  b.box('mattoni',13.4,18,44,0,0,-6);b.gable('coppi','mattoni',13.4,3.9,44,0,18,-6);disc(b,'buio',.55,0,19.4,16.1);
+  for(const s of[-1,1]){const g=new THREE.Shape([[0,0],[13.4,0],[13.4,9.6],[0,13.8]].map(p=>new THREE.Vector2(p[0]*s,p[1])));b.ext('mattoni',g,42,s*6.6,0,-7);const t=boxG(14.6,.3,43);t.rotateZ(-s*Math.atan2(4.2,13.4));b.add('coppi',t,s*13.4,11.95,-7);b.box('buio',.6,2.2,.2,s*12,9.4,14.1)}
+  disc(b,'marmo',2.1,0,14.7,16.1);disc(b,'buio',1.6,0,14.7,16.25);for(let i=0;i<12;i++){const t=new THREE.BoxGeometry(.13,1.6,.16);t.translate(0,.8,0);t.rotateZ(i*Math.PI/6);b.add('marmo',t,0,14.7,16.4)}
+  // gradinata
+  for(let i=0;i<9;i++)b.box('selciato',38,F0/9*(i+1),1,0,0,28.4-i*.45);b.box('selciato',38,F0,10,0,0,19.6);
+  // portico: colonne ioniche, architrave con fregio a mosaico, tetto di coppi muschiati
+  for(const s of[-1,1]){for(let i=0;i<4;i++){const q=s*(8.4+i*3.35);b.box('marmo',.86,.22,.86,q,F0,24);b.cyl('marmo',.42,.42,.2,q,F0+.22,24,16);b.cyl(i%2?'marmo':'grigio',.29,.35,3.3,q,F0+.42,24,16);b.cyl('marmo',.4,.3,.22,q,F0+3.72,24,16);b.box('marmo',.98,.24,.7,q,F0+3.94,24);for(const e of[-1,1]){const v=new THREE.CylinderGeometry(.16,.16,.74,12);v.rotateX(Math.PI/2);b.add('marmo',v,q+e*.42,F0+3.98,24)}}
+   b.box('marmo',1.3,4.2,1.3,s*20.2,F0,24);const L=16.2,X=s*12.7;b.box('marmo',L,.42,1,X,F0+4.18,24);b.box('mosaico',L,.36,1.04,X,F0+4.6,24);for(let i=0;i<27;i++)b.box(i%2?'rosso':'buio',.24,.24,1.08,X-L/2+.3+i*.6,F0+4.66,24);b.box('marmo',L,.3,1.1,X,F0+4.96,24);for(let i=0;i<34;i++)b.box('marmo',.2,.2,.3,X-L/2+.24+i*.48,F0+5.26,24.55);b.box('marmo',L+.2,.26,1.7,X,F0+5.46,24.1);
+   const g=boxG(L+.5,.26,9.2);g.rotateX(.2);b.add('muschio',g,X,F0+6.7,19.9);b.box('mattoni',L,5.6,.4,X,F0,16.1);door(b,'marmo',2.7,2.7,s*9.4,F0,16.4);door(b,'buio',1.75,2.6,s*9.4,F0,16.55)}
+  // arco trionfale dei Cosmati
+  const W0=5,R0=2.95,yS=F0+4.55,A=new THREE.Shape();A.moveTo(-W0,0);A.lineTo(-R0,0);A.lineTo(-R0,yS-F0);A.absarc(0,yS-F0,R0,Math.PI,0,true);A.lineTo(R0,0);A.lineTo(W0,0);A.lineTo(W0,9.4);A.lineTo(-W0,9.4);b.ext('marmo',A,2,0,F0,24.1);
+  {const s=new THREE.Shape();s.absarc(0,0,R0+.5,0,Math.PI,false);s.lineTo(-R0,0);s.absarc(0,0,R0,Math.PI,0,true);const g=new THREE.ExtrudeGeometry(s,{depth:.14,bevelEnabled:false,curveSegments:24});b.add('mosaico',g,0,yS,25.1);const s2=new THREE.Shape();s2.absarc(0,0,R0+.78,0,Math.PI,false);s2.lineTo(-R0-.5,0);s2.absarc(0,0,R0+.5,Math.PI,0,true);b.add('marmo',new THREE.ExtrudeGeometry(s2,{depth:.26,bevelEnabled:false,curveSegments:24}),0,yS,25.05)}
+  for(const s of[-1,1]){b.box('marmo',2.5,.4,2.5,s*3.95,yS-.4,24.1);b.box('mosaico',.42,3.6,.1,s*4.5,F0+5.2,25.15);b.box('marmo',.5,1,.3,s*4,F0+7,25.2)}
+  b.box('mosaico',9.8,.5,2.1,0,F0+8.5,24.1);for(let i=0;i<17;i++)b.box(i%2?'rosso':'buio',.3,.3,2.16,-4.6+i*.575,F0+8.6,24.1);b.box('marmo',10.3,.35,2.4,0,F0+9.1,24.1);for(let i=0;i<20;i++)b.box('marmo',.24,.24,.3,-4.75+i*.5,F0+9.45,25.2);b.box('marmo',10.9,.3,2.9,0,F0+9.7,24.1);b.cone('marmo',.42,1.3,0,F0+10,24.8,8);b.box('muschio',10.4,.25,8,0,F0+9.5,20);
+  for(const s of[-1,1])b.box('mattoni',.5,9.2,6.6,s*4.75,F0,19.8);b.box('mattoni',10,9.2,.4,0,F0,16.1);
+  for(let k=0;k<3;k++){const w=4.6-k*.75;door(b,k%2?'mosaico':'marmo',w,3.9-k*.1,0,F0,16.4+k*.12)}door(b,'buio',2.4,3.7,0,F0,16.8);b.box('marmo',2.7,.28,.3,0,F0+3.4,16.95);for(let i=-3;i<=3;i++){const t=new THREE.BoxGeometry(.05,1.15,.05);t.translate(0,.6,0);t.rotateZ(i*.42);b.add('marmo',t,0,F0+3.7,17)}
+  for(let i=0;i<64;i++)b.box('ferro',.05,1.15,.05,-18.9+i*.6,0,29.6);b.box('ferro',38,.06,.06,0,1.12,29.6);
+  // campanile romanico: bifore sovrapposte, cima mozza
+  {const cx=-14.5,cz=2,w=6.2;b.box('mattoni',w,29,w,cx,0,cz);for(const yy of[17.2,21.8,26])b.box('marmo',w+.4,.3,w+.4,cx,yy-1.1,cz);for(const yy of[17.2,21.8,25.4])for(let k=0;k<4;k++){const ry=k*Math.PI/2,D=w/2+.02;for(const o of[-1.05,1.05]){const s=new THREE.Shape(),h=yy>25?1.3:1.9;s.moveTo(-.62,0);s.lineTo(.62,0);s.lineTo(.62,h);s.absarc(0,h,.62,0,Math.PI,false);const g=new THREE.ExtrudeGeometry(s,{depth:.1,bevelEnabled:false});b.add('buio',g,cx+Math.cos(ry)*o+Math.sin(ry)*D,yy-.8,cz-Math.sin(ry)*o+Math.cos(ry)*D,ry)}}for(let i=0;i<7;i++)b.box('mattoni',.9,.3+r()*.9,.9,cx-2.6+i*.86,29,cz+2.6)}
+b.box('selciato',50,.5,22,0,.1,38);put(b)}
+ if(rot.nepi){// Duomo di Nepi: lungo prospetto intonacato, portico a tre archi, campanile e timpano arretrati
+  const n=rot.nepi,h=n.top-n.y,b=new Builder(m).at(n.x+n.nx*.05,n.y,n.z+n.nz*.05,Math.atan2(n.nx,n.nz)),D=.5,px=-n.l*.16;
+  const s=new THREE.Shape();s.moveTo(-6.2,0);s.lineTo(6.2,0);s.lineTo(6.2,6.4);s.lineTo(-6.2,6.4);s.lineTo(-6.2,0);for(const o of[-3.7,0,3.7]){const q=new THREE.Path();q.moveTo(o-1.5,.02);q.lineTo(o+1.5,.02);q.lineTo(o+1.5,3.3);q.absarc(o,3.3,1.5,0,Math.PI,false);q.lineTo(o-1.5,.02);s.holes.push(q)}b.ext('intonaco2',s,D,px,0,D/2);b.box('buio',11.4,5,.1,px,0,.06);
+  for(const o of[-1.85,1.85]){b.cyl('grigio',.24,.28,2.7,px+o,.35,D+.2,14);b.box('marmo',.8,.4,.8,px+o,3,D+.1);b.box('marmo',.75,.35,.75,px+o,0,D+.1)}for(const o of[-3.7,0,3.7]){const a=new THREE.Shape();a.absarc(0,0,1.85,0,Math.PI,false);a.lineTo(-1.5,0);a.absarc(0,0,1.5,Math.PI,0,true);b.add('mattoni',new THREE.ExtrudeGeometry(a,{depth:.1,bevelEnabled:false,curveSegments:16}),px+o,3.3,D)}
+  for(let i=0;i<25;i++)b.box('mattoni',.24,.5,.35,px-6+i*.5,5.95,D);b.box('marmo',12.6,.2,.5,px,6.45,D);for(let i=0;i<26;i++)b.box('ferro',.05,2,.05,px-5+i*.4,0,D+.05);
+  if(h>8.2)for(const o of[-4,0,4])b.box('buio',.8,1.1,.1,px+o,Math.min(h-1.7,7.4),.06);
+  for(const[o,y,w,k]of[[n.l*.12,2.4,1.2,1.6],[n.l*.3,2.2,1.9,2],[n.l*.12,h-3,1.1,1.5],[n.l*.3,h-3.2,1.7,1.9]]){b.box('marmo',w+.6,k+.6,.1,o,y-.3,.05);b.box('buio',w,k,.12,o,y,.08)}b.box('rosso',2.1,3.1,.1,n.l*.33,0,.08);b.cyl('ferro',.07,.07,h,n.l*.2,0,.12,8);
+  // timpano della navata e campanile
+  b.box('mattone',9.4,h+3.6,1.2,px+3.4,0,-7.5);b.gable('coppi','mattone',9.4,2.6,1.4,px+3.4,h+3.6,-7.5);b.box('ferro',.09,1.7,.09,px+3.4,h+6,-7.5);b.box('ferro',.8,.09,.09,px+3.4,h+7,-7.5);
+  const T=h+13;b.box('mattone',6.4,T,6.4,px-5.4,0,-10);b.box('marmo',6.8,.3,6.8,px-5.4,h+1.8,-10);b.box('marmo',6.7,.3,6.7,px-5.4,h+7.4,-10);for(const y of[h+3,h+8.4])for(let k=0;k<4;k++){const ry=k*Math.PI/2;for(const o of(y>h+5?[-1,1]:[0])){const a=new THREE.Shape();a.moveTo(-.5,0);a.lineTo(.5,0);a.lineTo(.5,2);a.absarc(0,2,.5,0,Math.PI,false);const g=new THREE.ExtrudeGeometry(a,{depth:.1,bevelEnabled:false});b.add('buio',g,px-5.4+Math.cos(ry)*o+Math.sin(ry)*3.22,y,-10-Math.sin(ry)*o+Math.cos(ry)*3.22,ry)}}{const g=new THREE.ConeGeometry(4.9,2.2,4);g.rotateY(Math.PI/4);b.add('coppi',g,px-5.4,T+1.1,-10)}put(b)}
  {// Ponte Clementino: due ordini di arcate
   const x=2965,za=-2498,zc=-2602,L=za-zc,cz=(za+zc)/2,top=Math.min(hAt(x,za+6),hAt(x,zc-6))+.6,fl=hAt(x,cz);const D=top-fl,b=new Builder(m).at(x,fl,cz,Math.PI/2);
   b.ext('tufo',arcade(L,D*.46,7,7,14,D*.46-13.5),11);b.ext('tufo',arcade(L,D*.54,7,5.4,0,D*.54-12.5),9.4,0,D*.46,0);b.box('marmo',L,.7,11.8,0,D*.46-.3,0);b.box('selciato',L+24,.8,9.4,0,D-.7,0);for(const s of[-1,1]){b.box('tufo',L+16,1.5,.7,0,D,s*4.7);b.box('marmo',L+16,.25,.9,0,D+1.5,s*4.7)}for(let i=1;i<7;i++)b.box('tufo',5,D*.4,14,-L/2+i*L/7,-12,0);put(b)}
