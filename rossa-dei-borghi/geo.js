@@ -238,5 +238,7 @@ function autoQuote(){const M=AUTO.M,n=M.n,hw=AUTO.hw,h=[],PR=new Uint8Array(NX*N
  // rilevati e trincee: il terreno segue la strada, tranne sotto i viadotti e sulle strade che passano sotto
  const F=new Map();for(const[T,w]of[[M,hw],...AUTO.R.map(r=>[r.T,r.hw])])for(let i=0;i<T.n;i+=2)eachCell(T.x[i],T.z[i],w+30,(k,d)=>{const e=Math.max(0,d-w-2.5),q=F.get(k)||[-1e9,1e9];if(!T.dk[i])q[0]=Math.max(q[0],T.y[i]-.3-e*.62);q[1]=Math.min(q[1],T.y[i]-(T.dk[i]?1.7:.3)+e*.95);F.set(k,q)});
  const V=new Map();for(const[T,w]of[[M,hw],...AUTO.R.map(r=>[r.T,r.hw])])for(let i=0;i<T.n;i+=2)eachCell(T.x[i],T.z[i],w+9,(k,d)=>{const o=V.get(k),y=T.y[i]-(T.dk[i]?1.7:.3);if(d<w+7&&(!o||y<o))V.set(k,y)});
- for(const[k,[a,b]]of F){let q=H[k];if(a>q&&!PR[k]&&TD[k]>24)q=a;if(b<q&&TD[k]>14)q=b;const v=V.get(k);if(v!==undefined&&q>v)q=v;H[k]=q}}
+ for(const[k,[a,b]]of F){let q=H[k];if(a>q&&!PR[k]&&TD[k]>24)q=a;if(b<q&&TD[k]>14)q=b;const v=V.get(k);if(v!==undefined&&q>v)q=v;H[k]=q}
+ // tratto fra rotatoria e autostrada: perfettamente raccordato
+ [0,1].forEach(e=>{const c=AUTO.capi[e];if(!c)return;const k=e?n-1:0,x0=M.x[k],z0=M.z[k],l=Math.hypot(c[0]-x0,c[1]-z0),W=new Map();for(let s=-4;s<=l-20;s+=3){const f=clamp(s/l,0,1),y=lerp(M.y[k]-.3,hAt(...c),f);eachCell(lerp(x0,c[0],s/l),lerp(z0,c[1],s/l),26,(q,d)=>{const o=W.get(q);if(!o||d<o[0])W.set(q,[d,y])})}for(const[q,[d,y]]of W)H[q]=lerp(y,H[q],smooth(14,26,d))})}
 const cel=(x,z)=>clamp(Math.round((z-Z0)/CELL),0,NZ-1)*NX+clamp(Math.round((x-X0)/CELL),0,NX-1);
