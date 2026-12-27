@@ -36,6 +36,7 @@ export const LANDMARKS=[
  {id:'civita',n:'Civita Castellana, il centro storico',x:2880,z:-2330,h:-10,r:520,a:-.15,el:.36,t:'La città sullo sperone di tufo tra il Rio Maggiore e il Rio Filetto.'},
  {id:'duomo',n:'Duomo di Civita Castellana',x:2814,z:-2225,h:9,r:95,a:0,el:.42,t:'Il portico del 1210 è opera dei Cosmati, marmorari romani: colonne antiche, marmo bianco e mosaico.'},
  {id:'ponte',n:'Ponte Clementino',x:2965,z:-2550,h:-6,r:150,a:-1.4,el:.12,t:'Voluto da papa Clemente XI nel 1709: circa 40 metri di altezza e 90 di lunghezza sopra il Rio Maggiore.'},
+ {id:'santoria',n:'Santoria, la città sul mare',x:-6850,z:3700,h:16,r:620,a:-.7,el:.3,t:'La città sul mare in onore di Santoro: porto, faro, spiaggia, la statua in piazza e la fortezza sull\'isola. Tutti i personaggi sono grandi e ciccioni.'},
  {id:'forte',n:'Forte Sangallo',x:2600,z:-2330,h:14,r:140,a:-.55,el:.3,t:"Disegnato da Antonio da Sangallo il Vecchio, con il mastio ottagonale al centro. Oggi è il museo dell'Agro Falisco. Il capolinea è qui davanti."}];
 const LM=id=>LANDMARKS.find(l=>l.id==id);
 export function buildMonuments(m,rot){const G=new THREE.Group(),r=rng(4),put=b=>{const g=b.build();G.add(g);return g};

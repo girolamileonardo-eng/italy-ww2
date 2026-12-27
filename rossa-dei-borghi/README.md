@@ -1,6 +1,18 @@
 # La Rossa dei Borghi
 
 Gioco 3D da browser: si guida un treno rosso ad alta velocità da Nepi a Civita Castellana, passando per Castel Sant'Elia.
+Mondo aperto e libero da esplorare a piedi, in auto, elicottero, carro armato, barca o treno.
+
+## Santoria (v64)
+
+Nuova città sul mare in onore di Santoro, nell'angolo sud-ovest sotto Boniland e a sud-ovest di Nepi:
+costa e spiaggia, porto con gru e container, faro, piazza con la statua di Santoro, lungomare,
+idroscalo, motoscafi e traghetto guidabili, isola con la fortezza. Tutti i personaggi sono grandi e ciccioni.
+
+Collegamenti:
+- Treno diretto Civita Castellana Centrale → Civita Castellana → Castel Sant'Elia → Nepi → Santoria Porto
+- Treno Santoria Porto → Aeroporto di Boniland → Boniland (niente aeroporto nuovo: si usa quello di Boniland)
+- Superstrada di Santoria: svincolo Aeroporto di Boniland → Santoria → Nepi, con svincolo e lungomare
 
 **Gioca:** https://girolamileonardo-eng.github.io/italy-ww2/rossa-dei-borghi/
 
@@ -26,6 +38,7 @@ Su telefono e tablet si usano la leva e i pulsanti sullo schermo.
 - `monuments.js`: monumenti
 - `train.js`: treno
 - `tex.js`: texture disegnate in canvas
+- `santoria.js`: la città sul mare, porto, faro e fortezza
 
 ## Crediti
 

@@ -97,6 +97,15 @@ function jet(){const b=new Pezzi(),L=26;const pr=[[0,-13],[.35,-12.6],[1.1,-9],[
   for(const s of[-1,1]){al(1,2.4,12,4.6,1.5,4.4,s);al(-10.8,4,4.3,2.3,1,1.7,s,.16);b.cil('v',.78,3.4,2.4,1.55,s*4.4,'x',18,.62);b.cil(NERO,.66,.05,4.12,1.55,s*4.4,'x',18);b.box('v',2,.8,.2,1.6,2.1,s*4.4);for(let i=0;i<17;i++)b.box(VETRO,.3,.42,.04,7.6-i*.9,3.6,s*1.68);b.box(0x1f4aa0,22,.2,.03,-.2,2.95,s*1.72);b.box(GRIGIO,.2,1.6,.2,-.6,1.2,s*2.1)}
   b.sag(0x1f4aa0,[[-12.4,4.2],[-13.2,8.6],[-11.4,8.6],[-8.2,4.5]],.26,{b:.05});b.box(VETRO,.9,.5,2,11.1,3.75,0,-.5);b.box(GRIGIO,.16,1.8,.16,9.4,1.1,0);
   return{...b.fine(),ruote:[...[-1,1].map(s=>({x:-.6,y:.5,z:s*2.1,r:.5,l:.5})),{x:9.4,y:.38,z:0,r:.38,l:.36,st:true}],L,W:4,H:5}}
+function barca(o){const b=new Pezzi(),{L,W}=o;
+ b.sag('v',[[-L/2,-.55],[L/2-.4,-.55],[L/2,.15],[L/2-.9,.75],[-L/2+.2,.75]],W,{b:.12});
+ b.box(0xf4f0e2,L*.62,.18,W*.86,-L*.08,.82,0);
+ if(o.trag){b.box(0xf6f5f0,L*.58,2.5,W*.8,-L*.12,2.1,0);b.box(VETRO,L*.6,.95,W*.82,-L*.12,2.75,0);
+  b.box('v',L*.66,.35,W*.9,-L*.12,3.55,0);b.cil(NERO,.42,3.4,-L*.34,5.2,0,'y',12);b.box(0xc23b2e,2.6,1.5,.12,-L*.42,5.6,0)}
+ else{b.sag(VETRO,[[L*.08,.9],[L*.3,1.75],[L*.02,1.8],[-L*.16,.95]],W*.72,{b:.05});
+  b.box(NERO,L*.34,.5,W*.62,-L*.3,1.05,0);b.box(0xe8e2d2,L*.3,.22,W*.58,-L*.3,1.4,0);
+  for(const s of[-1,1])b.cil(NERO,.3,1.15,-L/2-.25,.25,s*W*.24,'y',10)}
+ return{...b.fine(),ruote:[],L,W,H:o.trag?7:2.1}}
 function pattino(){return null}
 
 const COL=[0xb3131f,0xf1f1ee,0x15171a,0x9aa0a6,0x1c3a66,0x2f5d46,0x7b1e2a,0xc9c3b4,0x3d6f9e];
@@ -120,6 +129,8 @@ export const LISTA={
   eli:{n:'Elicottero',t:'eli',f:()=>elicottero(0),v:260,a:12,st:1,hp:130,m:2,col:[0xf1f1ee,0x1c3a66]},
   elim:{n:'Elicottero armato',t:'eli',f:()=>elicottero(1),v:290,a:14,st:1,hp:220,m:4,col:[0x4b5638],razzi:1},
   aereo:{n:'Aereo da turismo',t:'aereo',f:aereo,v:310,a:9,st:1,hp:90,m:1,vs:23,col:[0xf6f5f0]},
+  motoscafo:{n:'Motoscafo di Santoria',t:'barca',f:()=>barca({L:8.5,W:2.9}),v:95,a:6,st:1.15,hp:90,m:1.6,col:[0x1f7fa8,0xc23b2e,0xf2b90f,0xf4f0e2]},
+  traghetto:{n:'Traghetto per la Fortezza',t:'barca',f:()=>barca({L:26,W:8,trag:1}),v:42,a:2.2,st:.55,hp:320,m:60,col:[0x1f6fb4]},
   jet:{n:'Jet di linea regionale',t:'aereo',f:jet,v:760,a:14,st:.6,hp:260,m:25,vs:48,col:[0xf6f5f0]},
   m13:{n:'M13/40',t:'carro',v:48,a:4,st:1,hp:420,m:14,dan:70,ric:1.9,r:4.5},m15:{n:'M15/42',t:'carro',v:52,a:4,st:1,hp:450,m:15,dan:78,ric:1.7,r:4.5},m11:{n:'M11/39',t:'carro',v:45,a:4,st:1,hp:380,m:11,dan:60,ric:2,r:4},
   p40:{n:'P26/40',t:'carro',v:55,a:3.6,st:.9,hp:640,m:26,dan:120,ric:2.5,r:6.5},sem:{n:'Semovente 75/18',t:'carro',v:48,a:4,st:1,hp:460,m:14,dan:135,ric:2.6,r:7,fisso:1},l6:{n:'L6/40',t:'carro',v:58,a:5,st:1.3,hp:300,m:7,dan:18,ric:.26,r:2},l3:{n:'L3/35',t:'carro',v:58,a:5,st:1.4,hp:220,m:3,dan:9,ric:.11,r:0,fisso:1},
