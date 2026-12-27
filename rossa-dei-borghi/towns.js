@@ -6,7 +6,7 @@ import {roofG} from './monuments.js';
 // centri antichi: x, z, raggio x, raggio z, quota di case in tufo a vista
 const OLD=[[-2230,2820,480,170,.42],[-430,1890,330,125,.55],[2900,-2350,360,190,.22]];
 const PAL=[[0xf0cf9a,0xe9b98c,0xf3e2c0,0xdba679,0xead2a6],[0xe8906a,0xf0dcc0,0xe9b45c,0xd98b86,0xefe8da,0xe8bb98,0xf0d79a,0xcfc3b2,0xf3ebdc,0xe7a77c],[0xf2b56e,0xf3dcae,0xeeb98a,0xf7ecd2,0xe7a06a,0xf4e6cf]],NEW=[0xf6efe0,0xf1e2c6,0xd98f68,0xeed9b8,0xcf7f58,0xf4e9dc,0xe9d3b6,0xe0a27c,0xf3e6c8,0xc98a6a];
-export function buildTowns({std,grp,W,TX}){
+export async function buildTowns({std,grp,W,TX,dire=async()=>{}}){
  const r=rng(5),B={},rot={basilica:0,duomo:0},F={},pick=a=>a[r()*a.length|0];
  for(const f of[1,2,3,4])for(const s of[0,1]){const t=TX.facade(f,s,f*2+s+3);const m=F[f+'|'+s]=std({map:t.map,emissiveMap:t.em,emissive:0xffffff,emissiveIntensity:.05,vertexColors:true});W.wins.push(m)}
  F.ind=std({map:TX.concrete(),vertexColors:true});F.roof=std({map:TX.tiles(),vertexColors:true});F.piatto=std({map:TX.concrete(),vertexColors:true,color:0xc9a58c});F.ch=std({map:TX.plaster(),vertexColors:true});F.mura=std({map:TX.tufa([134,110,86],37),vertexColors:true,side:2});
@@ -21,7 +21,7 @@ export function buildTowns({std,grp,W,TX}){
  {const seg=(x,z,W)=>R.roads.some(q=>{for(let i=1;i<q.p.length;i++){const a=q.p[i-1],b=q.p[i];if(Math.min(a[0],b[0])>x+12||Math.max(a[0],b[0])<x-12||Math.min(a[1],b[1])>z+12||Math.max(a[1],b[1])<z-12)continue;const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<W+Math.min(q.w,5)/2)return true}return false}),have=R.b.filter(b=>b.x>-620&&b.x<-300&&b.z>1820&&b.z<2010);
   BORGO.forEach((P,n)=>{const an=n?.05:.09,c=Math.cos(an),s=Math.sin(an),cx=n?-440:-480,cz=n?1880:1946,W=8.6,D=9.4;for(let j=-9;j<9;j++)for(let i=-20;i<21;i++){const alley=n?(j%2?1.5:0):0,u=i*W+(Math.floor(i/3))*2.4+(j%2?3:0),v=j*D+Math.floor(j/2)*3.4+alley,x=cx+u*c-v*s,z=cz+u*s+v*c;if(!inPoly(P,x,z)||r()<.05||W2(x,z))continue;const w=W*(.92+r()*.12),d=D*(.92+r()*.16),Q=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,b])=>[x+a*c-b*s,z+a*s+b*c]);if(seg(x,z,3.7)||have.some(b=>Math.hypot(b.x-x,b.z-z)<7||inPoly(b.p,x,z)||Q.some(q=>inPoly(b.p,q[0],q[1]))))continue;const tr=r()<.5;SRC.push({p:Q,n:'',k:'yes',f:n?(r()<.5?2:3):(r()<.35?2:r()<.8?3:4),x,z,ax:tr?[c,s]:[-s,c],bg:1})}})}
  function W2(x,z){return Math.hypot(x+528,z-1965)<17||x<-549&&z>1905}
- for(const b of SRC){cur=null;const A=Math.abs(areaS(b.p));if(A<14)continue;const o=obb(b.p);if(b.ax&&Math.abs(o.c*b.ax[0]+o.s*b.ax[1])<.7){[o.L,o.W]=[o.W,o.L];[o.c,o.s]=[-o.s,o.c]}
+ let nq=0;for(const b of SRC){if(++nq%120==0)await dire('Costruisco i paesi, casa per casa… '+Math.round(nq/SRC.length*100)+'%');cur=null;const A=Math.abs(areaS(b.p));if(A<14)continue;const o=obb(b.p);if(b.ax&&Math.abs(o.c*b.ax[0]+o.s*b.ax[1])<.7){[o.L,o.W]=[o.W,o.L];[o.c,o.s]=[-o.s,o.c]}
   if(/Basilica di Sant'Elia/.test(b.n)){rot.basilica=face(o,[-345,1968]);W.fissi.push(b.p);continue}
   if(/Santa Maria Maggiore/.test(b.n)){rot.duomo=face(o,[2860,-2300]);W.fissi.push(b.p);continue}
   if(/Rocca dei Borgia|Mastio|Acquedotto/.test(b.n)||Math.hypot(o.x-2600,o.z+2330)<45&&A>2500||W.near(b.x,b.z)&&A<3000){if(b.n||A>2500)W.fissi.push(b.p);continue}
