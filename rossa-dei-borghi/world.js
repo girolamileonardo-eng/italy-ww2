@@ -74,7 +74,7 @@ export async function makeWorld(scene,renderer,q,dire=async()=>{}){
  const LN=track.len,[ta,tb]=G.tunnel[1]?[...G.tunnel]:[-1e4,-1e4];
  // dove due binari si affiancano, massicciata e viadotto si stringono per non invadere quello accanto
  const LG=new Map(),largo=(s,v)=>{const k=Math.round(s);let e=LG.get(k);if(!e){e=[7.3,7.3];const p=at(s,0,0,{}),h=at(s,1,0,{});for(const q of G.presso(kk,p.x,p.z,14)){const y=q.y-p.y;if(q.d>2.6&&y>-7&&y<2.6){const i=(q.x-p.x)*(h.x-p.x)+(q.z-p.z)*(h.z-p.z)>0?1:0;e[i]=Math.min(e[i],Math.max(3.9,q.d-4.2))}}LG.set(k,e)}return e[v>0?1:0]},stretto=(x,y,s)=>{if(Math.abs(x)<3)return[x,y];const L=largo(s,x),S=Math.sign(x);return L>=7.3?[x,y]:[S*Math.min(Math.abs(x),L+Math.abs(x)-7.3),Math.min(y,-.3)]},pietre=(x,y,s)=>{if(Math.abs(x)<3.5)return[x,y];const L=largo(s,x);return[Math.sign(x)*Math.min(Math.abs(x),L-(Math.abs(x)<6?.4:0)),y]};
- const ingombra=(p,R,su,giu)=>G.presso(kk,p.x,p.z,R).some(q=>q.y<p.y-su&&q.y>p.y-giu);
+ const ingombra=(p,R,su,giu)=>G.distAuto(p.x,p.z)<13||G.presso(kk,p.x,p.z,R).some(q=>q.y<p.y-su&&q.y>p.y-giu);
  for(let a=0;a<LN;a+=700){const b=Math.min(LN,a+700);put(strip(/^(vet|lve)$/.test(kk)?[[-3.4,-1.1],[-1.9,-.17],[1.9,-.17],[3.4,-1.1]]:[[-7.4,-1.1],[-5.2,-.17],[5.2,-.17],[7.4,-1.1]],a,b,6,{u:x=>(x+5.2)/10.4,v:6,f:/^(vet|lve)$/.test(kk)?null:pietre}),bal,false);const R=[];for(const o of /^(vet|lve)$/.test(kk)?[-.6,0,.6]:[-2.92,-1.48,1.48,2.92]){R.push(strip([[o-.036,0],[o+.036,0]],a,b,6));}put(mergeGeometries(R),steel,false);const Q=[];for(const o of /^(vet|lve)$/.test(kk)?[-.6,0,.6]:[-2.92,-1.48,1.48,2.92])Q.push(strip([[o-.07,-.17],[o-.036,0]],a,b,6),strip([[o+.036,0],[o+.07,-.17]],a,b,6));put(mergeGeometries(Q),rust,false)}
  await dire();
  // ---- viadotti

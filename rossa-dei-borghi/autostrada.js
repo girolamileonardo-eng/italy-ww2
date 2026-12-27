@@ -9,7 +9,7 @@ export function impalcati(ponti){if(!AUTO.ok)return;const reg=(T,w)=>{for(let i=
 // archi per il navigatore e per il traffico
 export function archi(grafo,nodo){for(const A of[AUTO,SUP,GSU,SSU])if(A.ok)archi1(A,grafo,nodo)}
 function archi1(AUTO,grafo,nodo){const M=AUTO.M,pt=(T,a,b)=>{const p=[];for(let s=a;s<b;s+=12){const q=suM(T,s);p.push([q.x,q.z])}const q=suM(T,b);p.push([q.x,q.z]);return p},arco=(p,w,la)=>{const a=nodo(p[0]),b=nodo(p[p.length-1]),c=[0];for(let k=1;k<p.length;k++)c.push(c[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));const e={a,b,p,c,l:c[c.length-1],w,la,aut:1};a.e.push(e);b.e.push(e);grafo.e.push(e)};
- const S=[0,...new Set(AUTO.R.map(r=>r.sM)),M.len].sort((a,b)=>a-b);for(let i=1;i<S.length;i++)arco(pt(M,S[i-1],S[i]),22,4.9);
+ const S=[0,...new Set(AUTO.R.map(r=>r.sM)),...(AUTO.sc&&AUTO.acc?[AUTO.sc]:[]),M.len].sort((a,b)=>a-b);for(let i=1;i<S.length;i++)arco(pt(M,S[i-1],S[i]),22,4.9);if(AUTO.acc)arco(AUTO.acc.map(p=>p.slice()),11,.1);
  for(const r of AUTO.R){const q=suM(M,r.sM),p=pt(r.T,0,r.T.len);p[p.length-1]=r.e.slice();arco([[q.x,q.z],...p],6,.1)}}
 export function costruisciAuto({W,addSol,quad,LU}){if(!AUTO.ok)return;const M=AUTO.M,hw=AUTO.hw,std=W.std,m=W.mats,lon=2600;
  const met=(g,mt,vd,om=true)=>{const q=new THREE.Mesh(g,mt);q.castShadow=om;q.receiveShadow=true;q.userData.vd=vd;W.grp.add(q);return q};
@@ -43,7 +43,7 @@ export function costruisciAuto({W,addSol,quad,LU}){if(!AUTO.ok)return;const M=AU
   const pila=(T,s,ds)=>{const p=suM(T,s),y=p.y-2,r=Math.atan2(-p.tz,p.tx),una=T!==M;let q=0;for(const d of una?[0]:ds){const x=p.x-p.tz*d,z=p.z+p.tx*d,g=Math.min(hAt(x,z),hAt(x+3,z),hAt(x-3,z),hAt(x,z+3),hAt(x,z-3))-1.5,h=y-.9-g;if(h<2||occ(x,z,2.6))continue;const K=h>25?1.5:1;pil.push(new THREE.Matrix4().makeRotationY(r).premultiply(new THREE.Matrix4().makeTranslation(x,g,z)).multiply(new THREE.Matrix4().makeScale(K,h,una?.75:K)));addSol(quad(x-p.tx*1.1*K,z-p.tz*1.1*K,x+p.tx*1.1*K,z+p.tz*1.1*K,una?1:1.35*K),y-1);q++}if(q)pul.push(new THREE.Matrix4().makeRotationY(r).premultiply(new THREE.Matrix4().makeTranslation(p.x,y-.45,p.z)).multiply(new THREE.Matrix4().makeScale(1,1,una?4.4:19.5)));return q};
   for(const T of[M,...AR.map(r=>r.T)])for(const[a,b]of tratti(T.len,s=>T.dk[Math.min(T.n-1,s/2|0)],4)){const n=Math.max(1,Math.round((b-a)/(T===M?36:22)));for(let i=0;i<=n;i++){const s=a+(b-a)*i/n;for(const e of[0,7,-7,12,-12])if(pila(T,s+e,[-6.4,6.4]))break}}
   inst(new THREE.BoxGeometry(2.2,1,2.7).translate(0,.5,0),cem,pil,lon,400);inst(new THREE.BoxGeometry(2.6,.95,1),cem,pul,lon,400)}};
- rete(M,hw,AUTO.R,CAS);if(SUP.ok)rete(SUP.M,SUP.hw,SUP.R,[]);if(GSU.ok)rete(GSU.M,GSU.hw,[],[]);if(SSU.ok)rete(SSU.M,SSU.hw,[],[]);
+ rete(M,hw,AUTO.R,CAS);if(SUP.ok)rete(SUP.M,SUP.hw,SUP.R,[]);if(GSU.ok)rete(GSU.M,GSU.hw,[],[]);if(SSU.ok)rete(SSU.M,SSU.hw,SSU.R,[]);
  // cartelli
  const tab=(R,w,h,bg='#0b6b3a')=>new THREE.MeshLambertMaterial({map:cv(512,Math.round(512*h/w),(g,W1,H1)=>{g.fillStyle=bg;g.fillRect(0,0,W1,H1);g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.roundRect(9,9,W1-18,H1-18,18);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';const L=R.length;let f=H1*.74/L;do g.font=`700 ${f--}px "Barlow Condensed",sans-serif`;while(Math.max(...R.map(t=>g.measureText(t).width))>W1*.86);R.forEach((t,i)=>g.fillText(t,W1/2,H1*(.13+.74*(i+.5)/L)))}),side:due});
  const pann=(mt,w,h,x,y,z,ry)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mt);q.position.set(x,y,z);q.rotation.y=ry;q.userData.no=1;q.userData.vd=520;W.grp.add(q)};

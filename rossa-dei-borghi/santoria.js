@@ -59,7 +59,7 @@ export function costruisciSantoria({W,addSol,LU,L,io,q}){
   base.box(0xe8e2d2,l+1,.9,p+1,x,y-.2,z);solido(x,z,l,p,y+h)};
  const libero=(x,z)=>Math.hypot(x-C.x,z-C.z)>105&&Math.abs(z-3700)>26&&Math.abs(z-3400)>22&&Math.abs(z-3860)>22
   &&Math.abs(x+7120)>30&&Math.abs(x+6850)>24&&Math.abs(x+6600)>24&&Math.abs(x+6400)>22
-  &&Math.hypot(x+6600,z-3500)>80&&Math.hypot(x+6850,z-3350)>60;
+  &&Math.hypot(x+6270,z-3560)>95&&Math.abs(x+6300)>30;
  for(let x=-7040;x<=-6320;x+=52)for(let z=3300;z<=4000;z+=58){
   const bx=x+(r()-.5)*14,bz=z+(r()-.5)*16;if(!libero(bx,bz)||r()<.16)continue;
   const vicinoMare=clamp((bx+7120)/500,0,1);
@@ -185,12 +185,12 @@ export function costruisciSantoria({W,addSol,LU,L,io,q}){
  for(let i=0;i<14;i++)metti(-7040+r()*520,4068+(r()-.5)*16,r()*TAU,0x1f6fb4);            // marinai al porto
  for(let i=0;i<16;i++)metti(-7195+r()*40,3260+r()*560,-Math.PI/2+(r()-.5),r()<.7?0xf2b90f:undefined); // bagnanti
  for(let i=0;i<12;i++)metti(-7095+(r()-.5)*8,3260+r()*720,r()*TAU,r()<.5?0xf4f0e2:undefined);        // lungomare
- for(let i=0;i<8;i++)metti(-6640+r()*90,3445+(r()-.5)*14,r()*TAU,0x33505e);              // stazione
+ for(let i=0;i<8;i++)metti(-6335+r()*40,3500+r()*120,r()*TAU,0x33505e);              // stazione
  met(ge.fine(),vc,0,0,0,0,900);
 
  // ---------- insegne e luoghi ----------
  pann(['SANTORIA'],26,4.2,-7120,y+13,3700,-Math.PI/2,'#0d4a63','#ffd98a');
- pann(['STAZIONE · PORTO'],20,2.6,-6600,y+8,3452,0,'#0d4a63','#ffd98a');
+ pann(['STAZIONE · PORTO'],20,2.6,-6236,y+8,3560,Math.PI/2,'#0d4a63','#ffd98a');
  LU.push({c:'citta',n:'Santoria, lungomare',x:-7100,z:3700,a:-Math.PI/2});
  LU.push({c:'citta',n:'Santoria, centro',x:C.x+90,z:C.z,a:Math.PI});
 
