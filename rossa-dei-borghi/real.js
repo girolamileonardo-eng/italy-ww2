@@ -15,7 +15,7 @@ async function negoziVeri(){const key='https://rossa.locale/poi-1',q='[out:json]
  try{c=await caches.open('rossa-dati');const h=await c.match(key);if(h){usa(await h.json());return}}catch{}
  for(const h of['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'])try{const a=new AbortController(),t=setTimeout(()=>a.abort(),9000),r=await fetch(h,{method:'POST',body:'data='+encodeURIComponent(q),signal:a.signal});clearTimeout(t);if(!r.ok)continue;const s=await r.text(),j=JSON.parse(s);usa(j);if(R.poi.length)try{await c?.put(key,new Response(s))}catch{}return}catch{}}
 export async function load(say){say('Scarico i paesi veri, casa per casa…');let k=0;const tk=()=>say(`Scarico rilievo ed edifici veri… ${++k}`);
- const[E,h13,h10,h12]=await Promise.all([osm(say),dem(13,-5900,-4800,6700,4700,tk),dem(10,-26000,-26000,29000,26000,tk),dem(12,6300,-3000,15000,8000,tk),negoziVeri()]);R.h=h13;R.far=h10;R.sor=h12;
+ const[E,h13,h10,h12]=await Promise.all([osm(say),dem(13,-5900,-4800,8200,4700,tk),dem(10,-26000,-26000,29000,26000,tk),dem(12,6300,-3000,15000,8000,tk),negoziVeri()]);R.h=h13;R.far=h10;R.sor=h12;
  for(const e of E){const t=e.tags||{},gs=e.type=='way'?[e.geometry]:(e.members||[]).filter(m=>m.role!='inner'&&m.geometry).map(m=>m.geometry);for(const g of gs){if(!g||g.length<2)continue;const p=g.map(toW);
   if(t.building){p.pop();if(p.length>2)R.b.push({p,n:t.name||'',k:t.building,f:parseInt(t['building:levels'])||0})}
   else if(t.highway)R.roads.push({w:/trunk|primary/.test(t.highway)?8:/secondary|tertiary/.test(t.highway)?6.5:t.highway=='service'?3.5:5,p,br:!!t.bridge});
