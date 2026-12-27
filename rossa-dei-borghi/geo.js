@@ -130,7 +130,7 @@ export async function buildTerrain(dire=async()=>{}){
  for(const kk of NOMI){await dire();usa(kk);const T=track,TL=new Float32Array(NX*NZ).fill(999);
  await dire();
  const TY=new Float32Array(NX*NZ);for(let i=0;i<T.n;i+=2)eachCell(T.x[i],T.z[i],72,(k,d)=>{if(d<TL[k]){TL[k]=d;TY[k]=T.y[i]}});
- let best=0,a=-1;tunnel[0]=tunnel[1]=0;for(let i=0;i<=T.n;i++){const on=i<T.n&&natAt(T.x[i],T.z[i])>T.y[i]+11.5;if(on&&a<0)a=i;if(!on&&a>=0){if(i-a>best&&i-a>25){best=i-a;tunnel[0]=a*2;tunnel[1]=(i-1)*2}a=-1}}
+ let best=0,a=-1;tunnel[0]=tunnel[1]=0;for(let i=0;i<=T.n;i++){const on=i<T.n&&natAt(T.x[i],T.z[i])>T.y[i]+11.5&&!presso(kk,T.x[i],T.z[i],15).some(q=>Math.abs(q.y-T.y[i])<9);if(on&&a<0)a=i;if(!on&&a>=0){if(i-a>best&&i-a>25){best=i-a;tunnel[0]=a*2;tunnel[1]=(i-1)*2}a=-1}}
  const mid=at((tunnel[0]+tunnel[1])/2,0,0),half=(tunnel[1]-tunnel[0])/2;
  for(let k=0;k<H.length;k++)if(TL[k]<71&&!(kk=='leo'&&LEO.RC.has(k))&&!(TL[k]>15&&SUP.RC.has(k))){const d=TL[k],ty=TY[k]-.75;let h=H[k];const i=k%NX,j=(k/NX)|0,x=X0+i*CELL,z=Z0+j*CELL,inT=((x-mid.x)*mid.tx+(z-mid.z)*mid.tz);
   if(half>0&&Math.hypot(x-mid.x,z-mid.z)<half+80&&Math.abs(inT)<half){if(d<12)h=ty}
@@ -395,6 +395,9 @@ function quota(k,o={}){const L=TR[k],T=L.t,n=T.n,M=SUP.M,G=GI[k]||{},g0=(o.g||.0
  if(!o.C)for(const[j,q]of X)for(let i=0;i<n;i++)y[i]=Math.max(y[i],q-Math.max(0,Math.abs(i-j)-32)*g0);
  else for(const[j,q]of X){const v=q-Math.min(...y.slice(Math.max(0,j-8),j+9));if(v>0){const u=y.slice();for(let i=0;i<n;i++){const d=v-Math.max(0,Math.abs(i-j)-8)*g0;if(d>0)y[i]=Math.max(y[i],u[i]+d)}}}
  media(30);media(30);piano();if(ya!=null){const d=ya-y[0];for(let i=0;i<n;i++)y[i]+=d*(1-smooth(20,190,i*2))}if(yb!=null){const d=yb-y[n-1];for(let i=0;i<n;i++)y[i]+=d*(1-smooth(20,190,(n-1-i)*2))}T.y=y;for(const S of STAZ)if(S.m[0][0]==k)S.y=y[Math.min(n-1,sy[S.m[0][1]]/2|0)]}
+export const viciniA=(k,x,z,b)=>vicino(TR[k].t,x,z,b);
+// gli altri binari entro R metri da un punto
+export const presso=(kk,x,z,R)=>{const o=[];for(const k of NOMI)if(k!=kk){const T=TR[k].t,[d,j]=vicino(T,x,z,(R+16)**2);if(d<R*R)o.push({k,d:Math.sqrt(d),x:T.x[j],z:T.z[j],y:T.y[j]})}return o};
 export const legato=(k,e)=>!!(e?GI[k]?.b:GI[k]?.a)||(k=='valle'||k=='civ'||k=='leo')&&!!e;
 function nuoveY(){{const T=TR.lve.t,V=TR.vet.t,a=TR.leo.t.y[TR.leo.t.n-24];T.y=T.x.map((x,i)=>lerp(a,V.y[vicino(V,x,T.z[i])[1]],smooth(0,60,i*2)))}const yc=CENT.y+.6;quota('cap',{sy:[yc,AERO5.y+.6],g:.04,lim:.04});quota('cen',{sy:[yc],gm:.06,g:.05,lim:.05});quota('cev',{g:.05,gm:.06,lim:.05});quota('cva',{g:.045,lim:.045});for(let i=1;i<5;i++)quota('ce'+i,{sy:[yc]});const y0=TR.leo.t.y[GIU/2];quota('bon',{C:CITTA.bon,ya:y0,sy:[null,CITTA.bon.y+.6]});quota('oli',{C:CITTA.oli,ya:y0,sy:[CITTA.oli.y+.6]});quota('abo',{gm:.12,g:.105});quota('klv',{g:.05});quota('kbl',{lin:1,gm:.11,g:.11});quota('klo',{lin:1,gm:.12});quota('aol',{gm:.1,g:.06});quota('kao',{g:.05});quota('nbo',{gm:.11,g:.05})}
 // una corsa è una catena di tratti [linea, da, a] con le sue fermate [linea, numero di stazione]
