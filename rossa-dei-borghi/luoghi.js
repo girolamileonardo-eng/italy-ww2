@@ -191,7 +191,7 @@ export function costruisciLuoghi(o){const{L,W,terra,suolo,addSol,quad,grafo,suE,
  for(const B of BASI)if(B.t=='eli');
  // ---- altri punti sulla mappa
  if(AERO.ok)luogo('aereo','Aeroporto dei tre comuni',aer(-20,44).x,aer(-20,44).z,-AERO.a);if(ELIP.ok)luogo('eli',"Eliporto di Castel Sant'Elia",ELIP.x-16,ELIP.z,0);
- for(const S of STAZ)luogo('staz',(S.n=='Aeroporto'?"Stazione dell'":'Stazione di ')+(S.n=='San Lorenzo'?"San Lorenzo (Castel Sant'Elia)":S.n),S.x,S.z,S.a);
+ for(const S of STAZ)luogo('staz',(/^Aero/.test(S.n)?"Stazione dell'":'Stazione di ')+(S.n=='San Lorenzo'?"San Lorenzo (Castel Sant'Elia)":S.n),S.x,S.z,S.a);
  for(const[n,x,z]of[["Basilica di Sant'Elia",-262,2004],['Duomo di Civita Castellana',2790,-2190],['Forte Sangallo',2660,-2310],['Rocca dei Borgia',-2590,2800],['Acquedotto di Nepi',-2664,2560],['Duomo di Nepi',-2398,2774]])luogo('mon',n,x,z);
  return LU}
 const cvt=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
