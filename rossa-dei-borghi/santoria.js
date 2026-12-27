@@ -1,5 +1,4 @@
 // Santoria: città sul mare in onore di Santoro. Porto, faro, spiaggia, isola con fortezza, idroscalo.
-// Tutti i personaggi sono grandi e ciccioni, come chiesto da Leonardo.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {SAN,suolo,rng,clamp,lerp} from './geo.js';
@@ -32,11 +31,10 @@ export function costruisciSantoria({W,addSol,LU,L,io,q}){
  const solido=(x,z,l,p,top,ry=0)=>addSol(quad(x,z,ry,l,p),top);
 
  // ---------- mare ----------
- const mareMt=new THREE.MeshLambertMaterial({color:0x1b7fa8,transparent:true,opacity:.84});
- const mare=met(new THREE.PlaneGeometry(2600,2400).rotateX(-Math.PI/2),mareMt,-7950,C.mare,3750,0,6000,false);
- mare.userData.no=1;mare.userData.fermo=0;
- const mare2=met(new THREE.PlaneGeometry(2400,900).rotateX(-Math.PI/2),mareMt,-6700,C.mare,4550,0,6000,false);
- mare2.userData.no=1;mare2.userData.fermo=0;
+ const mareMt=new THREE.MeshLambertMaterial({color:0x1b7fa8,transparent:true,opacity:.965});
+ // un mare solo, fino all'orizzonte: dove il terreno è più alto lo copre la terra
+ const mare=met(new THREE.PlaneGeometry(27000,28000).rotateX(-Math.PI/2),mareMt,-18500,C.mare,16100,0,0,false);
+ mare.userData.no=1;mare.userData.fermo=0;mare.receiveShadow=false;mare.castShadow=false;
 
  // ---------- edifici del lungomare e del centro ----------
  const facc=(base,vetro)=>{const f=on=>cv(256,256,(g,w,h)=>{const rr=rng(base.length*31+base.charCodeAt(1));
@@ -57,9 +55,9 @@ export function costruisciSantoria({W,addSol,LU,L,io,q}){
   fondi[mt].push(uvS(new THREE.BoxGeometry(l,h,p).translate(x,y+h/2,z)));
   tetti.box(0xb4552f,l+1.2,1.6,p+1.2,x,y+h,z).box(0x9c4526,l*.55,2.2,p*.55,x,y+h+1.4,z);
   base.box(0xe8e2d2,l+1,.9,p+1,x,y-.2,z);solido(x,z,l,p,y+h)};
- const libero=(x,z)=>Math.hypot(x-C.x,z-C.z)>105&&Math.abs(z-3700)>26&&Math.abs(z-3400)>22&&Math.abs(z-3860)>22
-  &&Math.abs(x+7120)>30&&Math.abs(x+6850)>24&&Math.abs(x+6600)>24&&Math.abs(x+6400)>22
-  &&Math.hypot(x+6270,z-3560)>95&&Math.abs(x+6300)>30;
+ const libero=(x,z)=>Math.hypot(x-C.x,z-C.z)>105&&Math.abs(z-3700)>26&&Math.abs(z-3400)>22&&Math.abs(z-3885)>24
+  &&Math.abs(x+7110)>30&&Math.abs(x+6850)>24&&Math.abs(x+6600)>24&&Math.abs(x+6400)>22
+  &&Math.hypot(x+6400,z-3885)>58&&x<-6355&&z<4020&&z>3345;
  for(let x=-7040;x<=-6320;x+=52)for(let z=3300;z<=4000;z+=58){
   const bx=x+(r()-.5)*14,bz=z+(r()-.5)*16;if(!libero(bx,bz)||r()<.16)continue;
   const vicinoMare=clamp((bx+7120)/500,0,1);
@@ -185,22 +183,22 @@ export function costruisciSantoria({W,addSol,LU,L,io,q}){
  for(let i=0;i<14;i++)metti(-7040+r()*520,4068+(r()-.5)*16,r()*TAU,0x1f6fb4);            // marinai al porto
  for(let i=0;i<16;i++)metti(-7195+r()*40,3260+r()*560,-Math.PI/2+(r()-.5),r()<.7?0xf2b90f:undefined); // bagnanti
  for(let i=0;i<12;i++)metti(-7095+(r()-.5)*8,3260+r()*720,r()*TAU,r()<.5?0xf4f0e2:undefined);        // lungomare
- for(let i=0;i<8;i++)metti(-6335+r()*40,3500+r()*120,r()*TAU,0x33505e);              // stazione
+ for(let i=0;i<8;i++)metti(-6350+r()*18,3570+r()*110,r()*TAU,0x33505e);              // stazione
  met(ge.fine(),vc,0,0,0,0,900);
 
  // ---------- insegne e luoghi ----------
  pann(['SANTORIA'],26,4.2,-7120,y+13,3700,-Math.PI/2,'#0d4a63','#ffd98a');
- pann(['STAZIONE · PORTO'],20,2.6,-6236,y+8,3560,Math.PI/2,'#0d4a63','#ffd98a');
+ pann(['STAZIONE · PORTO'],14,2,-6345,y+4.6,3664,-Math.PI/2,'#0d4a63','#ffd98a');
  LU.push({c:'citta',n:'Santoria, lungomare',x:-7100,z:3700,a:-Math.PI/2});
  LU.push({c:'citta',n:'Santoria, centro',x:C.x+90,z:C.z,a:Math.PI});
 
- const S=L.santoria={nome:(x,z)=>Math.hypot(x-C.x,z-C.z)<C.R+180
+ const S=L.santoria={nome:(x,z)=>Math.hypot(x-C.x,z-C.z)<C.R+180||Math.hypot(x-C.isola[0],z-C.isola[1])<340
    ?'Santoria<small>città sul mare · in onore di Santoro</small>':''};
  let tt=0;
  S.tutto=dt=>{tt+=dt;const vic=Math.hypot(io.x-C.x,io.z-C.z)<2600;
-  mare.visible=mare2.visible=fascio.visible=vic;if(!vic)return;
+  fascio.visible=vic;
   fascio.rotation.y=tt*.55;
-  mare.position.y=C.mare+Math.sin(tt*.8)*.14;mare2.position.y=C.mare+Math.sin(tt*.8+1.3)*.14};
+  mare.position.y=C.mare+Math.sin(tt*.8)*.14};
  S.tutto(0);
  return S;
 }

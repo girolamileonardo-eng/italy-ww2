@@ -3,19 +3,12 @@
 Gioco 3D da browser: si guida un treno rosso ad alta velocità da Nepi a Civita Castellana, passando per Castel Sant'Elia.
 Mondo aperto e libero da esplorare a piedi, in auto, elicottero, carro armato, barca o treno.
 
-## Santoria (v65)
+## Santoria
 
-Nuova città sul mare in onore di Santoro, nell'angolo sud-ovest sotto Boniland e a sud-ovest di Nepi:
-costa e spiaggia, porto con gru e container, faro, piazza con la statua di Santoro, lungomare,
-idroscalo, motoscafi e traghetto guidabili, isola con la fortezza. Tutti i personaggi sono grandi e ciccioni.
+Città sul mare a sud-ovest di Nepi: spiaggia, porto, faro, piazza, lungomare, idroscalo, motoscafi, traghetto e isola con la fortezza.
 
-Collegamenti (rifatti in v65: stazione sul lato est della città, tracciati continui e pendenze dolci):
-- Treno diretto Civita Castellana Centrale → Civita Castellana → Castel Sant'Elia → Nepi → Santoria Porto,
-  con binario continuo che si stacca dalla linea di Nepi e scende in curva ampia fino alla stazione
-- Treno Santoria Porto → Aeroporto di Boniland → Boniland (niente aeroporto nuovo: si usa quello di Boniland),
-  con binario continuo fino alla stazione dell'aeroporto e raccordo sulla linea di Boniland
-- Superstrada di Santoria: svincolo Aeroporto di Boniland → tangenziale est con svincolo per Santoria Porto
-  e il centro → Nepi/autostrada dei Tre Comuni
+- Treni diretti da e per Nepi, Castel Sant'Elia, Civita Castellana (e Centrale), San Lorenzo, Boniland, aeroporto di Boniland, Gugghiland e la sua vetta
+- Superstrada dall'autostrada di Nepi, con svincolo e raccordo per l'aeroporto di Boniland
 
 **Gioca:** https://girolamileonardo-eng.github.io/italy-ww2/rossa-dei-borghi/
 
