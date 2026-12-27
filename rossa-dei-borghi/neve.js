@@ -1,9 +1,9 @@
 // Leolandia: cittadina d'alta quota, frontiera, funivia, seggiovie, piste, sci e neve che cade.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {TR,STAZ,LEO,CITTA,AERO2,AERO3,AERO4,suolo,hAt,rng,clamp,lerp} from './geo.js';
+import {GUG,inGug,TR,STAZ,LEO,CITTA,AERO2,AERO3,AERO4,suolo,hAt,rng,clamp,lerp} from './geo.js';
 import {R as REAL} from './real.js';
-export const inLeolandia=(x,z)=>x<LEO.dogana.x&&z<460&&!inNuova(x,z);
+export const inLeolandia=(x,z)=>x<LEO.dogana.x&&z<460&&!inNuova(x,z)||x>1900&&inGug(x,z)&&Math.hypot(x-GUG.x,z-GUG.z)>640;
 // altopiani di Boniland e Oliland: lì non nevica
 export const inNuova=(x,z)=>Object.values(CITTA).find(C=>Math.hypot(x-C.x,z-C.z)<C.R+680);
 export function costruisciLeo({W,addSol,quad,LU,L,terra,K,J,C,io,msg,mob,q,scene}){const C0=LEO.citta,std=W.std,m=W.mats,r=rng(404),TAU=Math.PI*2,P=(u,v)=>[C0.x+u,C0.z+v];
@@ -87,5 +87,5 @@ export function costruisciLeo({W,addSol,quad,LU,L,terra,K,J,C,io,msg,mob,q,scene
    if(S.giro?.F===F&&!F.fun){const[x,y,z]=F.pt(clamp(S.giro.s,0,F.l),S.giro.d>0?-F.sp:F.sp);M4.compose(V1.set(x,y,z),QU.setFromAxisAngle(UP,F.ry+(S.giro.d<0?Math.PI:0)),V2)}else M4.makeScale(0,0,0);F.I.setMatrixAt(F.n,M4);F.I.instanceMatrix.needsUpdate=true}
   const su=cy>LEO.neve-90&&inLeolandia(cx,cz)&&cy<2400;neve.visible=su;if(su){neve.position.set(cx,cy,cz);for(let i=0;i<NN;i++){const k=i*3;np[k]+=Math.sin(i+cy)*.4*dt+(S.ox-cx||0);np[k+1]-=(1.5+(i%5)*.25)*dt-((S.oy-cy)||0);np[k+2]+=.5*dt+(S.oz-cz||0);if(np[k]>30||np[k]<-30)np[k]-=60*Math.sign(np[k])*(Math.abs(np[k])>90?Math.floor(Math.abs(np[k])/60):1);if(np[k+1]<-17||np[k+1]>17)np[k+1]-=34*Math.sign(np[k+1])*(Math.abs(np[k+1])>51?Math.floor(Math.abs(np[k+1])/34):1);if(np[k+2]>30||np[k+2]<-30)np[k+2]-=60*Math.sign(np[k+2])*(Math.abs(np[k+2])>90?Math.floor(Math.abs(np[k+2])/60):1)}ng.attributes.position.needsUpdate=true}S.ox=cx;S.oy=cy;S.oz=cz;
   dt0-=dt;const d=inLeolandia(io.x,io.z)?1:0;if(d!==dog&&dt0<=0&&Math.hypot(io.x-LEO.dogana.x,io.z-LEO.dogana.z)<60&&!S.giro){dt0=6;msg(d?'Benvenuto a Leolandia':'Rientro in Italia',d?'Dogana: documenti in regola. Buon viaggio.':"Dogana: niente da dichiarare. San Lorenzo, comune di Castel Sant'Elia.",4)}dog=d};
- S.nome=(x,z)=>!inLeolandia(x,z)?'':Math.hypot(x-C0.x,z-C0.z)<360?'Leolandia<small>capitale dello Stato di Leolandia</small>':'Stato di Leolandia<small>'+Math.round(io.in?io.in.p.y:io.y)+' m di quota'+(S.sc?' · '+Math.round(S.kmh||0)+' km/h':'')+'</small>';S.FU=FU;S.neve=neve}
+ S.nome=(x,z)=>x>0||!inLeolandia(x,z)?'':Math.hypot(x-C0.x,z-C0.z)<360?'Leolandia<small>capitale dello Stato di Leolandia</small>':'Stato di Leolandia<small>'+Math.round(io.in?io.in.p.y:io.y)+' m di quota'+(S.sc?' · '+Math.round(S.kmh||0)+' km/h':'')+'</small>';S.FU=FU;S.neve=neve}
 const smo=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
