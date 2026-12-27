@@ -51,7 +51,7 @@ export const GUG={k:'gug',n:'Gugghiland',x:3850,z:1800,R:560,y:340,P:{x:6450,z:3
 export const GSU={ok:0,hw:11.3,R:[],rots:[],capi:[],sw:[1805,1527],p:[[1950,1650],[2060,1740],[2230,1830],[2480,1885],[2760,1880],[2960,1830],[3130,1806],[3260,1800],[3398,1800]]};
 export const SUP={ok:0,hw:11.3,g:.128,rots:[],R:[],sv:[],p:[]};
 // Santoria: città sul mare in onore di Santoro, angolo sud-ovest sotto Boniland e a sud-ovest di Nepi
-export const SAN={k:'san',n:'Santoria',x:-6850,z:3700,R:560,y:46,mare:38,porto:[-6270,3620],isola:[-8050,3780]};
+export const SAN={k:'san',n:'Santoria',x:-6850,z:3700,R:560,y:208,mare:200,porto:[-6270,3620],isola:[-8050,3780]};
 // superstrada di Santoria: svincolo Aeroporto di Boniland (SUP) -> Santoria -> Nepi (autostrada dei Tre Comuni)
 export const SSU={ok:0,hw:11.3,profilo:1,R:[],rots:[],capi:[[-2955,3862],[-6400,3885]],p:[[-3050,3880],[-3400,3930],[-3900,3985],[-4340,4005],[-4800,4005],[-5250,3985],[-5650,3950],[-6000,3915],[-6200,3900],[-6330,3890]]};
 // raccordo superstrada dall'aeroporto di Boniland: scende a est della pista e scavalca i binari
