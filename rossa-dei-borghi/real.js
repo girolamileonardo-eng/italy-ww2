@@ -33,4 +33,4 @@ export function inPoly(p,x,z){let r=false;for(let i=0,j=p.length-1;i<p.length;j=
 
 // pausa brevissima per far respirare la pagina: a differenza di setTimeout non rallenta se la scheda è in secondo piano
 const CAN=new MessageChannel(),CODA=[];CAN.port1.onmessage=()=>CODA.shift()?.();let ulp=performance.now();
-export const pausa=(forza=0)=>!forza&&performance.now()-ulp<60?Promise.resolve():new Promise(r=>{let f=0;const v=()=>{if(f)return;f=1;ulp=performance.now();r()},via=()=>{CODA.push(v);CAN.port2.postMessage(0)};if(document.hidden)via();else{requestAnimationFrame(via);setTimeout(v,150)}});
+export const pausa=(forza=0)=>!forza&&performance.now()-ulp<120?Promise.resolve():new Promise(r=>{CODA.push(()=>{ulp=performance.now();r()});CAN.port2.postMessage(0)});
