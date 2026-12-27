@@ -145,7 +145,7 @@ export async function buildTerrain(dire=async()=>{}){
  raccordiY();nuoveY();
  await dire();
  {const T=TR.aer.t,P=TR.aer.st.map(s=>s.s),G0=.045*2,n=T.n;for(let g=0;g<2;g++){const up=T.y.slice(),lo=T.y.slice();for(let i=1;i<n;i++){up[i]=Math.min(up[i],up[i-1]+G0);lo[i]=Math.max(lo[i],lo[i-1]-G0)}for(let i=n-2;i>=0;i--){up[i]=Math.min(up[i],up[i+1]+G0);lo[i]=Math.max(lo[i],lo[i+1]-G0)}const y=up.map((u,i)=>P.some(s=>Math.abs(s-i*2)<175)?T.y[i]:P.reduce((v,s)=>{const c=T.y[Math.min(n-1,Math.round(s/2))],e=Math.max(0,Math.abs(s-i*2)-175)*G0/2;return clamp(v,c-e,c+e)},(u+lo[i])/2));for(let i=0;i<n;i++){const R=Math.min(30,i,n-1-i);let s=0;for(let k=-R;k<=R;k++)s+=y[i+k];T.y[i]=P.some(s=>Math.abs(s-i*2)<175)?y[i]:s/(2*R+1)}}}
- quota('gae',{g:.05,lim:.065,gm:.065,su:.8});quota('gne',{g:.045,lim:.06});quota('gcs',{g:.045,lim:.045});
+ quota('gae',{g:.05,lim:.065,gm:.065,su:.8});quota('gne',{g:.045,lim:.06});quota('gcs',{g:.07,gm:.085,lim:.08});
  incroci();cavalcavia();for(const k of['cen','cev','cva','cap','gug','gci'])for(const[i,ux,uz]of TR[k].rn||[]){const T=TR[k].t;INCR.push({k,s:i*2,x:T.x[i],z:T.z[i],ux,uz,w:11,ty:T.y[i],t:'u',sn:Math.max(.3,Math.abs(ux*T.tz[i]-uz*T.tx[i]))})}for(const k of SOPRA)if(TR[k].sopra){const[i,j]=TR[k].sopra,T=TR[k].t,M=SUP.M;INCR.push({k,s:i*2,x:T.x[i],z:T.z[i],ux:M.tx[j],uz:M.tz[j],w:24,ty:T.y[i],t:'u',sn:Math.max(.3,Math.abs(M.tx[j]*T.tz[i]-M.tz[j]*T.tx[i]))})}const SOTTO=new Set();for(const q of INCR)if(q.t=='u')eachCell(q.x,q.z,/bon|oli|abo|klv|kbl|aol|kao|nbo|cen|cev|cva|cap|gug|gci|gae|gcs|gne/.test(q.k)?34:19,k=>SOTTO.add(k));
  for(const kk of NOMI){await dire();usa(kk);const T=track,TL=new Float32Array(NX*NZ).fill(999);
  await dire();
