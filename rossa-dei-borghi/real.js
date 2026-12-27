@@ -34,3 +34,5 @@ export function inPoly(p,x,z){let r=false;for(let i=0,j=p.length-1;i<p.length;j=
 // pausa brevissima per far respirare la pagina: a differenza di setTimeout non rallenta se la scheda è in secondo piano
 const CAN=new MessageChannel(),CODA=[];CAN.port1.onmessage=()=>CODA.shift()?.();let ulp=performance.now();
 export const pausa=(forza=0)=>!forza&&performance.now()-ulp<120?Promise.resolve():new Promise(r=>{CODA.push(()=>{ulp=performance.now();r()});CAN.port2.postMessage(0)});
+// col territorio già pronto serve solo il rilievo largo, quello dell'orizzonte
+export async function lontano(say){let k=0;const tk=()=>say(`Scarico l'orizzonte… ${++k}`);const[a,b]=await Promise.all([dem(10,-26000,-26000,29000,26000,tk),dem(12,6300,-3000,15000,8000,tk)]);R.far=a;R.sor=b}

@@ -125,6 +125,8 @@ export const hAt=samp(H),natAt=samp(NAT),carveAt=samp(CARVE),tdAt=samp(TD);
 export const inside=(x,z)=>x>X0&&z>Z0&&x<X0+(NX-1)*CELL&&z<Z0+(NZ-1)*CELL;
 const TOWN=new Float32Array(NX*NZ),WOOD=new Uint8Array(NX*NZ);
 function blur(A,w,h,r,n=2){let s=A,t=new Float32Array(A.length);for(let p=0;p<n;p++){for(let j=0;j<h;j++){let a=0;for(let i=-r;i<=r;i++)a+=s[j*w+clamp(i,0,w-1)];for(let i=0;i<w;i++){t[j*w+i]=a/(2*r+1);a+=s[j*w+Math.min(w-1,i+r+1)]-s[j*w+Math.max(0,i-r)]}}const u=new Float32Array(A.length);for(let i=0;i<w;i++){let a=0;for(let j=-r;j<=r;j++)a+=t[clamp(j,0,h-1)*w+i];for(let j=0;j<h;j++){u[j*w+i]=a/(2*r+1);a+=t[Math.min(h-1,j+r+1)*w+i]-t[Math.max(0,j-r)*w+i]}}s=u}return s}
+// tutto ciò che il calcolo del territorio lascia scritto (lo usa mondo.js)
+export const STATO=()=>({ARR:{H,NAT,CARVE,TD,TOWN,WOOD},RAD:{RIVERS,ROADS,LINEE,track,GI,CENT,CITTA,GSU,SUP,SAN,SSU,SSB,TR,STATIONS,tunnel,STAZ,INCR,AERO,AERO2,AERO3,AERO4,AERO5,ELIP,PONTE,BASI,TOWNS,RUPI,AUTO,LEO,GUG,HA,HL,ROMANORD,STRADA_L,RACC,BORGO,NOMI,SOPRA,LONTANI,VO,ANTICHI},sor:sorAlto,fine(){diretti();usa('valle')}});
 export async function buildTerrain(dire=async()=>{}){
  leoSgombra();cittaSgombra();estSgombra();gugSgombra();sanSgombra();const T=track;for(let j=0,k=0;j<NZ;j++)for(let i=0;i<NX;i++,k++)H[k]=REAL.h(X0+i*CELL,Z0+j*CELL);
  // profondità rispetto al pianoro circostante
@@ -491,7 +493,8 @@ export const gugAlto=(x,z)=>{const P=GUG.P,[qx,qz,qr]=GUG.Q,rr=Math.hypot(x-P.x,
  const vb=d<qr+260&&rr<930?lerp(smooth(925,690,rr),1,smooth(qr+60,qr+260,d)):1;let h=pr(rr)+am*vb*(n*330+(cr-.55)*150);const b=d<qr?2400:2400-(d-qr)*1.85-smooth(0,160,d-qr)*(cr*70-20);if(rr>885){if(b>h||d<qr+40&&rr>905)h=d<qr?2400:Math.max(b,lerp(2400,h,smooth(0,60,d-qr)))}return h};
 export const inGug=(x,z)=>x>1900&&z>-700&&(Math.hypot(x-GUG.x,z-GUG.z)<900||GUG.monti.some(m=>Math.hypot(x-m[0],z-m[1])<m[3])||Math.hypot(x-GUG.P.x,z-GUG.P.z)<2500||Math.hypot(x-GUG.Q[0],z-GUG.Q[1])<1400);
 export const gugFuori=(x,z)=>{let m=gugAlto(x,z);for(const[a,b,h,q]of GUG.monti){const d=Math.hypot(x-a,z-b)/q,u=1-d/1.12;if(u>0&&h)m=Math.max(m,150+(h-150)*Math.pow(u,1.12))}return m-3};
-function gugSgombra(){{const M=GSU.M={ds:2,x:[],y:[],z:[],tx:[],tz:[],n:0};buildTrack(GSU.p,M)}if(REAL.sor&&!REAL.sorv){REAL.sorv=REAL.sor;REAL.sor=(x,z)=>Math.max(REAL.sorv(x,z),x>2900?gugAlto(x,z):-1e9)}
+function sorAlto(){if(REAL.sor&&!REAL.sorv){REAL.sorv=REAL.sor;REAL.sor=(x,z)=>Math.max(REAL.sorv(x,z),x>2900?gugAlto(x,z):-1e9)}}
+function gugSgombra(){{const M=GSU.M={ds:2,x:[],y:[],z:[],tx:[],tz:[],n:0};buildTrack(GSU.p,M)}sorAlto();
  const T=['gug','gci','gae','gcs','gne'].map(k=>TR[k].t),zona=(x,z)=>x>1900&&z>-700&&(Math.hypot(x-GUG.x,z-GUG.z)<1250||inGug(x,z)||GUG.monti.some(m=>Math.hypot(x-m[0],z-m[1])<m[3]*1.15)),lin=(x,z,m)=>x>450&&(T.some(t=>vicino(t,x,z,1200)[0]<m*m)||vicino(GSU.M,x,z,1200)[0]<(m+7)**2);
  for(const k of['b','wood','orch'])REAL[k].splice(0,REAL[k].length,...REAL[k].filter(o=>{const p=o.p||o;return!p.some(v=>zona(v[0],v[1])||k!='wood'&&lin(v[0],v[1],17))}));REAL.water.splice(0,REAL.water.length,...REAL.water.filter(r=>!r.p.some(v=>zona(v[0],v[1]))));
  const N=[];for(const r of REAL.roads){if(!r.p.some(v=>v[0]>450&&v[1]>-2700)){N.push(r);continue}let c=[];const fine=()=>{if(c.length>1)N.push({...r,p:c});c=[]},via=(x,z)=>zona(x,z)||r.w<6&&!r.br&&lin(x,z,12);r.p.forEach((p,i)=>{if(i){const a=r.p[i-1],l=Math.hypot(p[0]-a[0],p[1]-a[1]),n=Math.ceil(l/12);for(let j=1;j<n;j++){const q=[lerp(a[0],p[0],j/n),lerp(a[1],p[1],j/n)];if(via(...q))fine();else if(!c.length)c.push(q)}}if(via(...p))fine();else c.push(p)});fine()}REAL.roads.length=0;for(const r of N)REAL.roads.push(r)}

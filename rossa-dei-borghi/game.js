@@ -6,9 +6,10 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {makeWorld} from './world.js';
 import {Train,CAR} from './train.js';
-import {inGug,at as at0,DD,LINEE,NOMI,TR,usa,track,STATIONS,RIVERS,hAt,X,Z,clamp,lerp,smooth,LEO} from './geo.js';
+import {STATO,inGug,at as at0,DD,LINEE,NOMI,TR,usa,track,STATIONS,RIVERS,hAt,X,Z,clamp,lerp,smooth,LEO} from './geo.js';
 import {LANDMARKS} from './monuments.js';
-import {load,pausa,R as REAL} from './real.js';
+import {load,lontano,pausa,R as REAL} from './real.js';
+import {apri} from './mondo.js';
 import {libero} from './libero.js';
 const $=i=>document.getElementById(i),mob=matchMedia('(pointer:coarse)').matches||/[?&]touch/.test(location.search),store={get(k,d){try{return JSON.parse(localStorage.getItem('rossa.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('rossa.'+k,JSON.stringify(v))}catch{}}};
 const Q={alta:{map:4096,near:2,trees:20000,grass:12000,shadow:2048,sr:150,lod:230,far:2600,pr:1.25,post:1},media:{map:3072,near:3,trees:15000,grass:4000,shadow:1024,sr:110,lod:90,far:1700,pr:1,post:0,lite:1},leggera:{map:2048,near:4,trees:5000,grass:0,shadow:0,sr:90,lod:40,far:1000,pr:.8,post:0,lite:1}};
@@ -22,8 +23,8 @@ async function boot(){
  let ST=STATIONS,ULT=STATIONS.length-1,LN=track.len;const STZ=STATIONS,vers=s=>DIR>0?s:track.len-s;
  let R;try{R=new THREE.WebGLRenderer({canvas:$('c'),antialias:!q.post,powerPreference:'high-performance'})}catch(e){return fail('Questo browser non riesce ad aprire la grafica 3D. Prova con Chrome o Edge aggiornati, su un computer con accelerazione grafica attiva.')}
  R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=q.shadow>0;R.shadowMap.type=q.lite?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;let pr=Math.min(devicePixelRatio||1,q.pr);R.setPixelRatio(pr);
- const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,1,.35,60000);$('lt').textContent='Scavo le forre e pianto i boschi…';try{await load(t=>$('lt').textContent=t)}catch(e){fail('Non riesco a scaricare la mappa vera dei paesi. Controlla la connessione e riprova.');const b=document.createElement('button');b.textContent='Riprova';b.onclick=()=>location.reload();$('load').append(b);return}$('lt').textContent='Costruisco Nepi, Castel Sant\'Elia e Civita Castellana…';await wait();
- const W=await makeWorld(S,R,q,async t=>{if(t)$('lt').textContent=t;await pausa(t?1:0)});$('lt').textContent='Preparo il treno…';await wait();
+ const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,1,.35,60000);$('lt').textContent='Scavo le forre e pianto i boschi…';let fatto9=false;try{const di=t=>$('lt').textContent=t;const L9=lontano(di).then(()=>1,()=>0);try{fatto9=await apri(window.CHIAVE)}catch(e){console.error(e)}if(!(await L9)&&fatto9)throw Error('rilievo');if(!fatto9)await load(di);else STATO().sor()}catch(e){fail('Non riesco a scaricare la mappa vera dei paesi. Controlla la connessione e riprova.');const b=document.createElement('button');b.textContent='Riprova';b.onclick=()=>location.reload();$('load').append(b);return}$('lt').textContent='Costruisco Nepi, Castel Sant\'Elia e Civita Castellana…';await wait();
+ const W=await makeWorld(S,R,{...q,terreno:fatto9},async t=>{if(t)$('lt').textContent=t;await pausa(t?1:0)});$('lt').textContent='Preparo il treno…';await wait();
  const tunQ=s=>W.inTun(vers(s));const ROSSA=new Train('rossa',7,-2.2),INTER=new Train('ic',7,-2.2),O=new Train('regio',4,2.2);let T=ROSSA;INTER.g.visible=false;const COG=new Train('cre',2,0);COG.g.visible=false;S.add(ROSSA.g,INTER.g,COG.g,O.g);
  const lamp=new THREE.SpotLight(0xfff2d8,0,260,.42,.6,1.1);lamp.visible=false;S.add(lamp,lamp.target);const plat=[0,1].map(()=>{const l=new THREE.PointLight(0xffd9a0,0,34,1.5);l.visible=false;S.add(l);return l});
  let comp=null,grade=null;if(q.post){const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4});comp=new EffectComposer(R,rt);comp.addPass(new RenderPass(S,C));const b=new UnrealBloomPass(new THREE.Vector2(256,256),.2,.6,.92);comp.addPass(b);comp.addPass(new OutputPass());

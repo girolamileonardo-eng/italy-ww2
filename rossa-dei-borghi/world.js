@@ -13,7 +13,7 @@ export const SKIES={
  notte:{sun:[.5,.55,-.45],sc:0x9db8ff,si:1.5,hemi:[0x5b74ad,0x2b2c36,1.0],top:'#050a1c',mid:'#0f1d3d',hor:'#2a3a5c',fog:'#152138',exp:1.2,win:1.7,env:.3,cloud:'#2b3a5a',cs:'#111a30',star:1}};
 export async function makeWorld(scene,renderer,q,dire=async()=>{}){
  const W={},mats={},grp=new THREE.Group();scene.add(grp);const tick=[];
- await G.buildTerrain(dire);
+ if(!q.terreno)await G.buildTerrain(dire);
  await dire();
  // ---- materiali
  const std=o=>{if(q.lite){const{roughness,metalness,...p}=o;return new THREE.MeshLambertMaterial(p)}return new THREE.MeshStandardMaterial({roughness:.92,metalness:0,...o})};
