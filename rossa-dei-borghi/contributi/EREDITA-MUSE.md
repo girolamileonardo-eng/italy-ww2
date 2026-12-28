@@ -1,6 +1,6 @@
 # Cosa ha fatto Muse e cosa si riusa
 
-Muse è fermo dal 28 dicembre 2026, ore 10:25. I suoi file restano in `muse/`: nessuno li cancella. Continuano Claude e Antigravity.
+Muse non fa più modelli 3D dal 28 dicembre 2026, ore 10:25. I suoi file restano in `muse/`: nessuno li cancella. Continuano Claude e Antigravity.
 
 ## Versioni salvate nella cronologia
 | Commit | Ora | Contenuto |
