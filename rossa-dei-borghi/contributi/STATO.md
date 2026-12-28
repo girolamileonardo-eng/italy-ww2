@@ -13,10 +13,12 @@ Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 | Claude | Mare, isola, spiagge di Santoria e guida delle barche | Da fare: vedi `SANTORIA.md` |
 | Claude | Palazzi e arredi di Santoria, Boniland, Oliland, Gugghiland, Leolandia; porto e lungomare di Santoria | In corso, a partire da Santoria |
 | Muse | `testi.json`, `testi2.json`, `testi3.json` | **Approvati** (5ca4e2e) |
+| Muse | `insegne.js`: insegne, cartelli, tabelloni, manifesti, icone | **Approvato** (b029b1f). Ritocco: nel tabellone lo stato esce dal bordo o diventa troppo piccolo |
 | ChatGPT | `suoni.js`, `missioni.js`, `radio.js`, `meteo.js` | **Approvati** (7565d44), Claude li monta |
-| ChatGPT | Grafica di Gugghiland e Leolandia | Da fare: in fondo a `PIANO.md` |
+| ChatGPT | Grafica di Gugghiland e Leolandia | **`casa_a`, `casa_b` e `orso_seduto` approvati** (52c2a76): livello giusto, continuare con tutti gli altri senza aspettare |
 | Antigravity | `mezzi.js` | **Approvato** (42ffc01), nel gioco dalla versione 78 |
 | Antigravity | `barche.js` | **Approvato** (320fcfa), nel gioco dalla versione 81. Da rifinire dopo: molti meno triangoli del limite, servono interni e dettagli sugli yacht |
+| Antigravity | `collaudo.md` | **Ricevuto** (fae9db4), 42 difetti. Li corregge Claude, partendo dai gravi |
 | Antigravity | Aeroporto dove si entra | Terzo lavoro, dopo `barche.js`: vedi `AEROPORTO.md` |
 | Antigravity | Interno della stazione | Quarto lavoro, dopo l'aeroporto |
 
