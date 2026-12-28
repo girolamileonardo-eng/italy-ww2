@@ -64,3 +64,11 @@ Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 ## Aggiornamento 28/12, ore 12:55
 - Antigravity `edifici.js`: **montato** (87). ChatGPT `ricercato.js` e `suoni_sirene.js`: **montati** (88), con le auto del gioco e livree nuove. `carburante.js`: approvato, da montare.
 - Muse: ambulanza, autopompa, ospedale, pronto soccorso, postazione 118, logica, suoni, prova. Antigravity: `soccorsi-mezzi.js`, `caserma_vf.js`, `eliambulanza.js`, `attrezzature.js`.
+
+## Aggiornamento 28/12, ore 13:50 — vale questa divisione
+Gioco online: "Il Regno dei 3 Comuni", versione 97.
+- **Montati e approvati, non rifarli**: metropolitana, soccorsi (mezzi, sedi, attrezzature, eliambulanza), aeroporti visti da fuori, stazioni dei treni all'interno (`muse/stazione-interno.js`), arredo dei borghi (`muse/arredo-borghi.js`), palazzi di Santoria/Oliland/Boniland, benzina, polizia e arresto con agenti a piedi, meteo.
+- **Muse, in corso**: `muse/interni-locali.js` (negozi, bar, officina, banca, caserma, pronto soccorso).
+- **Antigravity, in corso**: `gemini/aeroporto-interno.js`, poi `gemini/citta-nuove.js` (Leolandia e Gugghiland). Aggiornare `gemini/A-CHE-PUNTO.md` a ogni pezzo.
+- **Claude**: collega le consegne, prova e pubblica.
+- **Per tutti**: niente pupazzi nel gioco, le persone le disegna `L.F.strati`. I disegni su canvas vanno fatti ciascuno su una tela propria: in `arredo-borghi.js` un raggio negativo in `arcTo` cancellava tutte le insegne (corretto da Claude nella copia del gioco).
