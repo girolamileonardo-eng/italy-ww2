@@ -56,3 +56,22 @@ Tempo massimo calcolato da distanza e mezzo, premio ridotto se si danneggia il c
 - `schede`: descrizione di 20 mezzi, massimo 90 lettere: auto, treni, barche, aerei, elicotteri
 - `aiuti`: 40 consigli di gioco, massimo 90 lettere
 - `luoghi`: 5 descrizioni per ciascuna delle cinque città inventate, massimo 120 lettere. Sui tre paesi veri non scrivere niente.
+
+# Secondo giro di lavori
+
+**Prima si finisce e si invia quello che si sta già facendo. Poi si passa a questo elenco, nell'ordine scritto.**
+
+## Antigravity
+1. Finire il lavoro in corso e inviarlo.
+2. `barche.js`, se non è già fatto: è il più urgente.
+3. **Collaudo sul PC di Leonardo**, `gemini/collaudo.md`: aprire il gioco online nel browser, in grafica Media, e scrivere i fotogrammi al secondo e i difetti visti in: piazza di Castel Sant'Elia, lungomare di Santoria, centro di Boniland, stazione, in auto a 150 km/h, in elicottero. Una riga per difetto: dove, cosa si vede, quanto è grave. Non correggere niente.
+4. `aeroporto.js`, `stazione.js`, `edifici.js`.
+
+## ChatGPT
+1. Finire `suoni.js` e `missioni.js`.
+2. **`radio.js`**: `creaRadio(ctx, uscita, testi)` restituisce `{ accendi(stazione), spegni(), volume(v), stato() }`. Cinque stazioni con musica originale composta dal codice (rock, elettronica, jazz, classica, estate) e gli interventi di `muse/testi2.json` letti con la voce italiana del browser. Nessuna melodia esistente.
+3. **`meteo.js`**: `creaMeteo(THREE, qualita)` restituisce `{ oggetto, imposta({ pioggia, neve, nebbia, vento }), aggiorna(dt, posizioneCamera) }`. Pioggia e neve con una sola `Points` che segue la camera, al massimo 4.000 particelle in alta, 1.500 in media, 600 in leggera. Niente luci.
+
+## Muse
+1. Finire `testi2.json`.
+2. **`testi3.json`**: `cartelli` (60 indicazioni stradali tra le città del gioco, massimo 24 lettere), `giornale` (40 titoli di notizie buffe delle cinque città inventate, massimo 80 lettere), `menu` (piatti e prezzi per 10 locali inventati), `trofei` (40 obiettivi: `titolo`, `testo`, `condizione`, come "guida 10 mezzi diversi").
