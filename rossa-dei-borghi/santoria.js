@@ -50,14 +50,14 @@ export function costruisciSantoria({W,addSol,LU,L,io,q}){
  // alberghi sul lungomare, case accostate in centro
  for(let z=3262;z<4040;z+=6){const p=30+r()*16;if(libero(-7082,z,18,p)){casa(-7082,z,18,p,18+r()*9,{intero:1,giro:1});z+=p}}
  for(let z=3262;z<=4040;z+=8)for(let x=-7050;x<=-6350;x+=7){const l=20+r()*22,p=13+r()*4;if(libero(x,z,l,p)&&r()>.05)casa(x,z,l,p,10+r()*10)}
- {const P=palazzi(LI,{q,seme:27});W.grp.add(P.gr);for(const o of P.gr.children)o.userData.vd=2600;(W.wins??=[]).push(P.mat)}
+ {const P=palazzi(LI,{q,seme:27});W.grp.add(P.gr);(W.wins??=[]).push(P.mat)}
  // viali: palme sul lungomare, alberi e lampioni lungo le strade
  {const PA=[],AL=[],LA=[],PC=[],occ=(x,z)=>solidi0.some(e=>Math.abs(e.x-x)<e.l/2+1.6&&Math.abs(e.z-z)<e.p/2+1.6)||C.vie.some(([w,P])=>P.some((p,i)=>{if(!i)return 0;const q0=P[i-1],dx=p[0]-q0[0],dz=p[1]-q0[1],L2=dx*dx+dz*dz,t=clamp(((x-q0[0])*dx+(z-q0[1])*dz)/L2,0,1);return Math.hypot(q0[0]+dx*t-x,q0[1]+dz*t-z)<w/2+1.1}));
   for(const[w,P]of C.vie)for(let i=1;i<P.length;i++){const[x0,z0]=P[i-1],[x1,z1]=P[i],L0=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L0,uz=(z1-z0)/L0,co=x0==x1&&x0==-7110;for(let d=7,k=0;d<L0-5;d+=co?9:12,k++)for(const s of[-1,1]){const o=w/2+2.1,x=x0+ux*d-uz*o*s,z=z0+uz*d+ux*o*s;if(occ(x,z))continue;const yy=suolo(x,z);if(k%3==2)LA.push([x,yy,z,Math.atan2(-ux,-uz)+Math.PI/2]);else(co?PA:AL).push([x,yy-.05,z,r()*6.28,.85+r()*.4]);if(co&&k%3==0&&s>0)PC.push([x-1.6,yy,z+3,-Math.PI/2])}}
   for(let i=0;i<26;i++){const a=i/26*TAU;PA.push([C.x+Math.cos(a)*48,y+.4,C.z+Math.sin(a)*48,a,1.1])}
   for(let i=0;i<220&&AL.length<(q.lite?230:420);i++){const x=-7060+r()*700,z=3260+r()*780;if(!occ(x,z)&&Math.hypot(x-C.x,z-C.z)>56&&Math.hypot(x+6400,z-3885)>32)AL.push([x,suolo(x,z)-.05,z,r()*6.28,.8+r()*.6])}
   for(let i=0;i<34;i++){const a=r()*TAU,d=176+r()*60,x=C.isola[0]+Math.cos(a)*d,z=C.isola[1]+Math.sin(a)*d,g=suolo(x,z);if(g>C.mare+1.5)PA.push([x,g-.05,z,a,.9+r()*.5])}
-  for(const[t,l,v]of[['palma',PA,900],['albero',AL,700],['lampione',LA,420],['panchina',PC,220]])if(l.length){const o=pianta(t,l);o.userData.vd=v+700;W.grp.add(o)}}
+  for(const[t,l,v]of[['palma',PA,900],['albero',AL,700],['lampione',LA,420],['panchina',PC,220]]){const Z={};for(const e of l)(Z[Math.floor(e[0]/140)+'|'+Math.floor(e[2]/140)]??=[]).push(e);for(const k in Z){const o=pianta(t,Z[k]);o.userData.vd=v+(q.lite?-150:200);W.grp.add(o)}}}
 
  // ---------- piazza con la statua di Santoro ----------
  const pz=B();

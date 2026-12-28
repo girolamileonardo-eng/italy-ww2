@@ -54,12 +54,12 @@ outgoingLight=mix(outgoingLight,mix(oz*.35,mix(oz,oz*vec3(.4,.58,.9),smoothstep(
  const cr=cvs(128,64),u=cr.getContext('2d');u.fillStyle='#23282a';u.fillRect(0,2,128,6);u.fillRect(0,56,128,4);for(let i=0;i<16;i++)u.fillRect(i*8+2,2,3,58);const tr=new THREE.CanvasTexture(cr);tr.wrapS=1000;tr.colorSpace=THREE.SRGBColorSpace;
  return AT={f,t:new THREE.MeshLambertMaterial({map:tt}),r:new THREE.MeshLambertMaterial({map:tr,alphaTest:.4,side:2}),v:new THREE.MeshLambertMaterial({vertexColors:true})}}
 const TINTE=['#e4d2ae','#dcb58c','#cf9d88','#c3cdbd','#e9e3d3','#b4c4cb','#d8b7a2','#d3c394','#e2c9b8'].map(c=>new THREE.Color(c));
-export function palazzi(lista,{q={},seme=5,tinte=TINTE,moderno=0}={}){const A=atlante(q.lite?2:6),r=rng(seme);
- const mk=()=>({p:[],n:[],u:[],c:[],i:[]}),F=mk(),T=mk(),G=mk(),X=mk(),W0=new THREE.Color(1,1,1);
+export function palazzi(lista,{q={},seme=5,tinte=TINTE,moderno=0,vd=2600}={}){const A=atlante(q.lite?2:6),r=rng(seme);
+ const mk=()=>({p:[],n:[],u:[],c:[],i:[]});let F,T,G,X,D;const ZO=new Map(),zona=e=>{const k=Math.floor(e.x/120)+'|'+Math.floor(e.z/120);let z=ZO.get(k);if(!z)ZO.set(k,z={F:mk(),T:mk(),G:mk(),X:mk(),D:mk()});({F,T,G,X,D}=z)};const W0=new THREE.Color(1,1,1);
  // quadrilatero a,b,c,d in senso antiorario
  const quad=(M,P,uv,c)=>{const o=M.p.length/3,[a,b,,d]=P,ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;for(let i=0;i<4;i++){M.p.push(...P[i]);M.n.push(nx/l,ny/l,nz/l);M.u.push(...(uv?uv[i]:[0,0]));M.c.push(c.r,c.g,c.b)}M.i.push(o,o+1,o+2,o,o+2,o+3)};
  const CO=h=>new THREE.Color(h),PIE=CO('#d9d1c0'),SCU=CO('#4a4d4e'),CLI=CO('#c9ccc9'),TEN=['#8a4a3c','#3f5f63','#a58a55','#5c6b4c'].map(CO),VER=['#3f5a2c','#4d6a34','#5b7440'].map(CO);
- for(const e of lista){const{x,z,h,y}=e,ry=e.ry||0,cs=Math.cos(ry),sn=Math.sin(ry),L=(u,v,w)=>[x+u*cs+w*sn,y+v,z-u*sn+w*cs];
+ for(const e of lista){zona(e);const{x,z,h,y}=e,ry=e.ry||0,cs=Math.cos(ry),sn=Math.sin(ry),L=(u,v,w)=>[x+u*cs+w*sn,y+v,z-u*sn+w*cs];
   const box=(M,c,u0,u1,v0,v1,w0,w1,giu=0)=>{const P=(a,b,d)=>L(a,b,d);quad(M,[P(u0,v0,w1),P(u1,v0,w1),P(u1,v1,w1),P(u0,v1,w1)],0,c);quad(M,[P(u1,v0,w0),P(u0,v0,w0),P(u0,v1,w0),P(u1,v1,w0)],0,c);quad(M,[P(u1,v0,w1),P(u1,v0,w0),P(u1,v1,w0),P(u1,v1,w1)],0,c);quad(M,[P(u0,v0,w0),P(u0,v0,w1),P(u0,v1,w1),P(u0,v1,w0)],0,c);quad(M,[P(u0,v1,w1),P(u1,v1,w1),P(u1,v1,w0),P(u0,v1,w0)],0,c);if(giu)quad(M,[P(u0,v0,w0),P(u1,v0,w0),P(u1,v0,w1),P(u0,v0,w1)],0,c)};
   // il lotto è diviso in case accostate, di altezza e colore diversi
   const nc=e.intero||moderno?1:Math.max(1,Math.round(e.l/(11+r()*4)));let u0=-e.l/2;for(let k=0;k<nc;k++){const lu=e.l/nc,u1=u0+lu,pf=3.3,nf=Math.max(2,Math.round(h/pf)+(nc>1?(r()*3|0)-1:0)),fh=pf,H=nf*fh,c=tinte[r()*tinte.length|0],w1=e.p/2-(nc>1?r()*1.1:0),w0=-e.p/2,terr=r()<.4||moderno;
@@ -74,10 +74,10 @@ export function palazzi(lista,{q={},seme=5,tinte=TINTE,moderno=0}={}){const A=at
      const A0=[a[0]+dx*i,a[1]+dz*i],B0=[a[0]+dx*(i+1),a[1]+dz*(i+1)];quad(F,[L(A0[0],j*fh,A0[1]),L(B0[0],j*fh,B0[1]),L(B0[0],(j+1)*fh,B0[1]),L(A0[0],(j+1)*fh,A0[1])],uvc(t),c);
      const P=(f,o,v)=>L(A0[0]+dx*f+out[0]*o,v,A0[1]+dz*f+out[1]*o),lastra=(M,cc,f0,f1,o0,o1,v0,v1)=>{quad(M,[P(f0,o1,v0),P(f1,o1,v0),P(f1,o1,v1),P(f0,o1,v1)],0,cc);quad(M,[P(f0,o1,v1),P(f1,o1,v1),P(f1,o0,v1),P(f0,o0,v1)],0,cc);quad(M,[P(f0,o0,v0),P(f1,o0,v0),P(f1,o1,v0),P(f0,o1,v0)],0,cc);quad(M,[P(f1,o1,v0),P(f1,o0,v0),P(f1,o0,v1),P(f1,o1,v1)],0,cc);quad(M,[P(f0,o0,v0),P(f0,o1,v0),P(f0,o1,v1),P(f0,o0,v1)],0,cc)};
      const v0=j*fh;
-     if(j>0&&(t==2||t==6)){const o=t==6?1.5:1.05,f0=t==6?0:.06,f1=t==6?1:.94;lastra(X,PIE,f0,f1,0,o,v0-.14,v0+.04);const R=(p0,p1,l)=>quad(G,[p0(v0+.04),p1(v0+.04),p1(v0+1.06),p0(v0+1.06)],[[0,0],[l,0],[l,1],[0,1]],W0);R(v=>P(f0,o-.04,v),v=>P(f1,o-.04,v),1.6);if(t!=6||i==0)R(v=>P(f0,0,v),v=>P(f0,o-.04,v),.6);if(t!=6||i==n-1)R(v=>P(f1,o-.04,v),v=>P(f1,0,v),.6);
-      if(r()<.3)lastra(X,VER[r()*3|0],f0+.08,f0+.34,o-.34,o-.08,v0+.05,v0+.55+r()*.4)}
-     else if(j>0&&(t==0||t==1||t==3))lastra(X,PIE,.3,.7,0,.2,v0+.82,v0+.92);
-     if(j==0&&s==0&&(t==8||t==9)&&r()<.6){const cc=TEN[(k+lista.indexOf(e))%4];quad(X,[P(.04,1.5,2.35),P(.96,1.5,2.35),P(.96,.02,2.95),P(.04,.02,2.95)],0,cc);quad(X,[P(.04,1.5,2.1),P(.96,1.5,2.1),P(.96,1.5,2.35),P(.04,1.5,2.35)],0,cc);quad(X,[P(.96,1.48,2.35),P(.04,1.48,2.35),P(.04,.02,2.93),P(.96,.02,2.93)],0,cc)}}
+     if(j>0&&(t==2||t==6)){const o=t==6?1.5:1.05,f0=t==6?0:.06,f1=t==6?1:.94;lastra(D,PIE,f0,f1,0,o,v0-.14,v0+.04);const R=(p0,p1,l)=>quad(G,[p0(v0+.04),p1(v0+.04),p1(v0+1.06),p0(v0+1.06)],[[0,0],[l,0],[l,1],[0,1]],W0);R(v=>P(f0,o-.04,v),v=>P(f1,o-.04,v),1.6);if(t!=6||i==0)R(v=>P(f0,0,v),v=>P(f0,o-.04,v),.6);if(t!=6||i==n-1)R(v=>P(f1,o-.04,v),v=>P(f1,0,v),.6);
+      if(r()<.3)lastra(D,VER[r()*3|0],f0+.08,f0+.34,o-.34,o-.08,v0+.05,v0+.55+r()*.4)}
+     else if(j>0&&(t==0||t==1||t==3))lastra(D,PIE,.3,.7,0,.2,v0+.82,v0+.92);
+     if(j==0&&s==0&&(t==8||t==9)&&r()<.6){const cc=TEN[(k+lista.indexOf(e))%4];quad(D,[P(.04,1.5,2.35),P(.96,1.5,2.35),P(.96,.02,2.95),P(.04,.02,2.95)],0,cc);quad(D,[P(.04,1.5,2.1),P(.96,1.5,2.1),P(.96,1.5,2.35),P(.04,1.5,2.35)],0,cc);quad(D,[P(.96,1.48,2.35),P(.04,1.48,2.35),P(.04,.02,2.93),P(.96,.02,2.93)],0,cc)}}
     // marcapiano e cornicione
     if(vis){const S=(o,v0,v1,cc)=>{const q=(f,oo,v)=>L(a[0]+(b[0]-a[0])*f+out[0]*oo,v,a[1]+(b[1]-a[1])*f+out[1]*oo);quad(X,[q(0,o,v0),q(1,o,v0),q(1,o,v1),q(0,o,v1)],0,cc);quad(X,[q(0,o,v1),q(1,o,v1),q(1,0,v1),q(0,0,v1)],0,cc);quad(X,[q(0,0,v0),q(1,0,v0),q(1,o,v0),q(0,o,v0)],0,cc)};S(.12,fh-.12,fh+.1,PIE);S(.3,H-.32,H+.02,PIE)}});
    if(terr){ // terrazza con parapetto, locale scale e macchine
@@ -89,5 +89,5 @@ export function palazzi(lista,{q={},seme=5,tinte=TINTE,moderno=0}={}){const A=at
     for(let i=0;i<1+(r()*2|0);i++){const b=u0+1.5+r()*(lu-3.5),d=um+(r()<.5?1:-1)*(1.5+r()*2);box(X,c,b,b+.9,H,H+al+1.1,d-.35,d+.35);box(X,PIE,b-.15,b+1.05,H+al+1.1,H+al+1.22,d-.5,d+.5)}
     if(r()<.5){const b=u0+lu*.5;box(X,SCU,b-.03,b+.03,H+al-.2,H+al+2.2,um-.03,um+.03);for(let i=0;i<3;i++)box(X,SCU,b-.5+i*.1,b+.5-i*.1,H+al+1.4+i*.3,H+al+1.44+i*.3,um-.02,um+.02)}}
    u0=u1}}
- const gr=new THREE.Group(),fine=(M,mt,col)=>{if(!M.i.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(M.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(M.n,3));if(mt.map)g.setAttribute('uv',new THREE.Float32BufferAttribute(M.u,2));if(mt.vertexColors)g.setAttribute('color',new THREE.Float32BufferAttribute(M.c,3));g.setIndex(M.i);const o=new THREE.Mesh(g,mt);o.castShadow=mt!==A.r;o.receiveShadow=true;gr.add(o)};
- fine(F,A.f);fine(T,A.t);fine(G,A.r);fine(X,A.v);return{gr,mat:A.f}}
+ const gr=new THREE.Group(),fine=(M,mt,vd,om)=>{if(!M.i.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(M.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(M.n,3));if(mt.map)g.setAttribute('uv',new THREE.Float32BufferAttribute(M.u,2));if(mt.vertexColors)g.setAttribute('color',new THREE.Float32BufferAttribute(M.c,3));g.setIndex(M.i);g.computeBoundingSphere();const o=new THREE.Mesh(g,mt);o.castShadow=om;o.receiveShadow=true;o.userData.vd=vd;gr.add(o)};
+ for(const z of ZO.values()){fine(z.F,A.f,vd,true);fine(z.T,A.t,vd,true);fine(z.X,A.v,vd,false);fine(z.D,A.v,q.lite?230:380,true);fine(z.G,A.r,q.lite?150:260,false)}return{gr,mat:A.f}}
