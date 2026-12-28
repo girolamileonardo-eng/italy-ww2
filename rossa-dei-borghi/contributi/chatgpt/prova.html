@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rossa dei Borghi — prova audio</title>
+<style>body{font:16px system-ui;max-width:850px;margin:2rem auto;padding:0 1rem;background:#18202a;color:#eee}button{padding:.55rem .8rem;margin:.25rem;border:1px solid #718398;border-radius:.4rem;background:#283747;color:white;cursor:pointer}button:focus{outline:2px solid #e8c77a}button.attivo{background:#08775f}label{display:inline-block;margin:.5rem}pre{white-space:pre-wrap}h2{font-size:1.2rem}</style>
+<h1>Prova audio procedurale</h1><p>Attiva l'audio, poi prova i motori, gli ambienti e gli effetti. I motori e gli ambienti si spengono premendo di nuovo il pulsante.</p>
+<button id="start">Attiva audio</button><button id="stop">Ferma tutto</button>
+<label>Volume <input type="range" id="volume" min="0" max="1" step=".01" value=".5"></label>
+<label>Giri <input type="range" id="giri" min="0" max="1" step=".01" value=".2"></label>
+<label>Gas <input type="range" id="gas" min="0" max="1" step=".01" value=".3"></label>
+<label>Velocità (m/s) <input type="range" id="velocita" min="0" max="100" step="1" value="10"></label>
+<label>Distanza (m) <input type="range" id="distanza" min="0" max="150" step="1" value="0"></label>
+<h2>Motori</h2><div id="motori"></div><h2>Ambienti</h2><div id="ambienti"></div><h2>Effetti</h2><div id="effetti"></div>
+<h2>Prove automatiche (Web Audio offline)</h2><button id="test">Esegui collaudo</button><pre id="risultato">Pronto.</pre>
+<script type="module">
+import {creaSuoni,TIPI_MOTORE,TIPI_AMBIENTE,TIPI_SUONO} from './suoni.js';
+const $=id=>document.getElementById(id);
+let ctx,audio;const attivi=new Map();
+async function start(){if(!ctx){ctx=new AudioContext();audio=creaSuoni(ctx,ctx.destination);}await ctx.resume();}
+function valori(){return Object.fromEntries(['volume','giri','gas','velocita','distanza'].map(k=>[k,+$(k).value]));}
+function stop(){for(const [b,h] of attivi){h.ferma();b.classList.remove('attivo');}attivi.clear();}
+function buttons(id,tipi,kind){for(const tipo of tipi){const b=document.createElement('button');b.textContent=tipo;b.onclick=async()=>{await start();if(kind==='suona'){audio.suona(tipo,valori());return;}if(attivi.has(b)){attivi.get(b).ferma();attivi.delete(b);b.classList.remove('attivo');return;}const h=audio[kind](tipo);h.imposta(valori());attivi.set(b,h);b.classList.add('attivo');};$(id).append(b);}}
+$('start').onclick=start;$('stop').onclick=stop;
+for(const k of ['volume','giri','gas','velocita'])$(k).oninput=()=>{for(const h of attivi.values())h.imposta(valori());};
+buttons('motori',TIPI_MOTORE,'motore');buttons('ambienti',TIPI_AMBIENTE,'ambiente');buttons('effetti',TIPI_SUONO,'suona');
+function assert(ok,m){if(!ok)throw Error(m);}
+async function render(kind,tipo,dist=0){
+ const c=new OfflineAudioContext(1,44100*3,44100);let count=0,disconnects=0;
+ for(const method of ['createGain','createOscillator','createBufferSource','createBiquadFilter']){
+  const old=c[method].bind(c);c[method]=(...args)=>{count++;const n=old(...args),d=n.disconnect.bind(n);n.disconnect=(...a)=>{disconnects++;return d(...a);};return n;};
+ }
+ const a=creaSuoni(c,c.destination);
+ if(kind==='suona')a.suona(tipo,{volume:.7,distanza:dist});
+ else {
+  const h=a[kind](tipo);h.imposta({volume:.7,giri:.6,gas:.7,velocita:20});
+  const pause=c.suspend(.65);
+  const resumed=pause.then(()=>{h.imposta({giri:.85,gas:1,velocita:35});h.ferma();h.ferma();h.imposta({volume:1});return c.resume();});
+  const rendering=c.startRendering();await resumed;
+  const buffer=await rendering;return check(buffer,count,disconnects,kind,tipo);
+ }
+ const buffer=await c.startRendering();return check(buffer,count,disconnects,kind,tipo);
+}
+function check(buffer,count,disconnects,kind,tipo){
+ const s=buffer.getChannelData(0);let peak=0,rms=0,tail=0;
+ for(let i=0;i<s.length;i++){assert(Number.isFinite(s[i]),tipo+' non finito');peak=Math.max(peak,Math.abs(s[i]));rms+=s[i]*s[i];if(i>2.6*44100)tail=Math.max(tail,Math.abs(s[i]));}
+ assert(peak>.0001&&peak<1,tipo+' picco '+peak);assert(tail<.00001,tipo+' coda '+tail);
+ assert(Math.abs(s[0])<.001,tipo+' inizio brusco');assert(count===disconnects,tipo+' nodi non liberati '+disconnects+'/'+count);
+ if(kind==='motore')assert(count<=12,tipo+' troppi nodi');
+ return Math.sqrt(rms/s.length);
+}
+async function test(){
+ $('test').disabled=true;const log=[];
+ try{
+ for(const [kind,tipi] of [['motore',TIPI_MOTORE],['ambiente',TIPI_AMBIENTE],['suona',TIPI_SUONO]])for(const tipo of tipi){await render(kind,tipo);log.push('OK '+kind+' '+tipo);$('risultato').textContent=log.join('\n');}
+ const near=await render('suona','clacson',0),far=await render('suona','clacson',100);assert(far<near*.5,'attenuazione distanza');
+ log.push('OK distanza','PASS: 36 prove (35 tipi + attenuazione)');document.body.dataset.test='pass';
+ }catch(e){log.push('FAIL: '+e.message);document.body.dataset.test='fail';}
+ $('risultato').textContent=log.join('\n');$('test').disabled=false;
+}
+$('test').onclick=test;if(location.search.includes('test=1'))test();
+</script></html>
