@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="it.girolami.regno3comuni" android:versionCode="1" android:versionName="1.0" android:installLocation="auto">
+ <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+ <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+ <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+ <application android:label="@string/app" android:icon="@mipmap/icona" android:theme="@style/Gioco" android:largeHeap="true" android:hardwareAccelerated="true" android:allowBackup="true" android:isGame="true">
+  <activity android:name="it.girolami.regno.MainActivity" android:exported="true" android:launchMode="singleTask" android:screenOrientation="sensorLandscape"
+   android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity>
+ </application>
+</manifest>
