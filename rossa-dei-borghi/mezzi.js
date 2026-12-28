@@ -1,5 +1,6 @@
 // Mezzi del Giro libero: auto, camion, autobus, velivoli (disegni originali) e carri del gioco Italy WW2.
 // Convenzione: davanti = +X, a terra y=0, sinistra = -Z.
+import {immagine} from './immagini.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {pronte,montaAuto} from './auto.js';
@@ -166,8 +167,8 @@ let CARRI=null;const TEX={};
 export async function caricaCarri(){if(CARRI)return CARRI;const[m,b]=await Promise.all([fetch('carri.json').then(r=>r.json()),fetch('carri.bin').then(r=>r.arrayBuffer())]);
   const geo=o=>{const v=o.v,g=new THREE.BufferGeometry(),p=new Int16Array(b,o.p,v*3),P=new Float32Array(v*3),u=new Int16Array(b,o.u,v*2),U=new Float32Array(v*2);for(let i=0;i<v*3;i++)P[i]=p[i]/2000;for(let i=0;i<v*2;i++)U[i]=u[i]/4096;const c=new Uint8Array(b,o.c,v*3),K=new Float32Array(v*3);for(let i=0;i<v*3;i++)K[i]=c[i]/200;
     g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,o.n,v*3),3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setAttribute('color',new THREE.BufferAttribute(K,3));g.setIndex(new THREE.BufferAttribute(v>65535?new Uint32Array(b,o.x,o.i):new Uint16Array(b,o.x,o.i),1));return g};
-  for(const k in m){const o=m[k];o.G={};for(const q of['scafo','torre','canna'])o.G[q]=o[q]?.c?geo(o[q].c):null;o.R=o.ruote.map(w=>({g:geo(w.g.c),pos:w.pos,r:w.r}))}return CARRI=m}
-const matCarro=t=>TEX[t]??=(()=>{const x=new THREE.TextureLoader().load('mim-'+t+'.jpg');x.wrapS=x.wrapT=THREE.RepeatWrapping;x.colorSpace=THREE.SRGBColorSpace;x.flipY=true;const m=new THREE.MeshLambertMaterial({map:x,vertexColors:true});
+  for(const k in m){const o=m[k];o.G={};for(const q of['scafo','torre','canna'])o.G[q]=o[q]?.c?geo(o[q].c):null;o.R=o.ruote.map(w=>({g:geo(w.g.c),pos:w.pos,r:w.r}))}CARRI=m;for(const k in m)matCarro(m[k].tex);return m}
+const matCarro=t=>TEX[t]??=(()=>{const x=immagine('mim-'+t+'.jpg',{it1:'#7d7350',it3:'#756a45',it43:'#79724e',itg:'#4f5540'}[t]||'#6f6a4c');x.wrapS=x.wrapT=THREE.RepeatWrapping;x.colorSpace=THREE.SRGBColorSpace;x.flipY=true;const m=new THREE.MeshLambertMaterial({map:x,vertexColors:true});
   // le parti senza mimetica hanno uv oltre 7: colore pieno
   m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','if(vMapUv.x<7.){vec4 tm=texture2D(map,vMapUv);diffuseColor*=tm;}')};return m})();
 

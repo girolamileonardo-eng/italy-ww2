@@ -1,5 +1,6 @@
 // Persone vere: modelli con scheletro (Microsoft Rocketbox, licenza MIT) alleggeriti a tre livelli e animati dalla scheda video,
 // così centinaia di persone camminano con poche chiamate di disegno.
+import {immagine} from './immagini.js';
 import * as THREE from 'three';
 import {macchia} from './auto.js';
 const DIR=import.meta.url;
@@ -15,10 +16,10 @@ float t=1./max(.01,sw.x+sw.y);r0*=t;r1*=t;r2*=t;
 }`;
 export async function caricaPersone(q){
  const[J,B]=await Promise.all([fetch(new URL('./persone.json',DIR)).then(r=>r.json()),fetch(new URL('./persone.bin',DIR)).then(r=>r.arrayBuffer())]);
- const gr=new THREE.Group();gr.name='persone';const TL=new THREE.TextureLoader(),LIM=q.lite?(q.shadow?[7,26,1]:[0,16,1]):[13,42,1],CAPI=[24,90,320];
+ const gr=new THREE.Group();gr.name='persone';const LIM=q.lite?(q.shadow?[7,26,1]:[0,16,1]):[13,42,1],CAPI=[24,90,320];
  const tipi=J.persone.map((p,t)=>{
   const A=new THREE.DataTexture(new Uint16Array(B,p.a,p.H*p.B*12),p.B*3,p.H,THREE.RGBAFormat,THREE.HalfFloatType);A.minFilter=A.magFilter=THREE.LinearFilter;A.needsUpdate=true;
-  const map=TL.load(new URL('./pers-'+t+'.webp',DIR).href);map.flipY=false;map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=q.lite?1:4;
+  const map=immagine(new URL('./pers-'+t+'.webp',DIR).href,'#7d6a5c');map.flipY=false;map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=q.lite?1:4;
   const tocca=(m,fine,ombra)=>{m.defines={...(m.defines||{}),...(fine?{FINE:1}:{})};m.onBeforeCompile=s=>{s.uniforms.uA={value:A};s.uniforms.uD={value:new THREE.Vector2(p.B*3,p.H)};
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+COM).replace('#include <beginnormal_vertex>','pelle();vec3 nn=normal;vec3 objectNormal=normalize(vec3(dot(r0.xyz,nn),dot(r1.xyz,nn),dot(r2.xyz,nn)));').replace('#include <begin_vertex>',(ombra?'pelle();':'')+'vec4 pp=vec4(position/16000.,1.);vec3 transformed=vec3(dot(r0,pp),dot(r1,pp),dot(r2,pp));vT=aF.yzw;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vT;');
