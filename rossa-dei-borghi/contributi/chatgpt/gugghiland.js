@@ -209,6 +209,54 @@ function materialePelo(){
  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;
  return PEL=new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.025,vertexColors:true,roughness:.98});
 }
+function grattacielo(q,name,i){
+ const b=new Build(q),w=[19,23,17][i],d=[17,19,21][i],H=[56,72,80][i],n=[14,18,20][i],clr=['#bca1ae','#c9aeb6','#a899ad'][i],trim='#807b84';
+ b.box(1,'#b7aaa5',0,.45,0,w+1,.9,d+1);
+ const tiers=i===0?[[0,0,w,d,H]]:i===1?[[0,0,w,d,H*.78],[0,0,w*.71,d*.72,H*.22]]:[[0,0,w,d,H*.6],[0,0,w*.72,d*.85,H*.4]];
+ let y=.9;
+ for(const [x,z,W,D,h] of tiers){
+  b.box(4,clr,x,y+h/2,z,W,h,D,0,0,0,1,1);
+  for(const [side,F] of faces(W,D).entries()){
+   const bands=Math.round(n*h/H),num=[3,6,9][b.q];
+   for(let j=1;j<=bands;j++){const yy=y+h*j/bands-.06;if(b.q===0&&j%3)continue;b.fq(5,trim,F,0,yy,.15,F.w,.16);}
+   for(let j=0;j<=num;j++){const u=-F.w/2+j*F.w/num;b.fb(5,'#96848e',F,u,y+h/2,.12,b.q===2?.20:.14,h,.15);}
+   if(b.q>0){for(let j=0;j<bands;j++)for(let k=0;k<num;k++)b.fq(4,['#b8a5b3','#cfacb9','#a4a8ba','#c7b2c0','#a694a8'][(j*7+k*3+side+i)%5],F,-F.w/2+(k+.5)*F.w/num,y+(j+.5)*h/bands,.07,F.w/num-.19,h/bands-.22);}
+  }
+  y+=h;b.box(5,'#bcacaf',0,y,0,W+.2,.22,D+.2);
+ }
+ b.box(1,'#999094',0,y+.38,0,w*.32,.76,d*.32);b.box(5,'#b1a3a2',0,y+.95,0,.12,1,.12);
+ const f=faces(w,d)[0];b.fb(5,'#b4a5a3',f,0,3.8,.75,w*.64,.22,1.5);b.fb(4,'#a8b7b9',f,0,1.9,.05,w*.55,3.6,.12);
+ return b.finish(name);
+}
+function bastione(b,x,z,r,h,spire=true){
+ const n=[6,18,28][b.q],wall='#c5a19a',stone='#b79b91';
+ if(b.q>0)b.cyl(1,stone,x,.42,z,r*1.08,r*1.11,.84,n);
+ b.cyl(0,wall,x,h*.5,z,r,r,h,n);
+ if(b.q>0)b.cyl(1,'#bda69c',x,h-.3,z,r*1.10,r*1.03,.6,n);
+ if(spire){
+  b.cyl(3,'#76545b',x,h+ r*.78,z,.10,r*1.18,r*1.56,n);
+  if(b.q>0)b.cyl(5,'#b8a089',x,h+r*1.58,z,.045,.045,.35,6);
+ }else{
+  b.cyl(1,'#b79b93',x,h,z,r*1.11,r*1.11,.24,n);
+  for(let j=0;j<(b.q===0?6:10);j++){const a=j*Math.PI/(b.q===0?3:5);b.box(1,stone,x+Math.sin(a)*r*.9,h+.42,z+Math.cos(a)*r*.9,.52,.62,.48,a);}
+ }
+ for(let j=0;j<(b.q===2?3:1);j++)for(let k=0;k<(b.q===0?0:4);k++){const a=k*Math.PI/2+.18;const yy=1.6+(h-3)*(j+.5)/(b.q===2?3:1);b.box(5,'#5d5052',x+Math.sin(a)*r,yy,z+Math.cos(a)*r,.23,1.05,.05,a);if(b.q>0)b.box(1,'#d1b5a6',x+Math.sin(a)*(r+.04),yy-.58,z+Math.cos(a)*(r+.04),.41,.12,.19,a);}
+}
+function muro(b,x,z,w,d,h,gate=false){
+ const stone='#c6a69e',edge='#b7a098';
+ if(gate){const gap=Math.min(4,w*.42),W=(w-gap)/2;for(const sign of [-1,1])b.box(0,stone,x+sign*(gap+W)/2,h/2,z,W,h,d);b.box(0,stone,x,(h+3.8)/2,z,gap,h-3.8,d);}
+ else b.box(0,stone,x,h/2,z,w,h,d);
+ b.box(1,edge,x,h-.18,z,w,.36,d+.16);
+ const along=w>=d,N=Math.floor((along?w:d)/(b.q===0?4:1.5));for(let j=0;j<N;j++){const u=-(along?w:d)/2+(j+.5)*(along?w:d)/N;b.box(1,edge,x+(along?u:0),h+.35,z+(along?0:u),along?.72:w,.7,along?d:.72);}
+ if(b.q>0&&!gate)b.box(1,edge,x,.23,z,w,.46,d+.09);
+}
+function castello(q,name){
+ const b=new Build(q);muro(b,0,10,24,1.15,7,true);muro(b,0,-10,24,1.15,7);muro(b,-12,0,1.15,20,7);muro(b,12,0,1.15,20,7);
+ for(const x of [-12,12])for(const z of [-10,10])bastione(b,x,z,2.4,11,true);
+ b.box(0,'#d4aca3',0,6,-1,13,12,10);roof(b,13,10,12,3,'#d4aca3','#805a60',.4);
+ if(b.q>0)for(const F of faces(13,10))for(let i=-1;i<=1;i++)for(let j=0;j<2;j++)windowUnit(b,F,i*3,5+j*3,1.1,1.7,{trim:'#d8c0b5'});
+ bastione(b,0,-4,2.5,17,true);return b.finish(name);
+}
 export const MODELLI={
  casa_a:entry('casa_a',(q,n)=>casa(q,n,0),13.04,11.84,11.83),
  casa_b:entry('casa_b',(q,n)=>casa(q,n,1),15.04,12.64,14.93),
@@ -216,6 +264,10 @@ export const MODELLI={
  casa_d:entry('casa_d',(q,n)=>casa(q,n,3),16.24,13.75,14.93),
  casa_e:entry('casa_e',(q,n)=>casa(q,n,4),14.23,13.29,11.86),
  casa_f:entry('casa_f',(q,n)=>casa(q,n,5),17.04,13.75,14.93),
+ grattacielo_a:entry('grattacielo_a',(q,n)=>grattacielo(q,n,0),20,19,58.35),
+ grattacielo_b:entry('grattacielo_b',(q,n)=>grattacielo(q,n,1),24,21,74.35),
+ grattacielo_c:entry('grattacielo_c',(q,n)=>grattacielo(q,n,2),18,23,82.35),
+ castello:entry('castello',castello,30,25,22),
  orso_seduto:entry('orso_seduto',(q,n)=>bear(q,n,0),.92,.81,1.69)
 };
 
