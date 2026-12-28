@@ -257,6 +257,45 @@ function castello(q,name){
  if(b.q>0)for(const F of faces(13,10))for(let i=-1;i<=1;i++)for(let j=0;j<2;j++)windowUnit(b,F,i*3,5+j*3,1.1,1.7,{trim:'#d8c0b5'});
  bastione(b,0,-4,2.5,17,true);return b.finish(name);
 }
+function mura(q,name,i){
+ const b=new Build(q);
+ if(i===2)bastione(b,0,0,2.1,9,false);
+ else if(i===0){muro(b,0,0,12,1.3,6,true);for(const x of [-4.6,4.6])bastione(b,x,0,1.35,8,true);}
+ else muro(b,0,0,12,1.3,6);
+ return b.finish(name);
+}
+function fontana(q,name){
+ const b=new Build(q),n=[8,16,28][b.q];
+ b.cyl(1,'#a99a95',0,.17,0,2.3,2.42,.34,n);
+ b.cyl(4,'#98b5b7',0,.38,0,2.04,2.04,.10,n);
+ // Anello vasca con interno libero.
+ for(let i=0;i<n;i++){const a=i*TAU/n;const c=(i+.5)*TAU/n;const P=(r,y,t)=>[r*Math.sin(t),y,r*Math.cos(t)];const d=(i+1)*TAU/n;
+ b.quad(1,'#c7ada2',P(2.05,.65,a),P(2.05,.65,d),P(2.05,.25,d),P(2.05,.25,a));
+ b.quad(1,'#cbb5a7',P(2.35,.65,a),P(2.35,.65,d),P(2.05,.65,d),P(2.05,.65,a));
+ b.quad(1,'#b7a39a',P(2.35,.25,a),P(2.35,.25,d),P(2.35,.65,d),P(2.35,.65,a));}
+ b.cyl(1,'#bca79b',0,.7,0,.62,.85,.85,n);
+ const e=(x,y,z,a,h,d)=>b.sphere(1,'#c5ad9b',x,y,z,a,h,d,0,0,0,[4,7,10][b.q],[2,4,6][b.q]);
+ e(0,1.43,0,.49,.59,.39);e(0,2.15,.06,.42,.4,.36);e(0,2.04,.36,.25,.18,.17);
+ for(const sign of [-1,1]){e(sign*.33,2.44,0,.15,.15,.13);e(sign*.42,1.4,.05,.19,.35,.19);e(sign*.31,1.03,.22,.23,.18,.28);}
+ if(b.q>0){for(const sign of [-1,1])b.sphere(5,'#78655a',sign*.16,2.21,.36,.047,.05,.03,0,0,0,6,4);}
+ return b.finish(name);
+}
+function smallShop(q,name,i){
+ const b=new Build(q),w=i?4.8:8,d=i?4:6,h=i?3.2:4.7;
+ const wall=i?'#d7b6ac':'#caa09a',wood='#77525a';
+ b.box(0,wall,0,h/2,0,w,h,d);b.box(1,'#b4a09a',0,.24,0,w+.12,.48,d+.12);
+ shallowRoof(b,w,d,h,wall,'#805e54');
+ for(const [j,F] of faces(w,d).entries()){
+  if(j===0){
+   b.fq(5,'#e1cfc0',F,0,1.42,.03,1.4,2.84);b.fq(2,wood,F,0,1.38,.05,1.23,2.76);
+   for(const sign of [-1,1])windowUnit(b,F,sign*w*.29,1.7,w*.3,1.8,{trim:'#e2ccbb',wood});
+   b.fb(2,wood,F,0,h-.6,.09,w*.85,.45,.12);
+   const count=b.q===0?4:12;
+   for(let j=0;j<count;j++){let W=w*.87/count;const x=-w*.435+(j+.5)*W;b.box(0,j%2?'#e1c8b9':'#bd9295',x,2.8,d/2+.63,W,.10,1.22,0,-.17);}
+  }else windowUnit(b,F,0,1.7,Math.min(w*.3,1.8),1.65,{trim:'#dbc5b5',wood});
+ }
+ return b.finish(name);
+}
 export const MODELLI={
  casa_a:entry('casa_a',(q,n)=>casa(q,n,0),13.04,11.84,11.83),
  casa_b:entry('casa_b',(q,n)=>casa(q,n,1),15.04,12.64,14.93),
@@ -268,6 +307,11 @@ export const MODELLI={
  grattacielo_b:entry('grattacielo_b',(q,n)=>grattacielo(q,n,1),24,21,74.35),
  grattacielo_c:entry('grattacielo_c',(q,n)=>grattacielo(q,n,2),18,23,82.35),
  castello:entry('castello',castello,30,25,22),
+ porta_mura:entry('porta_mura',(q,n)=>mura(q,n,0),12.4,3.2,10.5),
+ tratto_mura:entry('tratto_mura',(q,n)=>mura(q,n,1),12,1.46,6.7),
+ torre_mura:entry('torre_mura',(q,n)=>mura(q,n,2),4.66,4.66,9.73),
+ orso_in_piedi:entry('orso_in_piedi',(q,n)=>bear(q,n,1),.9,.85,1.96),
+ orso_statua:entry('orso_statua',(q,n)=>bear(q,n,2),1.84,1.62,3.38),
  orso_seduto:entry('orso_seduto',(q,n)=>bear(q,n,0),.92,.81,1.69)
 };
 
