@@ -1,5 +1,7 @@
 # Contributi al gioco
 
+**Prima di tutto leggere `STATO.md`: dice chi fa cosa e cosa è già fatto.**
+
 - `muse/`: palazzi e arredi delle città
 - `gemini/`: mezzi, interni di aeroporto e stazione
 - `riferimenti/`: immagini del livello di grafica da raggiungere
