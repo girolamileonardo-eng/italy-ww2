@@ -1,6 +1,13 @@
 # Antigravity: lavoro completo, senza controlli intermedi
 
-Tre file, in quest'ordine: `aeroporto.js`, `stazione.js` (da rifare con gli stessi nomi e misure), `edifici.js` (nuovo: Boniland, Oliland, Santoria).
+Tre file, in quest'ordine: `aeroporto.js`, `stazione.js` (da migliorare, non da riscrivere: stessi nomi e misure), `edifici.js` (nuovo: Boniland, Oliland, Santoria).
+
+## Non ripartire da capo
+Prima guarda ogni pezzo che esiste già e dagli un voto da 1 a 10.
+- 8 o più: resta com'è, non si tocca.
+- da 5 a 7: tieni la base e aggiungi solo quello che manca.
+- sotto 5: si rifà quel pezzo, solo quello.
+Lavora sul file esistente: non cancellarlo e non riscriverlo da zero.
 
 ## Soglia minima al dettaglio alto
 | Tipo di pezzo | Triangoli | Materiali |
@@ -9,7 +16,7 @@ Tre file, in quest'ordine: `aeroporto.js`, `stazione.js` (da rifare con gli stes
 | Palazzo solo esterno | 6.000-12.000 | max 5 |
 | Banco, bar, negozio, edicola | 3.000-6.000 | max 4 |
 | Arredo piccolo | 1.500-3.000 | max 3 |
-Dettaglio medio: un terzo. Leggero: sotto 400. Un pezzo sotto il minimo non è finito. I triangoli devono servire a particolari che si vedono, non a suddividere superfici piatte.
+Dettaglio medio: un terzo. Leggero: sotto 400. Se un pezzo già fatto è sotto il minimo, aggiungi i particolari che mancano: non buttarlo. I triangoli devono servire a particolari che si vedono, non a suddividere superfici piatte.
 
 ## Regole di qualità
 - Nessuna scatola: ogni spigolo in vista è smussato (1-3 cm), ogni pannello ha spessore, ogni parete ha zoccolo, giunti e cornice.
