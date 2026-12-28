@@ -146,13 +146,13 @@ function balcone(b,F,y,w,u=0){
 function chalet(q,name,idx,custom=null){
  const [w,d,f,pf,wood,stucco,rise,seed]=custom??CHALET[idx],H=f*pf+.22,b=new Build(q),r=rand(273+seed);
  b.box(1,STONE,0,.49,0,w+.12,.98,d+.12,0,0,0,w/3,1);
- b.box(0,stucco,0,pf/2+.35,0,w,pf+.7,d,0,0,0,w/3,pf/3);
+ b.box(0,stucco,0,pf/2,0,w,pf,d,0,0,0,w/3,pf/3);
  if(f>1)b.box(2,wood,0,(pf+H)/2,0,w,H-pf,d,0,0,0,w/4,(H-pf)/2);
  for(let j=1;j<f;j++)b.box(2,DARK,0,j*pf+.12,0,w+.15,.21,d+.15);
  b.box(2,DARK,0,H-.1,0,w+.25,.25,d+.25);
  roof(b,w,d,H,rise,wood,'#5e5e5a',.91,true);
  for(const F of faces(w,d)){
-  const front=F.a===0,back=F.a===Math.PI,n=Math.max(2,Math.round(F.w/3.15)),step=F.w/n;
+  const front=F.a===0,back=F.a===Math.PI,n=Math.max(2,Math.round(F.w/(idx===4&&b.q===1?4.05:3.15))),step=F.w/n;
   for(let j=0;j<f;j++)for(let i=0;i<n;i++){
    const x=-F.w/2+(i+.5)*step,y=j*pf+1.67;
    if(j===0&&i===Math.floor(n/2)&&(front||back)){
@@ -214,6 +214,11 @@ let FOL;
 export const MODELLI={
  chalet_a:entry('chalet_a',(q,n)=>chalet(q,n,0),12.61,11.49,10.57),
  chalet_b:entry('chalet_b',(q,n)=>chalet(q,n,1),16.36,14.16,13.73),
+ chalet_c:entry('chalet_c',(q,n)=>chalet(q,n,2),13.41,12.99,11.36),
+ chalet_d:entry('chalet_d',(q,n)=>chalet(q,n,3),17.01,14.66,14.43),
+ chalet_e:entry('chalet_e',(q,n)=>chalet(q,n,4),16.56,15.16,16.70),
+ chalet_f:entry('chalet_f',(q,n)=>chalet(q,n,5),13.41,11.66,13.48),
+ abete_b:entry('abete_b',(q,n)=>conifer(q,n,1),5.35,5.32,12.3),
  abete_a:entry('abete_a',(q,n)=>conifer(q,n,0),4.68,4.89,9.4)
 };
 
