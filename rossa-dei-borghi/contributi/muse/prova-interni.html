@@ -1,0 +1,89 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><title>Prova interni locali</title>
+<style>html,body{margin:0;height:100%;background:#111;color:#fff;font:15px sans-serif;overflow:hidden}canvas{display:block}
+#t,#m,#b,#p{position:fixed;z-index:2;text-shadow:0 1px 3px #000}
+#t{left:12px;bottom:20px;font-size:22px}#m{left:12px;top:96px;font-size:19px;white-space:pre}
+#b{left:12px;top:10px;right:190px}#b button{font-size:14px;margin:0 5px 6px 0;padding:4px 8px}
+#p{right:12px;top:10px;text-align:right;white-space:pre}</style>
+<div id="b"></div><div id="m"></div><div id="t"></div><div id="p"></div>
+<script type="importmap">{"imports":{"three":"../../lib/three/three.module.min.js","three/addons/":"../../lib/three/addons/"}}</script>
+<script type="module">
+// Pagina di prova degli interni: stessi agganci del gioco, strada piatta fuori.
+// Pupazzi SOLO qui (il modulo espone righe L.F.strati.interni, come la stazione).
+// Tasti: W A S D cammina, mouse trascinato gira la testa, E usa (bancone, porta).
+import * as THREE from 'three';
+import {costruisciInterni} from './interni-locali.js';
+const $=i=>document.getElementById(i),R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(1);R.setSize(innerWidth,innerHeight);R.toneMapping=THREE.ACESFilmicToneMapping;
+document.body.append(R.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xa9c6e4);
+const C=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,4000),grp=new THREE.Group();sc.add(grp);
+sc.add(new THREE.HemisphereLight(0xdfeaff,0x8a7a62,1.15));
+const so=new THREE.DirectionalLight(0xfff0d8,2.0);so.position.set(300,500,200);sc.add(so);
+const terra=new THREE.Mesh(new THREE.PlaneGeometry(400,400).rotateX(-Math.PI/2),
+ new THREE.MeshLambertMaterial({color:0x8a8578}));terra.position.y=-.02;grp.add(terra);
+const K={},io={x:0,y:0,z:8,yaw:0,v:0,vy:0,hp:90,soldi:25};
+const L={cy:Math.PI/2,cp:-.05,F:{strati:{},riga:(t,clip)=>clip,durata:()=>1}};
+let tm;const msg=(a,b='',s=3)=>{$('m').textContent=a+'\n'+b;
+ clearTimeout(tm);tm=setTimeout(()=>$('m').textContent='',s*1000)};
+const S=costruisciInterni({W:{grp},L,io,msg,mob:false,K});
+let acquisti=0;
+S.compra=(tipo,nome)=>{acquisti++;msg(nome,'Demo compra ('+tipo+'): acquisto n. '+acquisti+
+ ' registrato dalla pagina di prova, nessun soldo scalato dal modulo.',3.5)};
+const TIPI=['BAR','GELATERIA','FORNO','PIZZERIA','ALIMENTARI','MACELLERIA','FIORI','TABACCHI','EDICOLA',
+ 'FARMACIA','PARRUCCHIERE','ABBIGLIAMENTO','CERAMICHE','ELETTRONICA','CARTOLERIA','FERRAMENTA',
+ 'ARMERIA','OFFICINA','BANCA','POSTE','CASERMA','PRONTO SOCCORSO'];
+const uscita=()=>({x:0,y:0,z:8,a:-Math.PI/2});
+for(const tipo of TIPI){const b=document.createElement('button');b.textContent=tipo;
+ b.onclick=()=>{if(S.su)S.esci();io.x=0;io.y=0;io.z=8;
+  S.entra({tipo,nome:tipo.charAt(0)+tipo.slice(1).toLowerCase(),uscita:uscita()})};
+ $('b').append(b)}
+for(const[testo,fn]of[['Demo: in cella',()=>S.cella()],['Demo: sul lettino',()=>S.lettino()],
+ ['Esci',()=>S.esci()]]){
+ const b=document.createElement('button');b.textContent=testo;
+ b.onclick=()=>{io.x=0;io.y=0;io.z=8;fn()};$('b').append(b)}
+const bM=document.createElement('button');bM.textContent='Suoni: on';
+bM.onclick=()=>{S.muto=!S.muto;bM.textContent='Suoni: '+(S.muto?'off':'on')};$('b').append(bM);
+// pupazzi di prova dalle righe strati
+const colori=[0x8a4a3a,0x3a5a7a,0x5a7a4a,0x7a6a3a,0x6a3a5e,0x4a4a52,0xa06a4a,0x3e6e6a,0x9a5a7a];
+const pupazzi=[];
+for(let i=0;i<6;i++){const g=new THREE.Group();
+ const mat=new THREE.MeshLambertMaterial({color:colori[i%9]});
+ const corpo=new THREE.Mesh(new THREE.CylinderGeometry(.17,.22,.78,9),mat);corpo.position.y=1.05;
+ const testa=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),
+  new THREE.MeshLambertMaterial({color:0xd9a986}));testa.position.y=1.63;
+ const gambe=new THREE.Mesh(new THREE.BoxGeometry(.3,.68,.17),
+  new THREE.MeshLambertMaterial({color:0x3c4048}));gambe.position.y=.34;
+ const braccia=new THREE.Mesh(new THREE.BoxGeometry(.62,.5,.11),mat);braccia.position.y=1.08;
+ g.add(corpo,testa,gambe,braccia);g.visible=false;grp.add(g);pupazzi.push(g)}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(k==='e'&&!e.repeat)S.usa();K[k]=1;K.shift=e.shiftKey});
+addEventListener('keyup',e=>{K[e.key.toLowerCase()]=0;K.shift=e.shiftKey});
+let tr=0;addEventListener('pointerdown',()=>tr=1);addEventListener('pointerup',()=>tr=0);
+addEventListener('pointermove',e=>{if(tr){L.cy-=e.movementX*.005;
+ L.cp=Math.max(-1.1,Math.min(1.1,L.cp-e.movementY*.005))}});
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);
+ C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()});
+const passo=dt=>{const mx=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),
+ my=(K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0);
+ if(!S.passo(dt,mx,my)){const c=Math.cos(L.cy),s=Math.sin(L.cy);
+  io.x+=(c*my+s*mx)*4*dt;io.z+=(-s*my+c*mx)*4*dt;io.y=0}
+ terra.visible=!S.su;
+ if(S.su)S.camera(C);else{const k=Math.cos(L.cp);C.position.set(io.x,io.y+1.65,io.z);
+  C.lookAt(io.x+Math.cos(L.cy)*k,C.position.y+Math.sin(L.cp),io.z-Math.sin(L.cy)*k)}
+ const righe=(L.F.strati&&L.F.strati.interni)||[];
+ pupazzi.forEach((g,i)=>{const r=righe[i];
+  g.visible=!!(S.su&&r);
+  if(r){g.position.set(r[1],r[2],r[3]);g.rotation.y=r[4]-Math.PI/2;
+   g.position.y+=r[5]==='cammina'?Math.abs(Math.sin(performance.now()/90+i))*.04:0}});
+ $('t').textContent=S.su?S.testo():'Premi un pulsante locale, poi WASD + mouse, E al bancone o alla porta'};
+let u=performance.now(),n=0,t0=u,fps=0,ferma=0;
+const giro=()=>{if(ferma)return;requestAnimationFrame(giro);
+ const o=performance.now(),dt=Math.min(.045,(o-u)/1000);u=o;
+ passo(dt);R.render(sc,C);n++;if(o-t0>1000){fps=n;n=0;t0=o}
+ $('p').textContent=fps+' fps\n'+R.info.render.triangles.toLocaleString('it')+' triangoli\n'+
+  R.info.render.calls+' chiamate\nin memoria: '+S.inMemoria().join(', ')+'\n'+
+  (S.su?S.su.nome+' ('+S.su.x.toFixed(1)+', '+S.su.z.toFixed(1)+')':'strada')};
+giro();
+window.PROVA={S,L,io,K,passo,C,R,sc,ferma:()=>{ferma=1},disegna:()=>R.render(sc,C)};
+window.READY=1;
+</script></html>
