@@ -1,0 +1,18 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><title>Prova modelli</title>
+<style>body{margin:0;font:14px sans-serif;background:#cfe0ee}#t{position:fixed;left:8px;top:8px;background:#fffd;padding:8px;max-height:92vh;overflow:auto}td{padding:2px 8px}.no{color:#c00;font-weight:700}</style>
+<div id="t">Carico…</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+// CAMBIA QUI: i tuoi file e il limite di triangoli in alta, media, leggera
+const FILE=[['./santoria.js',[15000,5000,1000]]];
+import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const R=new THREE.WebGLRenderer({antialias:true});R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0xcfe0ee);const C=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,2000);C.position.set(0,18,60);const O=new OrbitControls(C,R.domElement);
+const L=new THREE.DirectionalLight(0xfff0dc,3);L.position.set(-60,90,70);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-120,right:120,top:120,bottom:-120,far:300});S.add(L,new THREE.HemisphereLight(0xcfe4ff,0x8a8072,1.2));
+const P=new THREE.Mesh(new THREE.PlaneGeometry(800,800).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x9a9a92}));P.receiveShadow=true;S.add(P);
+const conta=g=>{let t=0,m=0;g.traverse(o=>{if(o.isMesh){m++;t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)}});return[Math.round(t),m]};
+let h='<table><tr><td>modello<td>alta<td>media<td>leggera<td>mesh<td>base',x=0,z=0;const muovi=[];
+for(const[f,lim]of FILE)try{const{MODELLI}=await import(f);for(const n in MODELLI){try{const q=['alta','media','leggera'].map(k=>MODELLI[n].crea(k)),c=q.map(conta),b=new THREE.Box3().setFromObject(q[0]),w=b.max.x-b.min.x;h+=`<tr><td>${n}`+c.map((v,i)=>`<td class="${v[0]>lim[i]?'no':''}">${v[0]}`).join('')+`<td>${c[0][1]}<td class="${Math.abs(b.min.y)>.05?'no':''}">${b.min.y.toFixed(2)}`;x+=w/2;q[0].position.set(x,0,z);q[0].traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true;if(/^(ruota|elica|rotore)/.test(o.name))muovi.push(o)});S.add(q[0]);x+=w/2+3;if(x>110){x=0;z-=40}}catch(e){h+=`<tr><td class="no" colspan=6>${n}: ${e.message}`}}}catch(e){h+=`<tr><td class="no" colspan=6>${f}: ${e.message}`}
+document.getElementById('t').innerHTML=h+'</table>';O.target.set(40,4,0);C.position.x=40;
+R.setAnimationLoop(()=>{for(const o of muovi)/^rotore$/.test(o.name)?o.rotation.y+=.2:/^elica/.test(o.name)?o.rotation.x+=.3:o.rotation.z-=.05;O.update();R.render(S,C)});
+</script></html>
