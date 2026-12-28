@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Prova — Leolandia e Gugghiland nuove</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#9fb8cc;font:14px system-ui,sans-serif;color:#eef3f8}
+  #hud{position:fixed;top:10px;left:10px;background:rgba(12,18,26,.82);padding:10px 14px;border-radius:8px;line-height:1.45;pointer-events:none}
+  #btns{position:fixed;bottom:14px;left:14px;display:flex;gap:6px;flex-wrap:wrap}
+  button{background:#1b3556;color:#fff;border:1px solid #48709c;padding:6px 10px;border-radius:6px;cursor:pointer;font-weight:600}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="hud">Caricamento…</div>
+<div id="btns">
+  <button data-c="leolandia">Leolandia</button>
+  <button data-c="gugghiland">Gugghiland</button>
+  <button id="bLite">Leggero: no</button>
+  <button id="bTerra">Da terra</button>
+  <button id="bAlto">Dall'alto</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { montaCitta } from './citta-nuove.js';
+
+const qs = new URLSearchParams(location.search);
+const citta = qs.get('citta') === 'gugghiland' ? 'gugghiland' : 'leolandia';
+const lite = qs.get('lite') === '1';
+const leo = citta === 'leolandia';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = !lite;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const cielo = leo ? 0xb9cbe0 : 0xf2d6dc;
+scene.background = new THREE.Color(cielo);
+scene.fog = new THREE.Fog(cielo, 220, 900);
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.3, 2500);
+scene.add(new THREE.HemisphereLight(0xf4f7ff, leo ? 0xb7b4ad : 0xa89590, 1.5));
+const sole = new THREE.DirectionalLight(0xfff2de, 2.0);
+sole.position.set(120, 180, 90); sole.castShadow = true;
+sole.shadow.mapSize.set(2048, 2048);
+Object.assign(sole.shadow.camera, { left: -200, right: 200, top: 200, bottom: -200, far: 600 });
+scene.add(sole);
+
+const W = { grp: new THREE.Group() };
+scene.add(W.grp);
+
+// terreno ondulato: le case devono poggiare, mai sospese
+const quota = (x, z) => 0.9 * Math.sin(x * 0.021) + 0.7 * Math.cos(z * 0.026) + 0.35 * Math.sin((x + z) * 0.05);
+const tg = new THREE.PlaneGeometry(900, 900, 180, 180).rotateX(-Math.PI / 2);
+const tp = tg.attributes.position;
+for (let i = 0; i < tp.count; i++) tp.setY(i, quota(tp.getX(i), tp.getZ(i)));
+tg.computeVertexNormals();
+const terra = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ color: leo ? 0xe9eef0 : 0x9fbf86 }));
+terra.receiveShadow = true;
+scene.add(terra);
+
+// due vie e una piazza
+const vie = [
+  { p: [[-200, 0], [-60, 0], [0, 0], [70, 4], [200, 0]], w: 8 },
+  { p: [[0, -200], [8, -80], [0, 0], [-10, 90], [0, 200]], w: 7 },
+];
+const piazze = [{ x: 0, z: 0, r: 15 }];
+const nastroVia = (v) => {
+  const pos = [];
+  for (let i = 0; i + 1 < v.p.length; i++) {
+    const [ax, az] = v.p[i], [bx, bz] = v.p[i + 1], L = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / L * v.w / 2, nz = (bx - ax) / L * v.w / 2;
+    const n = Math.ceil(L / 4);
+    for (let k = 0; k < n; k++) {
+      const t0 = k / n, t1 = (k + 1) / n;
+      const P = (t, s) => { const x = ax + (bx - ax) * t + nx * s, z = az + (bz - az) * t + nz * s; return [x, quota(x, z) + 0.06, z]; };
+      pos.push(...P(t0, -1), ...P(t0, 1), ...P(t1, 1), ...P(t0, -1), ...P(t1, 1), ...P(t1, -1));
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+  return g;
+};
+const matVia = new THREE.MeshLambertMaterial({ color: leo ? 0x6f6c69 : 0xb79d92, side: THREE.DoubleSide });
+for (const v of vie) { const m = new THREE.Mesh(nastroVia(v), matVia); m.receiveShadow = true; scene.add(m); }
+const pg = new THREE.CircleGeometry(15.5, 48).rotateX(-Math.PI / 2);
+const pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) pp.setY(i, quota(pp.getX(i), pp.getZ(i)) + 0.08);
+const piazzaM = new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ color: leo ? 0x9a948c : 0xd8b8b0 })); piazzaM.receiveShadow = true; scene.add(piazzaM);
+
+// 40 lotti finti lungo le due vie, misure e rotazioni varie (anche col fronte sbagliato, da correggere)
+const rnd = (() => { let s = 4242; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); })();
+const lotti = [];
+const lungoVia = (v, lato) => {
+  let t = 24;
+  const tot = v.p.reduce((a, p, i) => i ? a + Math.hypot(p[0] - v.p[i - 1][0], p[1] - v.p[i - 1][1]) : 0, 0);
+  while (t < tot / 2 - 10 && lotti.length < 40) {
+    const l = 10 + rnd() * 26, p = 9 + rnd() * 7;
+    for (const dir of [1, -1]) {
+      // punto a distanza t dal centro della via, nelle due direzioni
+      let d = tot / 2 + dir * (t + l / 2), i = 0, acc = 0;
+      while (i + 1 < v.p.length) { const L = Math.hypot(v.p[i + 1][0] - v.p[i][0], v.p[i + 1][1] - v.p[i][1]); if (acc + L >= d) break; acc += L; i++; }
+      if (i + 1 >= v.p.length) continue;
+      const [ax, az] = v.p[i], [bx, bz] = v.p[i + 1], L = Math.hypot(bx - ax, bz - az), f = (d - acc) / L;
+      const ux = (bx - ax) / L, uz = (bz - az) / L, nx = -uz * lato, nz = ux * lato;
+      const off = v.w / 2 + 3.5 + p / 2, x = ax + (bx - ax) * f + nx * off, z = az + (bz - az) * f + nz * off;
+      const ry = Math.atan2(-nx, -nz) + (rnd() < 0.3 ? Math.PI / 2 * Math.floor(rnd() * 4) : 0);
+      const sw = Math.round((ry - Math.atan2(-nx, -nz)) / (Math.PI / 2)) % 2 !== 0;
+      if (lotti.length < 40) lotti.push({ x, z, l: sw ? p : l, p: sw ? l : p, h: 8 + rnd() * 7, ry });
+    }
+    t += l + 2.5;
+  }
+};
+for (const lato of [1, -1]) { lungoVia(vie[0], lato); lungoVia(vie[1], lato); }
+
+const solidi = [];
+const t0 = performance.now();
+const C = montaCitta({
+  W, citta, lotti, piazze, vie, lite,
+  libero: (x, z, r) => Math.hypot(x, z) > 2 || r < 3,
+  quota, addSol: (poly, h) => solidi.push({ poly, h }),
+});
+const tMonta = Math.round(performance.now() - t0);
+
+const viste = {
+  terra: () => { camera.position.set(-6, quota(-6, 40) + 1.7, 40); camera.lookAt(10, quota(10, 0) + 2.5, -20); },
+  terra2: () => { camera.position.set(60, quota(60, 9) + 1.7, 9); camera.lookAt(0, 3, 2); },
+  piazza: () => { camera.position.set(12, quota(12, 12) + 1.7, 12); camera.lookAt(0, 1.5, 0); },
+  alto: () => { camera.position.set(170, 150, 170); camera.lookAt(0, 0, 0); },
+  lontano: () => { camera.position.set(520, 90, 380); camera.lookAt(0, 0, 0); },
+};
+let vistaCorr = qs.get('vista') || 'terra';
+viste[vistaCorr]?.();
+
+let yaw = 0, pitch = 0;
+const keys = {};
+addEventListener('keydown', e => keys[e.code] = true);
+addEventListener('keyup', e => keys[e.code] = false);
+let drag = false, px = 0, py = 0;
+renderer.domElement.addEventListener('mousedown', e => { drag = true; px = e.clientX; py = e.clientY; const d = new THREE.Vector3(); camera.getWorldDirection(d); yaw = Math.atan2(d.x, d.z); pitch = Math.asin(d.y); });
+addEventListener('mouseup', () => drag = false);
+addEventListener('mousemove', e => {
+  if (!drag) return;
+  yaw -= (e.clientX - px) * 0.004; pitch = Math.max(-1.4, Math.min(1.4, pitch - (e.clientY - py) * 0.004)); px = e.clientX; py = e.clientY;
+  camera.lookAt(camera.position.x + Math.sin(yaw) * Math.cos(pitch), camera.position.y + Math.sin(pitch), camera.position.z + Math.cos(yaw) * Math.cos(pitch));
+});
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { qs.set('citta', b.dataset.c); location.search = qs; });
+document.getElementById('bLite').textContent = 'Leggero: ' + (lite ? 'sì' : 'no');
+document.getElementById('bLite').onclick = () => { qs.set('lite', lite ? '0' : '1'); location.search = qs; };
+document.getElementById('bTerra').onclick = () => viste.terra();
+document.getElementById('bAlto').onclick = () => viste.alto();
+
+const hud = document.getElementById('hud');
+const render = () => {
+  C.vista(camera);
+  renderer.render(scene, camera);
+  return { tris: renderer.info.render.triangles, calls: renderer.info.render.calls };
+};
+window.__prova = {
+  C, lotti, solidi, tMonta,
+  vai: (n) => { viste[n](); return render(); },
+  // conteggio solo della città (senza terreno, vie e piazza: 4 chiamate)
+  soloCitta: (n) => { viste[n](); C.vista(camera); const vis = scene.children.filter(o => o !== W.grp); vis.forEach(o => o.visible = false); scene.background = null; const r = render(); vis.forEach(o => o.visible = true); scene.background = new THREE.Color(cielo); return r; },
+  nan: () => C.lista.some(v => ![v.x, v.y, v.z, v.r, v.sx, v.sy, v.sz].every(Number.isFinite)),
+};
+const fwd = new THREE.Vector3();
+let last = performance.now();
+(function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  camera.getWorldDirection(fwd);
+  const sp = (keys.ShiftLeft ? 60 : 14) * dt;
+  if (keys.KeyW) camera.position.addScaledVector(fwd, sp);
+  if (keys.KeyS) camera.position.addScaledVector(fwd, -sp);
+  const r = render();
+  const case_ = C.lista.filter(v => v.tipo === 'casa').length;
+  hud.innerHTML = `<b>${citta === 'leolandia' ? 'Leolandia' : 'Gugghiland'}</b> ${lite ? '(leggero)' : ''} · W/S + mouse<br>` +
+    `Lotti: ${lotti.length} · Case: ${case_} · Arredi: ${C.lista.length - case_} · Montaggio: ${tMonta} ms<br>` +
+    `Triangoli: <b>${r.tris.toLocaleString('it')}</b> · Chiamate: <b>${r.calls}</b>`;
+})(performance.now());
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>
+</body>
+</html>
