@@ -75,3 +75,16 @@ Tempo massimo calcolato da distanza e mezzo, premio ridotto se si danneggia il c
 ## Muse
 1. Finire `testi2.json`.
 2. **`testi3.json`**: `cartelli` (60 indicazioni stradali tra le città del gioco, massimo 24 lettere), `giornale` (40 titoli di notizie buffe delle cinque città inventate, massimo 80 lettere), `menu` (piatti e prezzi per 10 locali inventati), `trofei` (40 obiettivi: `titolo`, `testo`, `condizione`, come "guida 10 mezzi diversi").
+
+# ChatGPT: prova di grafica, dopo `suoni.js` e `missioni.js`
+
+**`chatgpt/arredi.js`**: arredo urbano. Regole di `LEGGIMI.md`, stesso formato di `gemini/mezzi.js`, che è l'esempio da seguire per qualità e pulizia.
+
+**Prima consegna, solo tre modelli:** `edicola`, `tavolini_bar` (due tavolini, quattro sedie, ombrellone), `fontana`. Poi fermarsi e aspettare l'esito in `STATO.md`.
+
+Se approvati, si continua con: `fermata_autobus`, `semaforo`, `cassonetti`, `cabina_telefonica`, `chiosco_fiori`, `bancarella_mercato`, `cartellone_pubblicitario`, `rastrelliera_bici`, `giostrina`, `statua_piazza`.
+
+- Triangoli in alta / media / leggera: 5.000 / 2.000 / 500. Al massimo 6 mesh.
+- Materiali realistici: ferro verniciato, pietra, legno. Colori spenti, bordi smussati, segni d'uso. Niente aspetto da cartone animato.
+- Insegne con i nomi di `muse/testi.json`.
+- Guardare ogni modello da vicino e da tutti i lati prima di inviare.
