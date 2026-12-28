@@ -12,31 +12,38 @@ export function creaGuerra(o){const{L,FZ,io,grp,terra,suolo,msg,suono,mob,nuovo,
   const te=new THREE.Mesh(new THREE.PlaneGeometry(4.6,2.9,10,1),new THREE.MeshStandardMaterial({map:m,side:2,roughness:.9}));te.position.set(2.35,9.3,0);g.add(palo,te);
   const p={x:f.x+Math.sin(f.a||0)*7,z:f.z+Math.cos(f.a||0)*7};spingi(p,.6,suolo(p.x,p.z)+.5);g.position.set(p.x,terra(p.x,p.z),p.z);grp.add(g);bandiere.push({i,g,te,b:te.geometry.attributes.position.array.slice()})};
  const azzera=()=>{L.arresi=[0,0,0];L.invadi=null};
- const resa=i=>{const riv=L.presidi[i];L.arresi[i]=1;L.perdite[i]=L.soglia(i);L.presidi[i]=1;store?.set('presidi',L.presidi);L.invadi={i,t:120};bandiera(i);
+ const resa=i=>{const riv=L.presidi[i];L.arresi[i]=1;L.perdite[i]=L.soglia(i);L.presidi[i]=1;for(const f of L.fronti||[])if(f.lati.some(s=>s.fz===i))L.congeda?.(f);store?.set('presidi',L.presidi);L.invadi={i,t:120};bandiera(i);
   for(const n of L.omini)if(n!==io&&n.fz===i){n.tg=null;n.mira=0;n.via=1}
   for(const m of L.mezzi.slice())if(m.fz===i&&m.guida!==io&&!m.rott)togli(m);
   for(const f of L.fronti||[])if(f.lati.some(s=>s.fz===i)){f.on=0;for(const n of L.omini)if(n.sch===f)n.via=1;for(const m of L.mezzi.slice())if(m.sch===f&&m.guida!==io)togli(m)}
   L.ost[i]=0;suono('clacson',0,1);setTimeout(()=>suono('clacson',0,1),500);
   const fine=!L.arresi.some((a,k)=>inGara(k)),come=mob?'Tocca Fronte per entrare in paese con l\'esercito.':'Premi N per entrare in paese con l\'esercito.';
-  if(fine){L.guerra=0;L.trad=0;L.ost=[0,0,0];for(const n of L.omini)if(n.sch)n.via=1;for(const m of L.mezzi.slice())if(m.sch&&m.guida!==io)togli(m);if(io.fz===CSE)io.soldi+=5000;
+  if(fine){L.guerra=0;L.congeda?.();L.trad=0;L.ost=[0,0,0];for(const n of L.omini)if(n.sch)n.via=1;for(const m of L.mezzi.slice())if(m.sch&&m.guida!==io)togli(m);if(io.fz===CSE)io.soldi+=5000;
    msg('VITTORIA DI CASTEL SANT\'ELIA!',FZ[i].n+(riv?': rivolta soffocata.':' chiede la resa.')+' I tre comuni sono nostri, le truppe restano di presidio. '+come,12)}
   else msg(riv?'RIVOLTA SOFFOCATA A '+FZ[i].n.toUpperCase():FZ[i].n.toUpperCase()+' CHIEDE LA RESA!',riv?'I presidi hanno ripreso il controllo.':RESA+' caduti: Castel Sant\'Elia invade il paese. '+come,10)};
+ // chi è arrivato dagli altri paesi resta a sorvegliare Nepi e Civita: mezzi di ronda sulle strade e soldati a coppie sui marciapiedi, in mezzo alla gente
+ const PAT=['ab','p40','truppa','ab','l6','p40'];let gp=0;
+ const coppia=(p,a,b)=>{const e=viaVicina(p.x,p.z,a,b,3);if(!e)return;const dir=Math.random()<.5?1:-1,o=(Math.random()<.5?-1:1)*(e.w/2+.7),s=ran(0,Math.max(0,e.l-2));for(let k=0;k<2;k++){const q=suE(e,s+k*1.3,dir),x=q.x-q.tz*o,z=q.z+q.tx*o;metti(nuovo({fz:CSE,arm:1,ai:{e,s:s+k*1.3,dir,o},nat:1,x,z,y:terra(x,z,suolo(x,z)+1),yaw:Math.atan2(-q.tz,q.tx)}))}};
  // colonna che entra in paese: carri sulla strada, fanteria intorno a te
  const sfila=(m,e)=>{m.ai={e,s:e.l*.4,dir:Math.random()<.5?1:-1,sfila:1};m.v=3};
- const carro=(p,a,b)=>{const e=viaVicina(p.x,p.z,a,b,4.5);if(!e)return;if(L.libera(e).h<3||L.libera(e).w<2)return;const s=suE(e,e.l*.4,1);if(L.mezzi.some(m=>Math.hypot(m.p.x-s.x,m.p.z-s.z)<13))return;const m=mezzo(['l6','m13','ab','m15'][Math.random()*4|0],s.x,s.z,Math.atan2(-s.tz,s.tx),{fz:CSE,ai:{}});sfila(m,e);return m};
+ const carro=(p,a,b)=>{const e=viaVicina(p.x,p.z,a,b,4.5);if(!e)return;if(L.libera(e).h<3||L.libera(e).w<2)return;const s=suE(e,e.l*.4,1);if(L.mezzi.some(m=>Math.hypot(m.p.x-s.x,m.p.z-s.z)<13))return;const m=mezzo(PAT[gp++%PAT.length],s.x,s.z,Math.atan2(-s.tz,s.tx),{fz:CSE,ai:{}});sfila(m,e);if(m.k=='truppa')m.su9=L.uominiSu?.(8);return m};
  const fante=(p,r,fz=CSE)=>{const a=ran(0,6.28),q={x:p.x+Math.cos(a)*r,z:p.z+Math.sin(a)*r};spingi(q,.5,suolo(q.x,q.z)+.5);if(Math.abs(suolo(q.x,q.z)-p.y)>12)return;return metti(nuovo({fz,arm:1,x:q.x,z:q.z,y:terra(q.x,q.z,suolo(q.x,q.z)+1),yaw:a,yw:ran(0,6.28),mira:0}))};
  // carri di presidio: fermi ai lati delle strade e negli slarghi, col cannone verso la strada
- const TIPI=['m13','p40','m15','sem','m13','l6','ab','p40','m11'];let giro=0;
+ const TIPI=['p40','ab','m13','p40','sem','ab','p40','m15'];let giro=0;
  const postato=(p,a,b)=>{for(let k=0;k<14;k++){const e=viaVicina(p.x,p.z,a,b,4);if(!e)return;const c=suE(e,ran(.15,.85)*e.l,1),sg=Math.random()<.5?1:-1,la=(e.w/2+ran(1.9,5))*sg,x=c.x-c.tz*la,z=c.z+c.tx*la,y=suolo(x,z);if(spingi({x,z},2.7,y+.5)||Math.abs(y-suolo(c.x,c.z))>1.2||Math.abs(suolo(x+2,z)-suolo(x-2,z))+Math.abs(suolo(x,z+2)-suolo(x,z-2))>1.6||L.mezzi.some(m=>Math.hypot(m.p.x-x,m.p.z-z)<8))continue;
    const m=mezzo(TIPI[giro++%TIPI.length],x,z,Math.atan2(-c.tz,c.tx)+(Math.random()<.5?Math.PI:0),{fz:CSE,ai:{posto:1}});return m}};
  // e nelle piazze, dove c'è posto, col muso verso l'esterno
  const piazza=(p,a,b)=>{for(let k=0;k<40;k++){const w=ran(0,6.28),r=ran(a,b),x=p.x+Math.cos(w)*r,z=p.z-Math.sin(w)*r,y=suolo(x,z);if(Math.abs(y-p.y)>3||spingi({x,z},3,y+.5)||Math.abs(suolo(x+2,z)-suolo(x-2,z))+Math.abs(suolo(x,z+2)-suolo(x,z-2))>1.4||L.mezzi.some(m=>Math.hypot(m.p.x-x,m.p.z-z)<8))continue;return mezzo(TIPI[giro++%TIPI.length],x,z,w,{fz:CSE,ai:{posto:1}})}};
- const entra=i=>{const f=L.casaF[i];L.invadi=null;vai({x:f.x,z:f.z,a:f.a});const p=pos();for(let k=0;k<(lite?18:26);k++)fante(p,ran(5,30));for(let k=0;k<4;k++)piazza(p,9,48);for(let k=0;k<(lite?6:9);k++)postato(p,8,130);for(let k=0;k<3;k++)carro(p,12,150);if(L.guerra&&!L.arresi[i])for(let k=0;k<8;k++)fante(p,ran(35,75),i);const riv=L.guerra&&!L.arresi[i];msg(riv?'Rivolta a '+FZ[i].n:FZ[i].n+' è occupata',riv?'I presidi di Castel Sant\'Elia la stanno soffocando.':'L\'esercito di Castel Sant\'Elia è entrato in paese.',6)};
+ const entra=i=>{const f=L.casaF[i];L.invadi=null;vai({x:f.x,z:f.z,a:f.a});const p=pos();for(let k=0;k<(lite?18:26);k++)fante(p,ran(5,30));for(let k=0;k<4;k++)piazza(p,9,48);for(let k=0;k<(lite?6:9);k++)postato(p,8,130);for(let k=0;k<5;k++)carro(p,12,150);for(let k=0;k<4;k++)coppia(p,10,90);if(L.guerra&&!L.arresi[i])for(let k=0;k<8;k++)fante(p,ran(35,75),i);const riv=L.guerra&&!L.arresi[i];msg(riv?'Rivolta a '+FZ[i].n:FZ[i].n+' è occupata',riv?'I ribelli sono intorno al municipio. '+(mob?'Fronte':'N')+' per il prossimo scontro.':'L\'esercito di Castel Sant\'Elia è entrato in paese.',6)};
  return{resa,azzera,entra,
   // presidio: chi sta in un paese arreso trova i nostri soldati e i nostri carri di pattuglia
-  presidio(i,p,ns,nt,nr){const S=lite?18:28,T=lite?10:15;if(ns<S)for(let k=0;k<3;k++)fante(p,ran(26,85));if(nt<T)for(let k=0;k<2;k++)Math.random()<.8?postato(p,24,230)||piazza(p,25,110):carro(p,45,220);
-   if(L.guerra&&!L.arresi[i]&&nr<6)fante(p,ran(40,85),i)},
+  presidio(i,p,ns,nt,nr){const S=lite?20:32,T=lite?10:16;if(ns<S)for(let k=0;k<2;k++)L.guerra||Math.random()<.3?fante(p,ran(26,85)):coppia(p,28,130);if(nt<T)for(let k=0;k<2;k++)Math.random()<.55?postato(p,24,230)||piazza(p,25,110):carro(p,45,220);
+   if(!L.guerra||L.arresi[i])return;
+   // i ribelli si radunano attorno al municipio: se sei lì vicino escono da quella parte, altrimenti nelle vie intorno a te
+   const c=L.casaF[i],vicino=Math.hypot(c.x-p.x,c.z-p.z)<230,q=vicino?{x:c.x,z:c.z,y:suolo(c.x,c.z)}:p,R=vicino?lite?10:16:6;
+   if(nr<R)for(let k=0;k<3;k++)for(let j=0;j<6;j++){const r=ran(vicino?28:40,85);if(fante(q,r,i))break}
+   if(vicino&&L.mezzi.filter(m=>m.fz===i&&m.ai&&!m.rott).length<2&&Math.random()<.25){const e=viaVicina(c.x,c.z,40,170,4.5);if(e&&L.libera(e).h>=3&&L.libera(e).w>=2){const s=suE(e,e.l*.4,1);if(Math.hypot(s.x-p.x,s.z-p.z)>35&&!L.mezzi.some(m=>Math.hypot(m.p.x-s.x,m.p.z-s.z)<13))mezzo(Math.random()<.5?'l6':'ab',s.x,s.z,Math.atan2(-s.tz,s.tx),{fz:i,ai:{}})}}},
   passo(dt){t+=dt;if(!pronte&&L.casaF){pronte=1;L.presidi.forEach((v,i)=>v&&bandiera(i))}for(const b of bandiere){const P=b.te.geometry.attributes.position;for(let i=0;i<P.count;i++){const x=b.b[i*3]+2.3;P.array[i*3+2]=Math.sin(x*1.7-t*5)*.16*x*.5}P.needsUpdate=true}
    if(L.invadi&&(L.invadi.t-=dt)<=0)L.invadi=null;if(!L.guerra)return;
    const vivo=(L.fronti||[]).find(f=>f.on),nem=vivo&&vivo.lati.map(s=>s.fz).filter(k=>k!==io.fz)[0];
-   for(let i=0;i<3;i++){if(L.arresi[i])continue;if(i===CSE){L.perdite[i]=Math.min(L.perdite[i]+dt*.3,RESA*.45);continue}L.perdite[i]+=dt*(i===nem?2.4:1.15);if(L.perdite[i]>=L.soglia(i))resa(i);if(!L.guerra)return}}}}
+   for(let i=0;i<3;i++){if(L.arresi[i])continue;if(i===CSE){L.perdite[i]=Math.min(L.perdite[i]+dt*.3,RESA*.45);continue}L.perdite[i]+=dt*(L.presidi[i]?.35:i===nem?2.4:1.15);if(L.perdite[i]>=L.soglia(i))resa(i);if(!L.guerra)return}}}}

@@ -6,7 +6,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {pronte,montaAuto} from './auto.js';
 import {FORME} from './forme-auto.js';
 import {monta as montaE,misure,pezzi} from './esterni.js';
-const EST={eli:'elicottero_civile',elim:'elicottero_militare',aereo:'aereo_piccolo',jet:'aereo_linea',bus:'autobus',furg:'furgone',camion:'camion',casso:'cava_giallo',tir:'tir_motrice',moto:'moto',tratt:'trattore',scuola:'pulmino',motoscafo:'motoscafo',offshore:'motoscafo_sportivo',gommone:'gommone',motoacqua:'moto_acqua',yacht:'yacht_20m',megayacht:'yacht_45m',vela:'barca_vela',catam:'catamarano',pesch:'peschereccio',traghetto:'traghetto_auto',aliscafo:'aliscafo',ambu:'ambulanza',aps:'aps',autobotte:'autobotte',autoscala:'autoscala',fuorivf:'fuoristrada_vf',eliamb:'eliambulanza'};
+const EST={eli:'elicottero_civile',elim:'elicottero_militare',aereo:'aereo_piccolo',jet:'aereo_linea',bus:'autobus',furg:'furgone',camion:'camion',casso:'cava_giallo',truppa:'camion_truppa',tir:'tir_motrice',moto:'moto',tratt:'trattore',scuola:'pulmino',motoscafo:'motoscafo',offshore:'motoscafo_sportivo',gommone:'gommone',motoacqua:'moto_acqua',yacht:'yacht_20m',megayacht:'yacht_45m',vela:'barca_vela',catam:'catamarano',pesch:'peschereccio',traghetto:'traghetto_auto',aliscafo:'aliscafo',ambu:'ambulanza',aps:'aps',autobotte:'autobotte',autoscala:'autoscala',fuorivf:'fuoristrada_vf',eliamb:'eliambulanza'};
 // stesso mezzo, vernici diverse
 const VAR={camion:['camion','camion_rosso','camion_bianco'],casso:['cava_giallo','cava_bianco'],tir:['tir_motrice','tir_blu','tir_bianco']};
 export const aereiFermi=()=>pezzi('aereo_linea','media');
@@ -140,6 +140,7 @@ export const LISTA={
   moto:{n:'Vespro 900, motocicletta',t:'moto',f:moto,v:260,a:13,st:1.45,hp:50,m:.3,col:[0xc4101f,0x15171a,0x1c3a66]},
   furg:{n:'Furgone',t:'auto',f:furgone,v:165,a:5,st:.85,hp:130,m:2.4,col:[0xf1f1ee,0x9aa0a6,0x1c3a66]},
   camion:{n:'Camion',t:'camion',f:camion,v:130,a:3.6,st:.6,hp:220,m:9,col:[0xd9d6cc,0x1f5fae,0xb3131f]},
+  truppa:{n:'Camion militare',t:'camion',f:cassone,v:120,a:4.2,st:.65,hp:300,m:9,col:[0x545c3c]},
   casso:{n:'Camion con cassone',t:'camion',f:cassone,v:120,a:3.6,st:.6,hp:240,m:12,col:[0xe08a1a,0xf1f1ee]},
   tir:{n:'TIR con rimorchio',t:'camion',f:motrice,rim:rimorchio,v:140,a:3.2,st:.62,hp:280,m:20,col:[0xb3131f,0x1f4aa0,0xf1f1ee]},
   bus:{n:'Autobus di linea',t:'camion',f:()=>bus(),v:125,a:3.3,st:.55,hp:240,m:12,col:[0x1f5fae,0x2a7f86]},

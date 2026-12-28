@@ -244,6 +244,7 @@ const MATS = {
   tappo:           mat(0x14181c, { r: 0.5, m: 0.2 }),
   arancio:         mat(0xe07a12, { r: 0.28, m: 0.28 }),
   giallo:          mat(0xe8b414, { r: 0.28, m: 0.28 }),
+  oliva:           mat(0x545c3c, { r: 0.78, m: 0.05 }),
   verde:           mat(0x2c6b3f, { r: 0.28, m: 0.28 }),
   terra:           mat(0x8a6f4d, { r: 0.98, m: 0 }),
   faro:            mat(0xfff8e6, { r: 0.15, m: 0.1, e: 0xfff3cc, ei: 1.5 }),
@@ -1387,7 +1388,7 @@ function creaCamion(q = 'media', tinta = 'blu', cassone = false) {
   }
   if (cassone) {
     // Cassone ribaltabile: fondo, sponde inclinate con costole, testata con paracabina, carico di terra
-    const T = 'arancio', x0 = -3.72, x1 = 1.36, xm = (x0 + x1) / 2, L = x1 - x0;
+    const truppa = cassone === 'truppa', T = truppa ? 'oliva' : 'arancio', x0 = -3.72, x1 = 1.36, xm = (x0 + x1) / 2, L = x1 - x0;
     b.box('scuro', L - 0.2, 0.12, 1.5, xm, 1.02, 0);
     b.box(T, L, 0.10, 2.36, xm, 1.13, 0);
     for (const s of [-1, 1]) {
@@ -1399,9 +1400,12 @@ function creaCamion(q = 'media', tinta = 'blu', cassone = false) {
     b.box(T, 0.62, 0.07, 2.30, x1 + 0.26, 2.70, 0);
     b.box(T, 0.10, 0.30, 2.30, x1 - 0.05, 2.58, 0);
     b.box(T, 0.09, 1.0, 2.34, x0 + 0.05, 1.64, 0, 0, 0, 0.05);
+    if (truppa) for (const s of [-1, 1]) b.box('scuro', L - 0.3, 0.06, 0.34, xm, 1.58, s * 0.95);
+    else {
     const c = new THREE.SphereGeometry(1, seg(q, 14, 10, 6), seg(q, 8, 6, 4), 0, Math.PI * 2, 0, Math.PI / 2);
     c.scale(2.35, 0.62, 1.10); b.push(xm, 1.86, 0); b.add(c, 'terra'); b.pop();
     b.box('terra', L - 0.2, 0.72, 2.24, xm, 1.52, 0);
+    }
   } else b.loftX('cassone_tex', [
     { x: -3.79, y0: 1.00, y1: 3.24, hw: 1.22, pTop: 8, pBot: 8 },
     { x: -3.65, y0: 0.99, y1: 3.25, hw: 1.23, pTop: 8, pBot: 8 },
@@ -1959,6 +1963,7 @@ export const MODELLI = {
   camion_rosso:        { crea: q => creaCamion(q, 'rosso'),  lunghezza:  7.7, larghezza:  2.85, altezza:  3.27 },
   camion_bianco:       { crea: q => creaCamion(q, 'bianco'), lunghezza:  7.7, larghezza:  2.85, altezza:  3.27 },
   cava_bianco:         { crea: q => creaCamion(q, 'bianco', true), lunghezza:  7.7, larghezza:  2.85, altezza:  2.80 },
+  camion_truppa:       { crea: q => creaCamion(q, 'oliva', 'truppa'), lunghezza:  7.7, larghezza:  2.85, altezza:  2.80 },
   cava_giallo:         { crea: q => creaCamion(q, 'giallo', true), lunghezza:  7.7, larghezza:  2.85, altezza:  2.80 },
   tir_blu:             { crea: q => creaTirMotrice(q, 'blu'),    lunghezza:  6.2, larghezza:  2.95, altezza:  3.86 },
   tir_bianco:          { crea: q => creaTirMotrice(q, 'bianco'), lunghezza:  6.2, larghezza:  2.95, altezza:  3.86 },
