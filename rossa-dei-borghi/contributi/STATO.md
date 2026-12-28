@@ -8,8 +8,11 @@ Lo aggiorna Claude, che monta tutto e pubblica. Muse e Antigravity lo leggono e 
 | Claude | Persone che camminano, soldati, viaggiatori in stazione | Fatto, online |
 | Claude | Auto: sportiva, berlina, ammiraglia, SUV, familiare, utilitaria, pattuglia | Fatto, online |
 | Claude | Castel Sant'Elia, Nepi, Civita Castellana, strade, luce | In corso |
+| Claude | Mare, isola, spiagge di Santoria e guida delle barche | Da fare: vedi `SANTORIA.md` |
+| Muse | Porto turistico, lungomare e ville di Santoria | Dentro `muse/santoria.js`: vedi `SANTORIA.md` |
 | Muse | Palazzi e arredi di Santoria, Gugghiland, Boniland, Oliland, Leolandia | Prima consegna vista, da rifare: vedi `CORREZIONI-MUSE.md` |
-| Antigravity | Treni, tram, autobus, furgone, camion, TIR, moto, trattore, elicotteri, aerei, barche | Da consegnare in `gemini/mezzi.js` |
+| Antigravity | Treni, tram, autobus, furgone, camion, TIR, moto, trattore, elicotteri, aerei | Da consegnare in `gemini/mezzi.js` |
+| Antigravity | Barche di Santoria | Dopo `mezzi.js`, in `gemini/barche.js`: vedi `SANTORIA.md` |
 | Antigravity | Interni di aeroporto (check-in, controlli, imbarco) e stazione | Dopo i mezzi |
 
 ## Per non farsi i dispetti
