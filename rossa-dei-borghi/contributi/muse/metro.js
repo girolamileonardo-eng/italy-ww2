@@ -1,5 +1,5 @@
 // Metropolitana di Castel Sant'Elia: Piazza – Stazione ferroviaria – Aeroporto dei Tre Comuni, tutta sotto terra.
-// PASSO 2: treno con interno, porte, salita, viaggio e discesa in tutte e 3 le fermate, nei due sensi.
+// PASSO 3: persone, suoni, dettagli. Treno con interno, porte, salita, viaggio e discesa in tutte e 3 le fermate, nei due sensi.
 // Parti tenute com'erano: posto, FE, calcolo di P e Y, at(s,o), galleria, ingresso in superficie.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -23,7 +23,7 @@ export function costruisciMetro({W,addSol,quad,LU,L,io,msg,mob,K}){
  const G=new THREE.Group();G.visible=false;W.grp.add(G);G.userData.fermo=0;const agg=(g,m,grp)=>{const o=new THREE.Mesh(g,m);o.userData.vd=0;o.userData.fermo=0;o.userData.no=1;(grp||G).add(o);return o};
  const striscia=(sez,s0,s1,passo,cf)=>{const V=[],K=[],I=[],k=sez.length,N=Math.max(1,Math.ceil((s1-s0)/passo)),t=new THREE.Color();for(let i=0;i<=N;i++){const q=at(s0+(s1-s0)*i/N);sez.forEach(([o,h,c])=>{V.push(q.x-q.tz*o,q.y+h,q.z+q.tx*o);t.set(c);const f=cf?cf(i):1;K.push(t.r*f,t.g*f,t.b*f)});if(i)for(let j=0;j<k-1;j++){const e=(i-1)*k+j;I.push(e,e+1,e+k,e+1,e+k+1,e+k)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));g.setIndex(I);return g};
  // galleria (come prima) + cavi lungo le pareti; i tronchi si accendono solo entro 200 m dal giocatore
- const HA=34,tubo=[];for(let i=0;i<=14;i++){const e=-.62+i/14*(Math.PI+1.24);tubo.push([-Math.cos(e)*2.7,1.75+Math.sin(e)*2.45,i<2||i>12?'#4a4e55':'#7a7f87'])}tubo.push([-2.2,.3,'#2a2c30']);
+ const HA=34,tubo=[];for(let i=0;i<=14;i++){const e=-.62+i/14*(Math.PI+1.24);tubo.push([-Math.cos(e)*2.7,1.75+Math.sin(e)*2.45,i<2||i>12?'#565b63':'#8f949c'])}tubo.push([-2.2,.3,'#2a2c30']);
  const GAL=[],tr=[[0,FE[0].s-HA],[FE[0].s+HA,FE[1].s-HA],[FE[1].s+HA,FE[2].s-HA],[FE[2].s+HA,n]];
  for(const[s0,s1]of tr)for(let s=s0;s<s1-1;s+=100){const e=Math.min(s1,s+100),
   m=agg(mergeGeometries([striscia(tubo,s,e,4,i=>i%3?.8:1.15),
@@ -65,7 +65,7 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
   for(let i=0;i<900;i++){const y=r()*512;g.strokeStyle=r()<.5?`rgba(255,255,255,${.05+r()*.13})`:`rgba(70,74,78,${.05+r()*.13})`;g.lineWidth=1;g.beginPath();g.moveTo(0,y);g.lineTo(512,y+(r()-.5)*3);g.stroke()}
   macchie(g,r,12,'rgba(90,92,94,A)',.10,110);grana(g,r,700,.06)});
  // granito dei gradini: scuro, puntinato chiaro
- const texGranito=tela(512,512,g=>{const r=rng(53);g.fillStyle='#7d7c78';g.fillRect(0,0,512,512);
+ const texGranito=tela(512,512,g=>{const r=rng(53);g.fillStyle='#8f8e89';g.fillRect(0,0,512,512);
   const toni=['#8d8b86','#3f3e3c','#b5b1a8','#6d6a64','#2f2e2c'];
   for(let i=0;i<6500;i++){g.fillStyle=toni[r()*toni.length|0];g.globalAlpha=.5+r()*.5;g.fillRect(r()*512,r()*512,1.5+r()*3,1.5+r()*3)}
   g.globalAlpha=1;macchie(g,r,14,'rgba(40,39,37,A)',.14,110);grana(g,r,1200,.10)});
@@ -151,7 +151,7 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
   luceGiorno:new THREE.MeshBasicMaterial({color:0xf4f8ff,fog:false}),
  };
  // luce sottoterra: emisfero basso + 4 punti nella stazione del giocatore
- G.add(new THREE.HemisphereLight(0xcfd6de,0x4a4238,.55));
+ G.add(new THREE.HemisphereLight(0xcfd6de,0x4a4238,.7));
  const LUCI=[0,1,2,3].map(i=>{const p=new THREE.PointLight(i<3?0xffe3ba:0xeaf2ff,i<3?34:75,46,1.9);G.add(p);return p});
 
  // letto del binario in galleria: pietrisco, traversine e rotaie in texture, un solo mesh per tutta la linea
@@ -575,10 +575,39 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
   MANIGLIE.instanceMatrix.needsUpdate=true};
  const _asseZ=new THREE.Vector3(0,0,1);
  // bip di chiusura con WebAudio (creato al primo gesto dell'utente)
- let AC=null;
+ let AC=null,rumG=null,rumF=null,ambG=null,freG=null,freO=null;
  const audioPronto=()=>{try{if(typeof window==='undefined')return;
-  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
+   const buf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=buf.getChannelData(0);
+   let ult=0;for(let i=0;i<d.length;i++){const b=Math.random()*2-1;ult=(ult+.02*b)/1.02;d[i]=ult*3.2}
+   const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+   rumF=AC.createBiquadFilter();rumF.type='lowpass';rumF.frequency.value=380;
+   rumG=AC.createGain();rumG.gain.value=0;
+   const ambF=AC.createBiquadFilter();ambF.type='lowpass';ambF.frequency.value=200;
+   ambG=AC.createGain();ambG.gain.value=0;
+   src.connect(rumF).connect(rumG).connect(AC.destination);
+   src.connect(ambF).connect(ambG).connect(AC.destination);src.start();
+   freO=AC.createOscillator();freO.type='sine';freO.frequency.value=2300;
+   freG=AC.createGain();freG.gain.value=0;freO.connect(freG).connect(AC.destination);freO.start()}
   if(AC.state==='suspended')AC.resume()}catch(e){}};
+ const tonoAnnuncio=()=>{if(!AC)return;try{const t=AC.currentTime;
+  [659,880].forEach((f,k)=>{const o=AC.createOscillator(),g=AC.createGain();
+   o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+k*.16);
+   g.gain.exponentialRampToValueAtTime(.07,t+k*.16+.03);
+   g.gain.exponentialRampToValueAtTime(.0001,t+k*.16+.15);
+   o.connect(g).connect(AC.destination);o.start(t+k*.16);o.stop(t+k*.16+.17)})}catch(e){}};
+ const msgA=(t,x,sec)=>{tonoAnnuncio();msg(t,x,sec)};
+ const suoni=(u)=>{if(!AC||!rumG)return;try{const t=AC.currentTime;
+   let vol=0;
+   if(u.dentro)vol=.035+Math.min(.13,TR.v*.006);
+   else if(u.y<1.1&&u.z<7.5){const dist=Math.abs(TR.s-FE[u.i].s);
+    vol=TR.fase==='arriva'?clamp(.16-dist*.002,0,.16):trenoFermoQui(u)?.03:0}
+   rumG.gain.setTargetAtTime(vol,t,.25);
+   rumF.frequency.setTargetAtTime(320+TR.v*26,t,.3);
+   ambG.gain.setTargetAtTime(u.dentro?.004:.016,t,.5);
+   const frena=TR.fase==='arriva'&&TR.v>1.2&&TR.v<7&&(u.dentro||u.i===TR.fermata);
+   freG.gain.setTargetAtTime(frena?.006:0,t,.15);
+   if(frena)freO.frequency.setTargetAtTime(1900+TR.v*90,t,.2)}catch(e){}};
  const bip=()=>{if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
   o.frequency.value=880;o.type='sine';g.gain.setValueAtTime(.0001,t);
   g.gain.exponentialRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
@@ -661,9 +690,9 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
    if(d<=TR.v*dt+.02){TR.s=FE[TR.fermata].s;TR.v=0;TR.fase='aperte';TR.t=0;TR.ap=0;
     if(u.dentro){u.i=TR.fermata;u.x=u.td;u.z=u.tl;u.y=1;
      SG.forEach((g,j)=>g.visible=j===u.i);posizionaLuci(u.i);
-     msg(FE[u.i].n,FE[u.i].n+', si scende a '+(TR.dir>0?'destra':'sinistra')+'.',4)}
+     msgA(FE[u.i].n,FE[u.i].n+', si scende a '+(TR.dir>0?'destra':'sinistra')+'.',4)}
     else if(u.i===TR.fermata&&u.y<1.1&&u.z<7.5)
-     msg(FE[u.i].n,'Treno per '+capolinea()+'. Sali camminando.',3.5)}
+     msgA(FE[u.i].n,'Treno per '+capolinea()+'. Sali camminando.',3.5)}
    else TR.s+=TR.dir*TR.v*dt}
   else if(TR.fase==='aperte'){
    TR.ap=Math.min(1,TR.t);
@@ -679,7 +708,7 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
     if(TR.fermata===0)TR.dir=1;else if(TR.fermata===2)TR.dir=-1;  // capolinea: inverte
     TR.prossima=TR.fermata+TR.dir;TR.fase='viaggia';TR.t=0;TR.v=0;
     if(u.dentro){u.td=u.x;u.tl=u.z;atIn(TR.s+u.td,u.tl,tmp);u.ang=Math.atan2(-tmp.tz,tmp.tx);
-     msg('Prossima fermata: '+FE[TR.prossima].n,'',3.5)}}}
+     msgA('Prossima fermata: '+FE[TR.prossima].n,'',3.5)}}}
   else{ // viaggia
    TR.v=Math.min(22,TR.v+1.2*dt);TR.s+=TR.dir*TR.v*dt;
    const d=(FE[TR.prossima].s-TR.s)*TR.dir;
@@ -698,10 +727,10 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
    riposizionaArrivo(i);
   TRG.visible=true;graficaTreno();
   atIn(f.s+22.2,15,tmp);L.cy=Math.atan2(tmp.tz,-tmp.tx);L.cp=-.14; // guarda giu' per le scale
-  sincronizza();msg(f.n,'Scendi le scale, passa i tornelli e raggiungi la banchina.',3.5)};
- const esci=()=>{const f=FE[S.su.i];S.su=null;G.visible=false;SG.forEach(g=>g.visible=false);
+  sincronizza();msgA(f.n,'Scendi le scale, passa i tornelli e raggiungi la banchina.',3.5)};
+ const esci=()=>{const f=FE[S.su.i];S.su=null;svuotaPersone();G.visible=false;SG.forEach(g=>g.visible=false);
   io.x=f.ux;io.z=f.uz;io.y=suolo(io.x,io.z)+.1;io.vy=0;L.dist=null;L.cy=f.a+Math.PI;L.cp=-.12;
-  msg(f.n,f===FE[1]?'Sei davanti alla stazione: da qui partono i treni.':f===FE[2]?"Sei all'aeroporto: voli e treni a due passi.":'Sei in piazza.',4)};
+  msgA(f.n,f===FE[1]?'Sei davanti alla stazione: da qui partono i treni.':f===FE[2]?"Sei all'aeroporto: voli e treni a due passi.":'Sei in piazza.',4)};
  const inCima=u=>!u.dentro&&u.x>20.9&&u.z>13.5&&u.z<16.5;
  S.usa=()=>{audioPronto();if(S.su&&inCima(S.su))esci()};
  S.testo=()=>{const u=S.su;
@@ -713,10 +742,60 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
    if(TR.fermata===u.i&&TR.fase==='arriva')return 'Treno in arrivo per '+capolinea();
    if(trenoFermoQui(u)&&TR.fase==='chiude')return 'Porte in chiusura'}
   return ''};
+
+ // ================= persone (passo 3): 12 in stazione, 8 nel treno, righe preallocate =================
+ const PERS=[],RIGHE=[];
+ for(let i=0;i<20;i++){const treno=i>=12;
+  PERS.push({tipo:i%9+1,clip:i%4?'fermo':'parla',fase:(i*.37)%1,
+   stato:treno?'treno':(i<8?'attesa':i<10?'seduta':'cammina'),
+   x:treno?0:-26+i*6.4,z:treno?0:(i<8?3.1+(i%3)*.9:6.55),y:1,dir:-Math.PI/2,
+   tx:0,tz:0,td:treno?-19+(i-12)*5.4:0,tl:treno?(i%2?.58:-.58):0,dest:(i+1)%3,verso:1});
+  RIGHE.push([i%9+1,0,0,0,0,null,null,1])}
+ const svuotaPersone=()=>{if(L.F&&L.F.strati)L.F.strati.metro=[]};
+ const muoviVerso=(p,dt,vel)=>{const dx=p.tx-p.x,dz=p.tz-p.z,d=Math.hypot(dx,dz);
+  if(d<.12){p.clip=p.tipo%3?'fermo':'parla';return true}
+  p.clip='cammina';p.dir=Math.atan2(dz,dx);
+  const passo=Math.min(d,vel*dt);p.x+=dx/d*passo;p.z+=dz/d*passo;return false};
+ const aggiornaPersone=(dt,u)=>{
+  const stVis=u.dentro&&inViaggio()?TR.prossima:u.i;
+  const porteQui=TR.fermata===stVis&&TR.fase==='aperte'&&TR.ap>.7;
+  for(const p of PERS){
+   if(p.stato==='attesa'||p.stato==='seduta'){
+    if(porteQui&&p.stato==='attesa'&&p.tipo%2){p.stato='sale';
+     p.tx=PORTE.reduce((m,dc)=>Math.abs(dc-p.x)<Math.abs(m-p.x)?dc:m,PORTE[0]);p.tz=2.6}
+    else p.dir=-Math.PI/2}
+   else if(p.stato==='cammina'){ // avanti e indietro in banchina/atrio
+    if(Math.abs(p.x-p.tx)<.2||!p.tx){p.verso*=-1;p.tx=p.verso>0?24:-24;p.tz=p.tipo%2?5.9:11.6;p.y=p.tz>10?4.4:1}
+    muoviVerso(p,dt,1.25)}
+   else if(p.stato==='sale'){
+    if(p.z>2.7){if(muoviVerso(p,dt,1.35))p.tz=2.6}
+    else{p.tx=p.x;p.tz=.55;if(muoviVerso(p,dt,1.35)){p.stato='treno';p.td=p.x;p.tl=.55;
+     p.dest=stVis===0?2:stVis===2?0:(p.tipo%2?2:0);p.clip='fermo'}}}
+   else if(p.stato==='treno'){
+    if(TR.fase==='aperte'&&TR.ap>.7&&p.dest===TR.fermata&&TR.fermata===stVis){
+     p.x=p.td;p.z=p.tl;p.stato='scende';p.tx=PORTE.reduce((m,dc)=>Math.abs(dc-p.x)<Math.abs(m-p.x)?dc:m,PORTE[0]);p.tz=3.3}
+    else p.dir=p.tipo%2?0:Math.PI}
+   else if(p.stato==='scende'){
+    if(Math.abs(p.x-p.tx)>.15&&p.z<1.4){const tz0=p.tz;p.tz=p.z;muoviVerso(p,dt,1.35);p.tz=tz0}
+    else if(muoviVerso(p,dt,1.35)){p.stato='attesa';p.y=1;p.clip='fermo'}}}
+  if(!L.F||!L.F.riga)return;
+  L.F.strati=L.F.strati||{};
+  let k=0;
+  for(const p of PERS){const r=RIGHE[k++];
+   const dur=L.F.durata?L.F.durata(p.tipo,p.clip):1;
+   p.fase=(p.fase+dt/Math.max(dur,.01))%1;
+   let lx,lz,ly;
+   if(p.stato==='treno'){atIn(TR.s+p.td,p.tl,tmp);lx=p.td;lz=p.tl;ly=1}
+   else{atIn(FE[stVis].s+p.x,p.z,tmp);lx=p.x;lz=p.z;ly=p.y}
+   const dx=Math.cos(p.dir),dz=Math.sin(p.dir);
+   r[0]=p.tipo;r[1]=tmp.x;r[2]=tmp.y+ly;r[3]=tmp.z;
+   r[4]=Math.atan2(dx*tmp.tz+dz*tmp.tx,dx*tmp.tx-dz*tmp.tz);
+   r[5]=L.F.riga(p.tipo,p.clip,p.fase);r[6]=null;r[7]=1}
+  RIGHE.length=PERS.length;L.F.strati.metro=RIGHE};
  S.passo=(dt,mx,my)=>{const u=S.su;if(!u)return false;
-  if(io.hp<=0){S.su=null;G.visible=false;SG.forEach(g=>g.visible=false);return false}
+  if(io.hp<=0){S.su=null;svuotaPersone();G.visible=false;SG.forEach(g=>g.visible=false);return false}
   dt=Math.min(dt,.05);
-  aggiornaTreno(dt,u);
+  aggiornaTreno(dt,u);aggiornaPersone(dt,u);suoni(u);
   const cavalca=u.dentro&&inViaggio();
   if(cavalca){atIn(TR.s+u.td,u.tl,tmp);
    const ang=Math.atan2(-tmp.tz,tmp.tx);let dAng=ang-u.ang;
