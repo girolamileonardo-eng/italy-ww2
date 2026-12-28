@@ -88,3 +88,42 @@ Se approvati, si continua con: `fermata_autobus`, `semaforo`, `cassonetti`, `cab
 - Materiali realistici: ferro verniciato, pietra, legno. Colori spenti, bordi smussati, segni d'uso. Niente aspetto da cartone animato.
 - Insegne con i nomi di `muse/testi.json`.
 - Guardare ogni modello da vicino e da tutti i lati prima di inviare.
+
+# ChatGPT: tutta la grafica di Gugghiland e Leolandia
+
+Sostituisce la prova degli arredi. Due file, **`chatgpt/gugghiland.js`** e **`chatgpt/leolandia.js`**, formato e regole di `LEGGIMI.md`. Claude mette i modelli al loro posto, con strade, collisioni e passanti.
+
+## Regole per tutte e due le città
+- Realistiche, non da cartone animato. Muri con grana, macchie e zoccolo; finestre arretrate con tende e riflesso; gronde e camini; piano terra con portoni e negozi; fianchi e retro finiti.
+- Al massimo 6 mesh per modello, unite per materiale. Texture in canvas da 1024 al massimo, condivise tra i modelli.
+- Niente alberi a palla, fumo solido, tende su ogni finestra, colori accesi.
+- Esempi di codice da leggere, senza modificarli: `gemini/mezzi.js` per il formato, `../palazzi.js` del gioco per le facciate.
+
+## Gugghiland, la città rosa degli orsetti
+Riferimento: `riferimenti/gugghiland.jpg`. **Rosa cipria, antico e salmone, mai fucsia.**
+
+| Modelli | Triangoli alta / media / leggera |
+|---|---|
+| `casa_a` ... `casa_f`: 3-4 piani, larghe 10-16 m | 12.000 / 4.000 / 900 |
+| `grattacielo_a`, `grattacielo_b`, `grattacielo_c`: 50-80 m, vetro rosato che riflette | 15.000 / 5.000 / 1.000 |
+| `castello` (30 x 25 m), `porta_mura`, `tratto_mura` (12 m, affiancabile), `torre_mura` | 15.000 / 5.000 / 1.000 |
+| `orso_seduto`, `orso_in_piedi`, `orso_statua`: pelliccia vera, non palline | 5.000 / 2.000 / 500 |
+| `fontana_orso`, `negozio_dolci`, `chiosco`, `aiuola`, `lampione`, `panchina` | 5.000 / 2.000 / 500 |
+
+## Leolandia, il paese di montagna
+Quota 800 m, neve, piste da sci. **Legno scuro con venature, pietra grigia, intonaco bianco sporco, neve con spessore e bordo irregolare.** Niente alberi di Natale, pupazzi di neve o lucine.
+
+| Modelli | Triangoli alta / media / leggera |
+|---|---|
+| `chalet_a` ... `chalet_f`: 2-4 piani, balconi in legno intagliato, tetto a falde larghe | 12.000 / 4.000 / 900 |
+| `albergo` (30 x 16 m), `chiesa_montagna` con campanile, `rifugio` | 15.000 / 5.000 / 1.000 |
+| `stazione_funivia`, `cabina_funivia`, `pilone_funivia`, `seggiolino` | 10.000 / 4.000 / 900 |
+| `noleggio_sci`, `baita_ristoro`, `catasta_legna`, `staccionata` (4 m, affiancabile), `fontana_legno`, `lampione_montagna` | 5.000 / 2.000 / 500 |
+| `abete_a`, `abete_b`, `abete_c`: rami a ciuffi, uno con neve; `pino` | 2.500 / 900 / 200 |
+
+## Ordine
+1. `gugghiland.js` con `casa_a`, `casa_b`, `orso_seduto`: inviare.
+2. `leolandia.js` con `chalet_a`, `chalet_b`, `abete_a`: inviare.
+3. Continuare con gli altri modelli senza aspettare. Se arrivano correzioni in `STATO.md`, applicarle a tutto.
+
+Gli chalet e i pezzi di Gugghiland e Leolandia non li fa più Antigravity in `edifici.js`: a lui restano Boniland, Oliland e Santoria.

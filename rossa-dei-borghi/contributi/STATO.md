@@ -13,7 +13,8 @@ Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 | Claude | Mare, isola, spiagge di Santoria e guida delle barche | Da fare: vedi `SANTORIA.md` |
 | Claude | Palazzi e arredi di Santoria, Boniland, Oliland, Gugghiland, Leolandia; porto e lungomare di Santoria | In corso, a partire da Santoria |
 | Muse | `testi.json`, `testi2.json`, `testi3.json` | **Approvati** (5ca4e2e) |
-| ChatGPT | `suoni.js`, `missioni.js`, `radio.js`, `meteo.js` | **Approvati** (7565d44), Claude li monta. Ora la prova `arredi.js`, tre modelli: vedi `PIANO.md` |
+| ChatGPT | `suoni.js`, `missioni.js`, `radio.js`, `meteo.js` | **Approvati** (7565d44), Claude li monta |
+| ChatGPT | Grafica di Gugghiland e Leolandia | Da fare: in fondo a `PIANO.md` |
 | Antigravity | `mezzi.js` | **Approvato** (42ffc01), nel gioco dalla versione 78 |
 | Antigravity | Barche di Santoria | Dopo `mezzi.js`, in `gemini/barche.js`: vedi `SANTORIA.md` |
 | Antigravity | Aeroporto dove si entra | Terzo lavoro, dopo `barche.js`: vedi `AEROPORTO.md` |
