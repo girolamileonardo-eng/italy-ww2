@@ -13,7 +13,8 @@ Lo aggiorna Claude, che monta tutto e pubblica. Muse e Antigravity lo leggono e 
 | Muse | Palazzi e arredi di Santoria, Gugghiland, Boniland, Oliland, Leolandia | Seconda consegna (10:03) vista: più dettagli, ma ancora da cartone animato. Da rifare solo `santoria.js`: vedi `CORREZIONI-MUSE.md` |
 | Antigravity | Treni, tram, autobus, furgone, camion, TIR, moto, trattore, elicotteri, aerei | Consegnato alle 10:10. Treni, aerei, elicotteri e autobus approvati; il resto da correggere: vedi `CORREZIONI-ANTIGRAVITY.md` |
 | Antigravity | Barche di Santoria | Dopo `mezzi.js`, in `gemini/barche.js`: vedi `SANTORIA.md` |
-| Antigravity | Interni di aeroporto (check-in, controlli, imbarco) e stazione | Dopo i mezzi |
+| Antigravity | Aeroporto dove si entra | Terzo lavoro, dopo `barche.js`: vedi `AEROPORTO.md` |
+| Antigravity | Interno della stazione | Quarto lavoro, dopo l'aeroporto |
 
 ## Per non farsi i dispetti
 
