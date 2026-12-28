@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Prova — Interno Aeroporto</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d131a;font:14px system-ui,sans-serif;color:#eef3f8}
+  #hud{position:fixed;top:10px;left:10px;background:rgba(12,18,26,.82);padding:10px 14px;border-radius:8px;max-width:340px;line-height:1.45;pointer-events:none}
+  #act{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:rgba(16,40,68,.92);border:1px solid #eab838;padding:10px 18px;border-radius:8px;font-weight:700;display:none}
+  #msg{position:fixed;top:14px;right:14px;background:rgba(16,40,68,.92);border-left:4px solid #eab838;padding:10px 14px;border-radius:6px;max-width:320px;display:none}
+  #btns{position:fixed;bottom:14px;left:14px;display:flex;gap:6px;flex-wrap:wrap}
+  button{background:#1b3556;color:#fff;border:1px solid #48709c;padding:6px 10px;border-radius:6px;cursor:pointer;font-weight:600}
+  button:hover{background:#284d7a}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="hud">Caricamento…</div>
+<div id="msg"></div>
+<div id="act"></div>
+<div id="btns">
+  <button id="bAtrio">1. Atrio</button>
+  <button id="bCheck">2. Check-in</button>
+  <button id="bSic">3. Controlli</button>
+  <button id="bBar">4. Bar/Negozio</button>
+  <button id="bSala">5. Sala Imbarco</button>
+  <button id="bArr">6. Ritiro Bagagli</button>
+  <button id="bMuto">Muto</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { costruisciAeroportoInterno } from './aeroporto-interno.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bc4e8);
+const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 350);
+
+const W = { grp: new THREE.Group(), suolo: () => 0 };
+scene.add(W.grp);
+
+const io = { x: 0, y: 0, z: 0, yaw: 0, v: 0, vy: 0, hp: 75, soldi: 50 };
+const K = {};
+const L = {
+  cy: Math.PI / 2, cp: -0.04, zoom: 0,
+  F: {
+    strati: {},
+    durata: () => 1.0,
+    riga: (t, clip, fase) => ({ clip, fase }),
+  },
+};
+
+const msgEl = document.getElementById('msg');
+let msgTimer = null;
+const msg = (tit, txt, sec = 3) => {
+  msgEl.innerHTML = `<strong>${tit}</strong><br>${txt || ''}`;
+  msgEl.style.display = 'block';
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => { msgEl.style.display = 'none'; }, sec * 1000);
+};
+
+const S = costruisciAeroportoInterno({ W, L, io, msg, mob: false, K });
+S.alVolo = (nome) => msg('VOLO IN PARTENZA', `Decollo da ${nome}!`, 4);
+S.voli([
+  { ora: '09:20', destinazione: 'BONILAND', gate: 'A1', stato: 'IMBARCO' },
+  { ora: '09:35', destinazione: 'OLILAND', gate: 'A2', stato: 'APERTO' },
+  { ora: '09:55', destinazione: 'LEOLANDIA', gate: 'A3', stato: 'IN ORARIO' },
+  { ora: '10:15', destinazione: 'SANTORIA', gate: 'A4', stato: 'IN ORARIO' },
+]);
+S.entra({ n: 'Aeroporto dei Tre Comuni', x: 10, z: 20, uscita: { x: 10, z: 20, a: 0 } });
+
+// Manichini leggeri per visualizzare le 30 persone di L.F.strati.aeroporto nella pagina di prova
+const pMat = new THREE.MeshStandardMaterial({ roughness: 0.65, metalness: 0.05 });
+const pBody = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.22, 1.32, 8).translate(0, 0.72, 0), pMat, 40);
+const pHead = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 8, 6).translate(0, 1.56, 0), pMat, 40);
+const pCols = [0x3b5998, 0x9b3b3b, 0x3b7a57, 0x7d5a3b, 0x564878, 0x3b6e8c, 0x8a6d3b, 0x4a5560, 0x7c3e5e];
+for (let i = 0; i < 40; i++) {
+  pBody.setColorAt(i, new THREE.Color(pCols[i % pCols.length]));
+  pHead.setColorAt(i, new THREE.Color(0xe6c4a4));
+}
+pBody.frustumCulled = pHead.frustumCulled = false;
+scene.add(pBody, pHead);
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _u = new THREE.Vector3(0, 1, 0), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1);
+
+const keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') K.shift = true;
+  if (e.code === 'KeyE') {
+    if (!S.su) S.entra({ n: 'Aeroporto dei Tre Comuni', x: 10, z: 20, uscita: { x: 10, z: 20, a: 0 } });
+    else S.usa();
+  }
+});
+window.addEventListener('keyup', e => {
+  keys[e.code] = false;
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') K.shift = false;
+});
+let drag = false, px = 0, py = 0;
+renderer.domElement.addEventListener('mousedown', e => { drag = true; px = e.clientX; py = e.clientY; });
+window.addEventListener('mouseup', () => { drag = false; });
+window.addEventListener('mousemove', e => {
+  if (!drag) return;
+  L.cy -= (e.clientX - px) * 0.004;
+  L.cp = Math.max(-1.2, Math.min(1.2, L.cp - (e.clientY - py) * 0.004));
+  px = e.clientX; py = e.clientY;
+});
+
+// Teletrasporto rapido di collaudo
+const vai = (x, z, cy, cp = -0.05) => {
+  if (!S.su) S.entra({ n: 'Aeroporto dei Tre Comuni', x: 10, z: 20, uscita: { x: 10, z: 20, a: 0 } });
+  S.su.x = x; S.su.z = z; L.cy = cy; L.cp = cp;
+  S.passo(0.016, 0, 0);
+  S.camera(camera);
+};
+document.getElementById('bAtrio').onclick = () => vai(0, 20.5, Math.PI / 2, -0.04);
+document.getElementById('bCheck').onclick = () => vai(-3.2, 14.5, Math.PI * 0.85, -0.04);
+document.getElementById('bSic').onclick   = () => vai(-4.9, 1.5, Math.PI / 2, -0.04);
+document.getElementById('bBar').onclick   = () => vai(1.2, -9.6, 0, -0.04);
+document.getElementById('bSala').onclick  = () => vai(-2.0, -17.5, Math.PI * 0.48, -0.03);
+document.getElementById('bArr').onclick   = () => vai(14.5, 11.5, Math.PI * 0.35, -0.05);
+document.getElementById('bMuto').onclick  = () => { S.muto = !S.muto; };
+
+window.__prova = { S, L, io, camera, renderer, scene, vai, renderNow: () => { S.passo(0.016, 0, 0); syncPers(); S.camera(camera); renderer.render(scene, camera); return { tris: renderer.info.render.triangles, calls: renderer.info.render.calls, su: S.su, testo: S.testo(), persone: (L.F.strati.aeroporto || []).length }; } };
+
+const syncPers = () => {
+  const arr = L.F.strati.aeroporto || [];
+  pBody.count = pHead.count = Math.min(40, arr.length);
+  for (let i = 0; i < pBody.count; i++) {
+    const r = arr[i];
+    _m.compose(_v.set(r[1], r[2], r[3]), _q.setFromAxisAngle(_u, -r[4]), _s);
+    pBody.setMatrixAt(i, _m); pHead.setMatrixAt(i, _m);
+  }
+  pBody.instanceMatrix.needsUpdate = pHead.instanceMatrix.needsUpdate = true;
+};
+
+const hud = document.getElementById('hud'), act = document.getElementById('act');
+let last = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const my = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+  const mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  if (S.su) { S.passo(dt, mx, my); S.camera(camera); }
+  syncPers();
+  renderer.render(scene, camera);
+  const txt = S.testo();
+  act.textContent = txt; act.style.display = txt ? 'block' : 'none';
+  hud.innerHTML = `<b>Interno Aeroporto</b> · WASD + mouse · E usa<br>` +
+    `Pos: ${S.su ? `${S.su.x.toFixed(1)}, ${S.su.z.toFixed(1)}` : 'FUORI'} | Soldi: €${io.soldi} | HP: ${io.hp}<br>` +
+    `Tris: <b>${renderer.info.render.triangles.toLocaleString('it')}</b> | Calls: <b>${renderer.info.render.calls}</b> | Persone: ${(L.F.strati.aeroporto || []).length}`;
+}
+requestAnimationFrame(loop);
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
