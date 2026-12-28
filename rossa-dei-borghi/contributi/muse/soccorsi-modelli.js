@@ -992,9 +992,609 @@ function ambulanza(qualita) {
   return g;
 }
 
+/* ================= EDIFICI SOCCORSO =================
+   Materiali e finestre condivisi da ospedale, pronto soccorso e
+   postazione 118. Origine centro lotto, Y=0 a terra. */
+let MATE = null;
+function texMuro(base, seme, righe = 0) {
+  return tela(512, 512, (g, W, H) => {
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    const r = rng(seme);
+    for (let i = 0; i < 5200; i++) {
+      g.fillStyle = `rgba(${70 + r() * 90 | 0},${65 + r() * 80 | 0},${55 + r() * 65 | 0},${0.04 + r() * 0.06})`;
+      g.fillRect(r() * W, r() * H, 1 + r() * 3, 1 + r() * 3);
+    }
+    if (righe) { // giunti cassero / marcapiano
+      g.strokeStyle = 'rgba(60,58,52,0.35)'; g.lineWidth = 2;
+      for (let i = 1; i < righe; i++) { g.beginPath(); g.moveTo(0, H * i / righe); g.lineTo(W, H * i / righe); g.stroke(); }
+      g.strokeStyle = 'rgba(60,58,52,0.22)';
+      for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(W * i / 3, 0); g.lineTo(W * i / 3, H); g.stroke(); }
+    }
+    for (let i = 0; i < 26; i++) { // colature
+      const x = r() * W, y = r() * H * 0.5, l = 40 + r() * 190;
+      const gr = g.createLinearGradient(0, y, 0, y + l);
+      gr.addColorStop(0, 'rgba(70,66,58,0.20)'); gr.addColorStop(1, 'rgba(70,66,58,0)');
+      g.fillStyle = gr; g.fillRect(x, y, 2 + r() * 5, l);
+    }
+    const gr = g.createLinearGradient(0, H * 0.78, 0, H); // sporco in basso
+    gr.addColorStop(0, 'rgba(55,52,45,0)'); gr.addColorStop(1, 'rgba(55,52,45,0.42)');
+    g.fillStyle = gr; g.fillRect(0, H * 0.78, W, H * 0.22);
+  });
+}
+function texMattoni() {
+  return tela(512, 256, (g, W, H) => {
+    g.fillStyle = '#9a8d7c'; g.fillRect(0, 0, W, H);
+    const r = rng(77), bh = 32, bw = 86;
+    for (let y = 0, row = 0; y < H; y += bh, row++)
+      for (let x = -bw; x < W + bw; x += bw) {
+        const ox = x + (row % 2) * bw / 2, v = r() * 26 - 13;
+        g.fillStyle = `rgb(${148 + v | 0},${86 + v * 0.6 | 0},${64 + v * 0.4 | 0})`;
+        g.fillRect(ox + 3, y + 3, bw - 6, bh - 6);
+        g.fillStyle = 'rgba(255,240,220,0.10)'; g.fillRect(ox + 3, y + 3, bw - 6, 4);
+      }
+    sporco(g, W, H, 78, true);
+  });
+}
+function texAsfalto() {
+  return tela(512, 512, (g, W, H) => {
+    g.fillStyle = '#4c4f52'; g.fillRect(0, 0, W, H);
+    const r = rng(91);
+    for (let i = 0; i < 9000; i++) {
+      const v = 55 + r() * 75 | 0;
+      g.fillStyle = `rgba(${v},${v},${v + 4},${0.25 + r() * 0.4})`;
+      g.fillRect(r() * W, r() * H, 1.6, 1.6);
+    }
+    for (let i = 0; i < 14; i++) { // macchie / rattoppi
+      g.fillStyle = `rgba(30,30,32,${0.05 + r() * 0.08})`;
+      g.beginPath(); g.ellipse(r() * W, r() * H, 14 + r() * 42, 8 + r() * 24, r() * 3, 0, 7); g.fill();
+    }
+    g.strokeStyle = 'rgba(25,25,27,0.5)'; g.lineWidth = 2; // giunti
+    g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke();
+  });
+}
+function materialiEdifici() {
+  if (MATE) return MATE;
+  const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
+  const rip = (t, x, y) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(x, y); return t; };
+  MATE = {
+    intonaco: std({ map: rip(texMuro('#ddd6c6', 41), 3, 1), roughness: 0.92 }),
+    intonacoChiaro: std({ map: rip(texMuro('#e9e2d2', 42), 2, 1), roughness: 0.92 }),
+    cemento: std({ map: rip(texMuro('#b3aea2', 43, 4), 2, 2), roughness: 0.95 }),
+    cementoScuro: std({ map: rip(texMuro('#8f8a7e', 44, 4), 2, 2), roughness: 0.95 }),
+    mattoni: std({ map: rip(texMattoni(), 4, 1), roughness: 0.94 }),
+    asfalto: std({ map: rip(texAsfalto(), 14, 6), roughness: 0.97 }),
+    resina: std({ map: rip(texMuro('#5f646a', 45), 6, 3), roughness: 0.55 }),
+    rosso: std({ map: texSemplice('#C8102E', 46), roughness: 0.42, metalness: 0.15 }),
+    rossoScuro: std({ map: texSemplice('#8e0a20', 47), roughness: 0.5, metalness: 0.1 }),
+    bianco: std({ map: texSemplice('#f2efe8', 48), roughness: 0.7 }),
+    vetro: std({ map: texVetro(), color: 0x9fb4c0, roughness: 0.10, metalness: 0.3,
+      transparent: true, opacity: 0.88, side: THREE.DoubleSide }),
+    vetroScuro: std({ color: 0x33414b, roughness: 0.16, metalness: 0.3 }),
+    alluminio: std({ color: 0xb9bfc4, roughness: 0.38, metalness: 0.85 }),
+    acciaio: std({ color: 0x878e94, roughness: 0.42, metalness: 0.85 }),
+    nero: std({ map: texSemplice('#26282c', 49), roughness: 0.85 }),
+    tetto: std({ map: rip(texMuro('#7a6a5e', 50, 6), 4, 2), roughness: 0.95 }),
+    tegole: std({ map: rip(texMuro('#9c5a44', 51, 8), 5, 2), roughness: 0.94 }),
+    siepe: std({ map: texSemplice('#3d6034', 52), roughness: 1 }),
+    giallo: std({ map: texSemplice('#e8b800', 53), roughness: 0.6 }),
+    luce: std({ color: 0xffffff, emissive: 0xfff0d0, emissiveIntensity: 1.9, roughness: 0.4 }),
+    legno: std({ map: texSemplice('#8a6a48', 54), roughness: 0.85 }),
+  };
+  return MATE;
+}
+// finestra con telaio in rilievo, vetro arretrato, davanzale
+function finestraEd(parent, M, x, y, z, w, h, ry = 0, q = 2) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
+  scatola(g, M.alluminio, 0, 0, 0, w + 0.12, h + 0.12, 0.10, 0, 0, 0, () => 0.92);
+  scatola(g, M.vetro, 0, 0, 0.035, w, h, 0.03, 0, 0, 0, () => 1);
+  if (q === 2) {
+    scatola(g, M.alluminio, 0, 0, 0.055, 0.05, h, 0.03, 0, 0, 0, () => 0.95);
+    scatola(g, M.alluminio, 0, h * 0.18, 0.055, w, 0.05, 0.03, 0, 0, 0, () => 0.95);
+  }
+  scatola(g, M.cemento, 0, -h / 2 - 0.09, 0.05, w + 0.24, 0.07, 0.22, 0, 0, 0, () => 0.88);
+  return g;
+}
+/* ---------------- OSPEDALE + PRONTO SOCCORSO ---------------- */
+function texInsegnaOspedale() {
+  return tela(2048, 256, (g, W, H) => {
+    g.fillStyle = '#14509e'; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(0, 0, W, 24);
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, H - 28, W, 28);
+    // croce bianca in campo azzurro, nessun stemma
+    g.fillStyle = '#fff';
+    g.fillRect(118, 48, 52, 160); g.fillRect(64, 102, 160, 52);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 150px Arial, sans-serif';
+    g.fillText('OSPEDALE', W / 2 + 110, H / 2 + 6);
+    sporco(g, W, H, 71, false);
+  });
+}
+function texInsegnaPs() {
+  return tela(2048, 256, (g, W, H) => {
+    g.fillStyle = '#c8102e'; g.fillRect(0, 0, W, H);
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, 'rgba(255,255,255,0.28)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)');
+    gr.addColorStop(1, 'rgba(0,0,0,0.28)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#fff'; g.fillRect(96, 42, 56, 172); g.fillRect(38, 100, 172, 56);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 138px Arial, sans-serif';
+    g.fillText('PRONTO SOCCORSO', W / 2 + 130, H / 2 + 6);
+    sporco(g, W, H, 72, false);
+  });
+}
+function texTarga118() {
+  return tela(512, 384, (g, W, H) => {
+    g.fillStyle = '#f2c500'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#151310'; g.lineWidth = 14; g.strokeRect(12, 12, W - 24, H - 24);
+    stellaVita(g, W / 2, 118, 82);
+    g.fillStyle = '#151310'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 150px Arial'; g.fillText('118', W / 2, 292);
+    sporco(g, W, H, 73, false);
+  });
+}
+function texNastroVetri() { // finestre a nastro: vetri, tende, riflessi, qualche luce accesa
+  return tela(2048, 256, (g, W, H) => {
+    const r = rng(74), bay = W / 16;
+    for (let i = 0; i < 16; i++) {
+      const x = i * bay, acceso = r() < 0.22, tenda = r();
+      const gr = g.createLinearGradient(x, 0, x + bay, H);
+      if (acceso) { gr.addColorStop(0, '#f4e3b8'); gr.addColorStop(1, '#c9b183'); }
+      else { gr.addColorStop(0, '#7d97a9'); gr.addColorStop(0.45, '#33485c'); gr.addColorStop(1, '#546b7d'); }
+      g.fillStyle = gr; g.fillRect(x, 0, bay, H);
+      if (tenda < 0.75) { // tenda chiara, altezza varia
+        g.fillStyle = acceso ? 'rgba(250,246,232,0.92)' : 'rgba(226,228,222,0.88)';
+        const th = H * (0.35 + r() * 0.6);
+        g.fillRect(x + 5, 0, bay - 10, th);
+        g.fillStyle = 'rgba(120,124,120,0.35)';
+        for (let px = x + 12; px < x + bay - 8; px += 11) g.fillRect(px, 0, 3, th);
+        g.fillStyle = 'rgba(90,92,90,0.55)'; g.fillRect(x + 5, th - 5, bay - 10, 5);
+      }
+      g.fillStyle = 'rgba(235,245,252,0.30)'; // riflesso diagonale
+      g.beginPath(); g.moveTo(x + bay * 0.12, 0); g.lineTo(x + bay * 0.34, 0);
+      g.lineTo(x + bay * 0.08, H); g.lineTo(x, H); g.lineTo(x, H * 0.5); g.closePath(); g.fill();
+      g.fillStyle = '#20262c'; g.fillRect(x, 0, 5, H); // montante disegnato
+    }
+    g.fillStyle = 'rgba(18,22,26,0.85)'; g.fillRect(0, 0, W, 8); g.fillRect(0, H - 8, W, 8);
+    sporco(g, W, H, 75, false);
+  });
+}
+function texPiazzolaH() {
+  return tela(1024, 1024, (g, W, H) => {
+    g.fillStyle = '#777c7e'; g.fillRect(0, 0, W, H);
+    const r = rng(76);
+    for (let i = 0; i < 9000; i++) {
+      const v = 95 + r() * 70 | 0;
+      g.fillStyle = `rgba(${v},${v},${v},0.35)`; g.fillRect(r() * W, r() * H, 2.4, 2.4);
+    }
+    g.strokeStyle = 'rgba(40,42,44,0.55)'; g.lineWidth = 5; // giunti cemento
+    for (let i = 1; i < 4; i++) {
+      g.beginPath(); g.moveTo(W * i / 4, 0); g.lineTo(W * i / 4, H); g.stroke();
+      g.beginPath(); g.moveTo(0, H * i / 4); g.lineTo(W, H * i / 4); g.stroke();
+    }
+    g.strokeStyle = '#f4f2ea'; g.lineWidth = 34;
+    g.beginPath(); g.arc(W / 2, H / 2, W * 0.40, 0, 7); g.stroke();
+    g.fillStyle = '#f4f2ea'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 520px Arial'; g.fillText('H', W / 2, H / 2 + 18);
+    for (let i = 0; i < 12; i++) { // luci perimetrali
+      const a = i / 12 * Math.PI * 2;
+      g.fillStyle = '#ffe9a8';
+      g.beginPath(); g.arc(W / 2 + Math.cos(a) * W * 0.465, H / 2 + Math.sin(a) * H * 0.465, 17, 0, 7); g.fill();
+      g.strokeStyle = '#3a3d3f'; g.lineWidth = 5; g.stroke();
+    }
+    sporco(g, W, H, 77, false);
+  });
+}
+function texCartello(testo, fondo, colore) {
+  return tela(1024, 192, (g, W, H) => {
+    g.fillStyle = fondo; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(0, 0, W, 20);
+    g.fillStyle = colore; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 104px Arial'; g.fillText(testo, W / 2, H / 2 + 4);
+    sporco(g, W, H, 78, false);
+  });
+}
+let MATO = null;
+function materialiOspedale() {
+  if (MATO) return MATO;
+  const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
+  const rip = (t, x, y) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(x, y); return t; };
+  MATO = {
+    ...materialiEdifici(),
+    vetro: std({ map: texVetro(), color: 0xc4d4de, roughness: 0.08, metalness: 0.25,
+      transparent: true, opacity: 0.52, side: THREE.DoubleSide }),
+    avorio: std({ map: rip(texMuro('#e7dfca', 81), 6, 2), roughness: 0.92 }),
+    avorioChiaro: std({ map: rip(texMuro('#f0e9d8', 82), 4, 1), roughness: 0.92 }),
+    grigioFascia: std({ map: rip(texMuro('#9aa0a2', 83, 3), 6, 1), roughness: 0.85 }),
+    blu: std({ map: texSemplice('#14509e', 84), roughness: 0.5 }),
+    azzurro: std({ map: texSemplice('#7fb2d9', 85), roughness: 0.6 }),
+    rossoPs: std({ map: texSemplice('#c8102e', 86), roughness: 0.45, emissive: 0x5a0212, emissiveIntensity: 0.55 }),
+    nastro: std({ map: rip(texNastroVetri(), 2, 1), roughness: 0.12, metalness: 0.35 }),
+    insegnaOsp: std({ map: texInsegnaOspedale(), roughness: 0.4, emissive: 0x0a2c5c, emissiveIntensity: 0.5 }),
+    insegnaPs: std({ map: texInsegnaPs(), roughness: 0.4, emissive: 0x66040f, emissiveIntensity: 0.65 }),
+    targa118: std({ map: texTarga118(), roughness: 0.45 }),
+    piazzola: std({ map: texPiazzolaH(), roughness: 0.95 }),
+    ingresso: std({ map: texCartello('INGRESSO', '#14509e', '#ffffff'), roughness: 0.45 }),
+    accettazione: std({ map: texCartello('ACCETTAZIONE', '#eef2f2', '#14509e'), roughness: 0.6 }),
+    triage: std({ map: texCartello('TRIAGE', '#c8102e', '#ffffff'), roughness: 0.5 }),
+    interno: std({ map: rip(texMuro('#e9ece4', 87), 4, 1), roughness: 0.9 }),
+    pavimentoInt: std({ map: rip(texMuro('#b9c4c2', 88, 6), 5, 3), roughness: 0.45 }),
+    sedia: std({ map: texSemplice('#2e6da8', 89), roughness: 0.55 }),
+    materasso: std({ map: texSemplice('#dfe9e4', 90), roughness: 0.85 }),
+    coperta: std({ map: texSemplice('#7fa8a0', 91), roughness: 0.9 }),
+    monitor: std({ map: texMonitor(), roughness: 0.35, emissive: 0x1d5c3a, emissiveIntensity: 0.8 }),
+    erba: std({ map: texSemplice('#5d7d46', 92), roughness: 1 }),
+    tronco: std({ map: texSemplice('#6b4e34', 93), roughness: 0.95 }),
+  };
+  return MATO;
+}
+// porta scorrevole automatica PS: due ante vetro, apri(t) le fa scorrere
+function portaPs(M, q, w = 2.6, h = 2.7) {
+  const g = new THREE.Group(); g.name = 'porta_ps';
+  scatola(g, M.alluminio, 0, h + 0.14, 0, w + 0.5, 0.28, 0.24, 0, 0, 0, () => 0.95); // traversa motore
+  scatola(g, M.nero, 0, h + 0.14, -0.14, 0.34, 0.12, 0.06, 0, 0, 0, () => 1); // sensore
+  const ante = [];
+  for (const s of [-1, 1]) {
+    const a = new THREE.Group(); a.position.x = s * w / 4; g.add(a); ante.push([a, s]);
+    scatola(a, M.vetro, 0, h / 2, 0, w / 2 - 0.04, h, 0.05, 0, 0, 0, () => 1);
+    scatola(a, M.alluminio, -s * (w / 4 - 0.03), h / 2, 0, 0.07, h, 0.09, 0, 0, 0, () => 0.95);
+    scatola(a, M.alluminio, 0, 0.55, -0.045, w / 2 - 0.06, 0.16, 0.03, 0, 0, 0, () => 0.95); // fascia antiurto
+    if (q === 2) { // croce rossa sull'anta
+      scatola(a, M.rossoPs, 0, h * 0.68, -0.045, 0.13, 0.42, 0.025, 0, 0, 0, () => 1);
+      scatola(a, M.rossoPs, 0, h * 0.68, -0.045, 0.42, 0.13, 0.025, 0, 0, 0, () => 1);
+    }
+  }
+  for (const s of [-1, 1]) // montanti fissi
+    scatola(g, M.alluminio, s * (w / 2 + 0.06), h / 2, 0, 0.12, h, 0.16, 0, 0, 0, () => 0.92);
+  g.userData.apri = t => { for (const [a, s] of ante) a.position.x = s * (w / 4 + t * (w / 2 - 0.12)); };
+  g.userData.apri(0);
+  return g;
+}
+function sbarraOsp(M, q) {
+  const sb = new THREE.Group(); sb.name = 'sbarra';
+  scatola(sb, M.bianco, 0, 0.55, 0, 0.42, 1.1, 0.42, 0, 0, 0, () => 0.92);
+  scatola(sb, M.rossoPs, 0, 1.02, -0.22, 0.3, 0.16, 0.04, 0, 0, 0, () => 1);
+  const braccio = new THREE.Group(); braccio.position.set(0, 1.02, 0); sb.add(braccio);
+  const n = q === 0 ? 3 : 6;
+  for (let i = 0; i < n; i++)
+    scatola(braccio, i % 2 ? M.rossoPs : M.bianco, 0.55 + i * (5.5 / n), 0, 0, 5.5 / n, 0.13, 0.05,
+      0, 0, 0, () => 0.97);
+  sb.userData.apri = t => { braccio.rotation.z = t * 1.35; };
+  sb.userData.braccio = braccio;
+  return sb;
+}
+// nastro finestre con telaio in rilievo e montanti veri
+function nastroVetri(g, M, x, y, z, len, ry, q) {
+  const gr = new THREE.Group(); gr.position.set(x, y, z); gr.rotation.y = ry; g.add(gr);
+  scatola(gr, M.alluminio, 0, 0, 0, len + 0.16, 1.72, 0.12, 0, 0, 0, () => 0.9);
+  scatola(gr, M.nastro, 0, 0, -0.045, len, 1.55, 0.05, 0, 0, 0, () => 1);
+  const passo = q === 2 ? 1.875 : 5;
+  for (let mx = -len / 2 + passo; mx < len / 2 - 0.2; mx += passo)
+    scatola(gr, M.alluminio, mx, 0, -0.075, 0.07, 1.58, 0.04, 0, 0, 0, () => 0.95);
+  scatola(gr, M.cemento, 0, -0.95, -0.06, len + 0.3, 0.1, 0.3, 0, 0, 0, () => 0.88); // davanzale
+  return gr;
+}
+function barellaEd(g, M, x, z, ry = 0) {
+  const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = ry; g.add(b);
+  scatola(b, M.materasso, 0, 0.82, 0, 2.05, 0.16, 0.72, 0, 0, 0, () => 1);
+  scatola(b, M.coperta, -0.25, 0.93, 0, 1.35, 0.07, 0.66, 0, 0, 0, () => 1);
+  scatola(b, M.bianco, 0.82, 0.94, 0, 0.42, 0.1, 0.5, 0, 0, 0, () => 1); // cuscino
+  scatola(b, M.alluminio, 0, 0.62, 0, 1.9, 0.08, 0.6, 0, 0, 0, () => 0.95);
+  for (const [lx, lz] of [[-0.85, -0.28], [0.85, -0.28], [-0.85, 0.28], [0.85, 0.28]]) {
+    tubo(b, M.acciaio, [lx, 0.62, lz], [lx * 0.92, 0.1, lz], 0.025, 6);
+    if (Q === 2) ellissoide(b, M.nero, lx * 0.92, 0.09, lz, 0.09, 0.09, 0.05, 8);
+  }
+  if (Q === 2) tubo(b, M.alluminio, [-1.0, 1.02, -0.38], [1.0, 1.02, -0.38], 0.022, 6); // spondina
+  return b;
+}
+function lettoEd(g, M, x, z, ry = 0) {
+  const b = barellaEd(g, M, x, z, ry);
+  scatola(b, M.avorioChiaro, -1.12, 0.75, 0, 0.08, 1.1, 0.8, 0, 0, 0, () => 0.95);
+  scatola(b, M.avorioChiaro, 1.12, 0.62, 0, 0.08, 0.85, 0.8, 0, 0, 0, () => 0.95);
+  tubo(b, M.alluminio, [0.95, 0.9, -0.42], [0.95, 2.15, -0.42], 0.02, 6); // asta flebo
+  scatola(b, M.azzurro, 0.95, 1.92, -0.42, 0.16, 0.3, 0.05, 0, 0, 0, () => 1);
+  return b;
+}
+function sedieAttesa(g, M, x, z, n, ry = 0) {
+  const gr = new THREE.Group(); gr.position.set(x, 0, z); gr.rotation.y = ry; g.add(gr);
+  tubo(gr, M.acciaio, [-n * 0.31, 0.44, 0.18], [n * 0.31, 0.44, 0.18], 0.03, 6);
+  for (let i = 0; i < n; i++) {
+    const cx = -((n - 1) * 0.62) / 2 + i * 0.62;
+    scatola(gr, M.sedia, cx, 0.47, 0, 0.54, 0.07, 0.5, 0, 0, 0, () => 0.98);
+    if (Q === 2) scatola(gr, M.sedia, cx, 0.82, 0.26, 0.54, 0.62, 0.07, -0.1, 0, 0, () => 0.98);
+    else scatola(gr, M.sedia, cx, 0.82, 0.26, 0.54, 0.62, 0.07, 0, 0, 0, () => 0.98);
+  }
+  for (const s of [-1, 1]) tubo(gr, M.acciaio, [s * n * 0.3, 0.44, 0.1], [s * n * 0.3, 0.02, 0.1], 0.028, 6);
+  return gr;
+}
+function bancoTriage(g, M, x, z, ry = 0, cartello = null) {
+  const gr = new THREE.Group(); gr.position.set(x, 0, z); gr.rotation.y = ry; g.add(gr);
+  scatola(gr, M.interno, 0, 0.55, 0, 3.4, 1.1, 0.85, 0, 0, 0, () => 0.97);
+  scatola(gr, M.blu, 0, 1.14, 0, 3.6, 0.08, 1.0, 0, 0, 0, () => 1);
+  scatola(gr, M.azzurro, 0, 0.62, -0.45, 3.4, 0.5, 0.04, 0, 0, 0, () => 1);
+  if (cartello) scatola(gr, cartello, 0, 1.75, -0.2, 2.2, 0.42, 0.06, 0, 0, 0, () => 1);
+  for (const mx of [-1.0, 0.9]) { // monitor sul banco
+    scatola(gr, M.nero, mx, 1.48, 0.18, 0.62, 0.42, 0.05, 0, 0, 0, () => 1);
+    scatola(gr, M.monitor, mx, 1.48, 0.145, 0.56, 0.36, 0.02, 0, 0, 0, () => 1);
+  }
+  return gr;
+}
+function alberoEd(g, M, x, z, q, s = 1) {
+  cilindro(g, M.tronco, x, 1.1 * s, z, 0.13 * s, 0.19 * s, 2.2 * s, q === 2 ? 10 : 7);
+  const seg = q === 2 ? 12 : 9;
+  ellissoide(g, M.siepe, x, 3.1 * s, z, 1.55 * s, 1.35 * s, 1.55 * s, seg);
+  ellissoide(g, M.erba, x + 0.8 * s, 2.55 * s, z + 0.4 * s, 1.0 * s, 0.9 * s, 1.0 * s, seg);
+  if (q === 2) ellissoide(g, M.siepe, x - 0.85 * s, 2.7 * s, z - 0.35 * s, 0.95 * s, 0.95 * s, 0.95 * s, seg);
+}
+function lampioneEd(g, M, x, z) {
+  cilindro(g, M.acciaio, x, 3.0, z, 0.055, 0.09, 6.0, 8);
+  tubo(g, M.acciaio, [x, 6.0, z], [x, 6.25, z - 1.2], 0.04, 6);
+  scatola(g, M.luce, x, 6.22, z - 1.35, 0.32, 0.09, 0.68, 0, 0, 0, () => 1);
+}
+const POSTI_OSPEDALE = [14.8, 18.2, 21.6, 25.0].map(x => ({ x, z: -5.4, yaw: Math.PI / 2 }));
+function ospedale(qualita) {
+  const q = lod(qualita), M = materialiOspedale(); Q = q;
+  const g = new THREE.Group(); g.name = 'ospedale';
+  const B = (mat, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) =>
+    scatola(g, mat, x, y, z, sx, sy, sz, rx, ry, rz, (vx, vy) => 0.68 + 0.32 * clamp(vy / 3));
+  /* lotto 70x48 su pendio: piattaforma, muro di sostegno, terrazze dietro */
+  B(M.cementoScuro, 0, -0.06, 0, 70, 0.12, 48);
+  B(M.asfalto, 0, 0.03, -13, 70, 0.06, 22); // piazzale fronte
+  B(M.cemento, 0, 0.03, 13, 70, 0.06, 22);
+  if (q === 0) { // leggera: volumi essenziali, <400 triangoli
+    B(M.avorio, 0, 8.5, 7, 60, 17, 18);
+    B(M.grigioFascia, 0, 17.25, 7, 60.6, 0.5, 18.6);
+    B(M.nastro, 0, 10.2, -2.08, 58, 1.6, 0.1);
+    B(M.nastro, 0, 13.6, -2.08, 58, 1.6, 0.1);
+    B(M.vetro, -6, 1.7, -2.08, 34, 3.4, 0.1);
+    B(M.insegnaOsp, 0, 18.3, -1.6, 16, 2.0, 0.25);
+    B(M.cemento, 19.9, 4.15, -5.5, 15.4, 0.3, 7.6); // pensilina PS
+    B(M.insegnaPs, 19.9, 4.75, -9.35, 12, 1.2, 0.2);
+    for (const cx of [13.2, 26.6]) cilindro(g, M.alluminio, cx, 2.0, -8.9, 0.14, 0.14, 4.0, 6);
+    const p = portaPs(M, 0, 2.6, 2.7); p.position.set(9.5, 0, -2.15); g.add(p);
+    B(M.rossoPs, 19.9, 0.09, -10.6, 18, 0.04, 2.6); // corsia rossa
+    const sb = sbarraOsp(M, 0); sb.position.set(29.5, 0, -12.6); sb.rotation.y = Math.PI; g.add(sb);
+    const h = mesh(g, new THREE.CircleGeometry(6, 12), M.piazzola, -22, 0.09, -14, -Math.PI / 2);
+    colora(h.geometry, () => 1);
+    B(M.cemento, -8, 3.9, -4.2, 10, 0.25, 4.4); // pensilina ingresso
+    return g;
+  }
+  // terrazze di sostegno sul retro (pendio)
+  for (let i = 0; i < 3; i++) {
+    B(M.cementoScuro, 0, 0.8 + i * 0.8, 19.6 + i * 1.4, 70, 1.6 + i * 1.6, 1.2);
+    B(M.erba, 0, 1.66 + i * 1.6, 20.5 + i * 1.4, 70, 0.12, 1.2);
+  }
+  for (const sx of [-34.4, 34.4]) B(M.cementoScuro, sx, 1.4, 8, 1.2, 2.8, 32);
+  /* corpo principale 60x18, 5 piani da 3,4: piano terra vetrato + 4 piani */
+  B(M.avorio, 0, 10.2, 7, 60, 13.6, 18); // piani 1-4 (y 3,4..17)
+  B(M.grigioFascia, 0, 3.32, 7, 60.5, 0.34, 18.5); // marcapiano terra
+  for (let f = 1; f < 5; f++) {
+    const y = f * 3.4;
+    B(M.grigioFascia, 0, y - 0.12, -2.06, 60.3, 0.3, 0.18);
+    B(M.grigioFascia, 0, y - 0.12, 16.06, 60.3, 0.3, 0.18);
+    nastroVetri(g, M, 0, y + 1.75, -2.02, 57, 0, q);
+    nastroVetri(g, M, 0, y + 1.75, 16.02, 57, Math.PI, q);
+    if (q === 2) { // finestre laterali + climatizzatori fronte
+      for (const sx of [-30.06, 30.06]) for (const wz of [2.5, 7, 11.5])
+        finestraEd(g, M, sx, y + 1.75, wz, 2.2, 1.6, sx < 0 ? -Math.PI / 2 : Math.PI / 2, q);
+      for (let i = 0; i < 6; i++)
+        B(M.bianco, -25 + i * 10 + (f % 2) * 3, y + 0.62, -2.24, 0.9, 0.62, 0.3);
+    }
+  }
+  // balconi di servizio fronte, piano 2 e 3
+  if (q === 2) for (const bx of [-20, -2, 16]) for (const by of [7.0, 10.4]) {
+    B(M.cemento, bx, by, -2.85, 6.4, 0.16, 1.6);
+    for (let i = 0; i < 9; i++) tubo(g, M.acciaio, [bx - 3 + i * 0.75, by + 0.08, -3.6], [bx - 3 + i * 0.75, by + 1.05, -3.6], 0.022, 6);
+    tubo(g, M.acciaio, [bx - 3.1, by + 1.05, -3.6], [bx + 3.1, by + 1.05, -3.6], 0.03, 8);
+  }
+  /* tetto: parapetto, volumi tecnici, insegna OSPEDALE blu */
+  B(M.tetto, 0, 17.12, 7, 60.7, 0.26, 18.7);
+  B(M.cemento, 0, 17.55, -2.15, 60.7, 0.65, 0.24);
+  B(M.cemento, 0, 17.55, 16.15, 60.7, 0.65, 0.24);
+  B(M.avorioChiaro, -14, 18.0, 9, 16, 1.7, 8);
+  B(M.alluminio, 10, 17.95, 10, 10, 1.6, 6);
+  if (q === 2) for (const [vx, vz] of [[-24, 4], [-4, 12], [20, 5], [26, 12]])
+    cilindro(g, M.alluminio, vx, 17.9, vz, 0.42, 0.5, 1.5, 12);
+  B(M.insegnaOsp, -2, 18.55, -2.35, 17, 2.1, 0.28);
+  B(M.nero, -2, 18.55, -2.18, 17.3, 2.3, 0.1);
+  for (const sx of [-8, 4]) tubo(g, M.acciaio, [sx, 17.2, -1.6], [sx, 18.0, -2.3], 0.05, 8);
+  // scala antincendio esterna sul fianco est
+  for (let f = 0; f < 4; f++) {
+    const y0 = 0.4 + f * 3.4;
+    B(M.acciaio, 31.1, y0 + 3.0, 7, 2.0, 0.14, 5.2); // pianerottolo
+    B(M.acciaio, 31.1, y0 + 1.5, 7, 1.7, 0.12, 6.4, f % 2 ? 0.5 : -0.5); // rampa
+    tubo(g, M.acciaio, [32.0, y0 + 3.1, 4.6], [32.0, y0 + 4.1, 4.6], 0.028, 6);
+    tubo(g, M.acciaio, [32.0, y0 + 4.1, 4.6], [32.0, y0 + 4.1, 9.4], 0.028, 6);
+    tubo(g, M.acciaio, [32.0, y0 + 3.1, 9.4], [32.0, y0 + 4.1, 9.4], 0.028, 6);
+  }
+  /* piano terra: vetrata fronte, interno visibile */
+  B(M.pavimentoInt, 0, 0.07, 2.5, 59.6, 0.14, 9.4);
+  B(M.interno, 0, 1.7, 7.2, 60, 3.4, 0.3); // parete di fondo atrio
+  for (const sx of [-29.85, 29.85]) B(M.avorio, sx, 1.7, 7, 0.3, 3.4, 18);
+  B(M.avorio, 0, 1.7, 15.85, 60, 3.4, 0.3);
+  for (let i = 0; i <= 15; i++) B(M.cemento, -30 + i * 4, 1.7, -2, 0.55, 3.4, 0.55); // pilastri
+  B(M.vetro, -11, 1.65, -2.02, 37.5, 3.1, 0.08); // vetrata ingresso/attesa
+  B(M.vetro, 20, 1.65, -2.02, 19.5, 3.1, 0.08); // vetrata PS
+  for (let i = 0; i < (q === 2 ? 19 : 6); i++)
+    B(M.alluminio, -29.5 + i * (q === 2 ? 3.28 : 11.8), 1.65, -2.1, 0.09, 3.2, 0.06);
+  B(M.blu, 0, 3.28, -2.12, 60.2, 0.26, 0.14); // fascia blu piano terra
+  // interno: accettazione, attesa, corridoio con corrimano, letti/barelle
+  bancoTriage(g, M, -8, 4.6, 0, M.accettazione);
+  bancoTriage(g, M, 20, 4.8, 0, M.triage);
+  sedieAttesa(g, M, -20, 1.2, q === 2 ? 8 : 5, Math.PI);
+  sedieAttesa(g, M, -20, 4.4, q === 2 ? 8 : 5, 0);
+  sedieAttesa(g, M, 13.5, 1.0, q === 2 ? 6 : 4, Math.PI);
+  if (q === 2) {
+    sedieAttesa(g, M, -2, 1.2, 6, Math.PI);
+    for (let i = 0; i < 5; i++) // porte a battente sul fondo + corrimano corridoio
+      B(M.azzurro, -24 + i * 11, 1.25, 7.0, 1.7, 2.5, 0.1);
+    tubo(g, M.legno, [-28, 0.95, 6.75], [28, 0.95, 6.75], 0.045, 10);
+    for (let i = 0; i < 8; i++) B(M.luce, -24.5 + i * 7, 3.28, 2.5, 2.8, 0.07, 0.35);
+  }
+  barellaEd(g, M, 16.2, 2.2, 0.25);
+  barellaEd(g, M, 24.5, 2.0, -0.15);
+  lettoEd(g, M, -26.5, 4.6, Math.PI / 2);
+  if (q === 2) { lettoEd(g, M, 27.5, 4.8, Math.PI / 2); barellaEd(g, M, 20.5, 0.6, 1.35); }
+  // monitor a parete PS
+  B(M.nero, 20, 2.45, 7.0, 1.5, 0.95, 0.08);
+  B(M.monitor, 20, 2.45, 6.94, 1.4, 0.85, 0.03);
+  /* ingresso principale con pensilina e vetrata scorrevole */
+  B(M.cemento, -8, 4.05, -4.4, 11, 0.28, 4.8);
+  B(M.blu, -8, 3.82, -6.85, 11, 0.34, 0.14);
+  B(M.ingresso, -8, 4.62, -6.6, 5.2, 0.85, 0.16);
+  for (const cx of [-13.2, -2.8]) cilindro(g, M.alluminio, cx, 1.95, -6.5, 0.13, 0.13, 3.9, 10);
+  const ing = portaPs(M, q, 3.4, 2.9); ing.name = 'porta_ingresso';
+  ing.position.set(-8, 0, -2.18); g.add(ing);
+  B(M.cemento, -8, 0.09, -4.6, 9, 0.18, 5.2); // piattaforma/rampa
+  B(M.giallo, -8, 0.2, -7.05, 9, 0.04, 0.3);
+  /* PRONTO SOCCORSO: camera calda 14x7 h4, pensilina, 4 stalli, corsia rossa */
+  B(M.cemento, 19.9, 4.18, -5.5, 15.6, 0.34, 7.8);
+  B(M.rossoPs, 19.9, 3.92, -9.42, 15.6, 0.5, 0.16);
+  B(M.insegnaPs, 19.9, 4.95, -9.45, 12.5, 1.25, 0.22);
+  B(M.nero, 19.9, 4.95, -9.3, 12.8, 1.45, 0.08);
+  for (const cx of [12.6, 19.9, 27.2]) cilindro(g, M.alluminio, cx, 2.0, -8.95, 0.15, 0.15, 4.0, 12);
+  if (q === 2) for (let i = 0; i < 4; i++) B(M.luce, 14.8 + i * 3.4, 3.98, -5.5, 1.8, 0.07, 0.4);
+  const pps = portaPs(M, q, 2.6, 2.7); pps.position.set(9.5, 0, -2.18); g.add(pps);
+  B(M.targa118, 11.6, 2.5, -2.2, 1.15, 0.86, 0.08);
+  B(M.rossoPs, 19.9, 0.09, -10.7, 20, 0.045, 2.7); // corsia rossa
+  for (const posto of POSTI_OSPEDALE) { // stalli ambulanze sotto pensilina
+    for (const s of [-1, 1]) B(M.bianco, posto.x + s * 1.45, 0.1, -5.4, 0.13, 0.03, 6.4);
+    B(M.giallo, posto.x, 0.1, -8.55, 2.9, 0.03, 0.16);
+    B(M.targa118, posto.x, 3.35, -2.22, 0.72, 0.54, 0.06);
+  }
+  const sb = sbarraOsp(M, q); sb.position.set(29.6, 0, -12.7); sb.rotation.y = Math.PI; g.add(sb);
+  B(M.bianco, 24, 0.1, -13.6, 14, 0.03, 0.16);
+  /* piazzola H, parcheggi, verde, lampioni */
+  const h = mesh(g, new THREE.CircleGeometry(6, q === 2 ? 36 : 24), M.piazzola, -22, 0.09, -14.5, -Math.PI / 2);
+  colora(h.geometry, () => 1);
+  cilindro(g, M.cementoScuro, -22, 0.03, -14.5, 6.25, 6.25, 0.06, q === 2 ? 36 : 24);
+  if (q === 2) {
+    for (let i = 0; i < 7; i++) B(M.bianco, -14 + i * 2.7, 0.09, -17.5, 0.12, 0.03, 5.0);
+    for (const [lx, lz] of [[-30, -18], [-2, -18], [30, -18], [6, -9]]) lampioneEd(g, M, lx, lz);
+    for (const [ax, az, s] of [[-32, -8, 1.1], [-32, 8, 1.25], [32.5, 12, 1.15], [-16, -20.5, 0.95], [14, -20.5, 1.0]])
+      alberoEd(g, M, ax, az, q, s);
+    for (let i = 0; i < 12; i++) {
+      const x = -33 + i * 6;
+      if (x > -15 && x < 31) continue;
+      ellissoide(g, M.siepe, x, 0.42, -22.8, 1.7, 0.45, 0.55, 10);
+    }
+  } else {
+    for (const [ax, az] of [[-32, -8], [32.5, 12]]) alberoEd(g, M, ax, az, q, 1.1);
+  }
+  return g;
+}
+const POSTI_PS = [-5.1, -1.7, 1.7, 5.1].map(x => ({ x, z: -3.5, yaw: Math.PI / 2 }));
+function prontoSoccorso(qualita) {
+  const q = lod(qualita), M = materialiOspedale(); Q = q;
+  const g = new THREE.Group(); g.name = 'pronto_soccorso';
+  const B = (mat, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) =>
+    scatola(g, mat, x, y, z, sx, sy, sz, rx, ry, rz, (vx, vy) => 0.68 + 0.32 * clamp(vy / 3));
+  /* lotto 26x24, ala 22x10 (2 piani), camera calda passante 14x7 h4 davanti */
+  B(M.cementoScuro, 0, -0.06, 0, 26, 0.12, 24);
+  B(M.asfalto, 0, 0.03, -6.5, 26, 0.06, 11);
+  B(M.cemento, 0, 0.03, 6, 26, 0.06, 12);
+  if (q === 0) {
+    B(M.avorio, 0, 3.4, 5, 22, 6.8, 10);
+    B(M.grigioFascia, 0, 7.0, 5, 22.6, 0.4, 10.6);
+    B(M.nastro, 0, 5.1, -0.08, 20, 1.5, 0.1);
+    B(M.vetro, -2, 1.65, -0.08, 17, 3.3, 0.1);
+    B(M.cemento, 0, 4.15, -3.5, 14.6, 0.3, 7.6); // camera calda
+    B(M.insegnaPs, 0, 4.85, -7.35, 11, 1.15, 0.2);
+    for (const cx of [-6.8, 6.8]) cilindro(g, M.alluminio, cx, 2.0, -6.9, 0.14, 0.14, 4.0, 6);
+    const p = portaPs(M, 0, 2.6, 2.7); p.position.set(8.8, 0, -0.15); g.add(p);
+    B(M.rossoPs, 0, 0.09, -8.6, 18, 0.04, 2.6);
+    const sb = sbarraOsp(M, 0); sb.position.set(11.5, 0, -10.2); sb.rotation.y = Math.PI; g.add(sb);
+    B(M.targa118, -9.6, 2.4, -0.15, 1.1, 0.82, 0.08);
+    return g;
+  }
+  /* ala: piano terra vetrato con interno, piano primo a nastro */
+  B(M.avorio, 0, 5.1, 5, 22, 3.4, 10); // piano primo y3,4..6,8
+  B(M.grigioFascia, 0, 3.32, 5, 22.5, 0.34, 10.5);
+  nastroVetri(g, M, 0, 5.15, -0.02, 20, 0, q);
+  nastroVetri(g, M, 0, 5.15, 10.02, 20, Math.PI, q);
+  if (q === 2) for (const sx of [-11.06, 11.06]) for (const wz of [2.5, 5, 7.5])
+    finestraEd(g, M, sx, 5.15, wz, 1.9, 1.5, sx < 0 ? -Math.PI / 2 : Math.PI / 2, q);
+  B(M.tetto, 0, 6.95, 5, 22.7, 0.28, 10.7);
+  B(M.cemento, 0, 7.35, -0.15, 22.7, 0.55, 0.22);
+  B(M.avorioChiaro, -6, 7.6, 6, 8, 1.1, 5);
+  if (q === 2) for (const vx of [3, 8]) cilindro(g, M.alluminio, vx, 7.6, 6, 0.38, 0.45, 1.2, 12);
+  B(M.insegnaPs, 0, 7.9, -0.35, 11, 1.1, 0.24); // insegna rossa sul tetto
+  // piano terra
+  B(M.pavimentoInt, 0, 0.07, 2.2, 21.6, 0.14, 6.4);
+  B(M.interno, 0, 1.7, 5.6, 22, 3.4, 0.3);
+  for (const sx of [-10.85, 10.85]) B(M.avorio, sx, 1.7, 5, 0.3, 3.4, 10);
+  B(M.avorio, 0, 1.7, 9.85, 22, 3.4, 0.3);
+  if (q === 2) for (const wx of [-7.5, -2.5, 2.5, 7.5])
+    finestraEd(g, M, wx, 1.9, 10.06, 2.0, 1.5, 0, q);
+  B(M.alluminio, 0, 1.25, 10.04, 1.8, 2.5, 0.12); // porta di servizio retro
+  B(M.vetro, 0, 1.7, 10.12, 1.5, 1.5, 0.05);
+  for (let i = 0; i <= 6; i++) B(M.cemento, -10.5 + i * 3.5, 1.7, 0, 0.5, 3.4, 0.5);
+  B(M.vetro, -2.2, 1.65, -0.02, 16.5, 3.1, 0.08);
+  B(M.vetro, 8.8, 1.65, -0.02, 4.2, 3.1, 0.08);
+  for (let i = 0; i < (q === 2 ? 8 : 4); i++)
+    B(M.alluminio, -10 + i * (q === 2 ? 2.85 : 6.6), 1.65, -0.1, 0.09, 3.2, 0.06);
+  B(M.rossoPs, 0, 3.28, -0.12, 22.2, 0.26, 0.14);
+  // interno PS: triage, attesa, barelle, monitor, corridoio
+  bancoTriage(g, M, -1, 4.2, 0, M.triage);
+  sedieAttesa(g, M, -7.5, 1.1, q === 2 ? 7 : 4, Math.PI);
+  sedieAttesa(g, M, 8.6, 3.8, q === 2 ? 5 : 3, -Math.PI / 2);
+  barellaEd(g, M, -5.2, 3.4, 0.2);
+  barellaEd(g, M, 3.8, 3.2, -0.12);
+  if (q === 2) {
+    lettoEd(g, M, -9.6, 4.2, Math.PI / 2);
+    barellaEd(g, M, 0.5, 0.9, 1.3);
+    for (let i = 0; i < 4; i++) B(M.azzurro, -7.5 + i * 5, 1.25, 5.4, 1.7, 2.5, 0.1);
+    tubo(g, M.legno, [-10, 0.95, 5.15], [10, 0.95, 5.15], 0.045, 10);
+    for (let i = 0; i < 4; i++) B(M.luce, -7.5 + i * 5, 3.28, 2.2, 2.6, 0.07, 0.35);
+  }
+  B(M.nero, -1, 2.5, 5.4, 1.5, 0.95, 0.08);
+  B(M.monitor, -1, 2.5, 5.34, 1.4, 0.85, 0.03);
+  /* camera calda passante 14x7 h4: aperta fronte e lati, 4 stalli */
+  B(M.cemento, 0, 4.18, -3.5, 14.8, 0.34, 7.8);
+  B(M.rossoPs, 0, 3.92, -7.42, 14.8, 0.5, 0.16);
+  B(M.insegnaPs, 0, 4.95, -7.45, 11.5, 1.2, 0.22);
+  B(M.nero, 0, 4.95, -7.3, 11.8, 1.4, 0.08);
+  for (const cx of [-7.0, -2.35, 2.35, 7.0]) cilindro(g, M.alluminio, cx, 2.0, -6.95, 0.15, 0.15, 4.0, 12);
+  for (const sx of [-7.25, 7.25]) B(M.rossoPs, sx, 3.92, -3.5, 0.16, 0.5, 7.8); // fasce laterali passante
+  if (q === 2) for (const posto of POSTI_PS) B(M.luce, posto.x, 3.98, -3.5, 1.8, 0.07, 0.4);
+  const pps = portaPs(M, q, 2.6, 2.7); pps.position.set(8.8, 0, -0.18); g.add(pps);
+  B(M.targa118, -9.6, 2.5, -0.2, 1.15, 0.86, 0.08);
+  B(M.ingresso, 8.8, 3.55, -0.25, 3.4, 0.62, 0.14);
+  B(M.cemento, 8.8, 0.09, -1.6, 4.6, 0.18, 3.2); // rampa pedonale
+  for (const posto of POSTI_PS) {
+    for (const s of [-1, 1]) B(M.bianco, posto.x + s * 1.45, 0.1, -3.5, 0.13, 0.03, 6.4);
+    B(M.giallo, posto.x, 0.1, -6.55, 2.9, 0.03, 0.16);
+    B(M.targa118, posto.x, 3.35, -0.22, 0.72, 0.54, 0.06);
+  }
+  B(M.rossoPs, 0, 0.09, -8.7, 20, 0.045, 2.7); // corsia rossa
+  const sb = sbarraOsp(M, q); sb.position.set(11.6, 0, -10.4); sb.rotation.y = Math.PI; g.add(sb);
+  if (q === 2) {
+    for (const [lx, lz] of [[-11, -10], [11, -6]]) lampioneEd(g, M, lx, lz);
+    for (const [ax, az, s] of [[-11, 8, 1.0], [11, 9, 1.05], [-11, -4, 0.85]])
+      alberoEd(g, M, ax, az, q, s);
+    for (let i = 0; i < 5; i++) ellissoide(g, M.siepe, -11 + i * 3.2, 0.42, -11.4, 1.4, 0.45, 0.55, 10);
+  }
+  return g;
+}
+const POSTI_OSPEDALE_OUT = POSTI_OSPEDALE;
+
+
 export const MODELLI = {
   ambulanza: {
     crea: q => ambulanza(q ?? 'media'),
     larghezza: 2.05, profondita: 5.41, lunghezza: 5.41, altezza: 2.75,
+  },
+  ospedale: {
+    crea: q => ospedale(q ?? 'media'),
+    larghezza: 48, profondita: 70, lunghezza: 70, altezza: 19.7,
+    posti: POSTI_OSPEDALE,
+    uscita: { x: 27, z: -16, yaw: Math.PI / 2 },
+    risveglio: { x: 6.5, z: -6 },
+  },
+  pronto_soccorso: {
+    crea: q => prontoSoccorso(q ?? 'media'),
+    larghezza: 24, profondita: 26, lunghezza: 26, altezza: 8.45,
+    posti: POSTI_PS,
+    uscita: { x: 9, z: -11, yaw: Math.PI / 2 },
+    risveglio: { x: 8.8, z: -3.4 },
   },
 };
