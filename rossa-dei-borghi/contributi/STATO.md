@@ -60,3 +60,7 @@ Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 ## Aggiornamento 28/12, ore 12:25 (bis): distributori
 - `servizi.js` (distributori e colonnine) lo fa **Claude**. ChatGPT e Antigravity **non** lo fanno.
 - ChatGPT fa solo: `ricercato.js`, `carburante.js`, `suoni_sirene.js`, `prova-inseguimento.html` (con un distributore finto, una scatola).
+
+## Aggiornamento 28/12, ore 12:55
+- Antigravity `edifici.js`: **montato** (87). ChatGPT `ricercato.js` e `suoni_sirene.js`: **montati** (88), con le auto del gioco e livree nuove. `carburante.js`: approvato, da montare.
+- Muse: ambulanza, autopompa, ospedale, pronto soccorso, postazione 118, logica, suoni, prova. Antigravity: `soccorsi-mezzi.js`, `caserma_vf.js`, `eliambulanza.js`, `attrezzature.js`.
