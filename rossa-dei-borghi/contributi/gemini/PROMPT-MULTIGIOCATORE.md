@@ -1,10 +1,10 @@
-# Multigiocatore completo con voce per "Il Regno dei 3 Comuni"
+# Multigiocatore completo con voce e video per "Il Regno dei 3 Comuni"
 
 Sei lo sviluppatore unico di questa funzione. Falla tutta, dall'inizio alla fine, senza consegne intermedie e senza chiedermi conferme sulle scelte tecniche: quelle importanti sono già decise qui sotto. Lavora un pezzo alla volta, prova ogni pezzo e passa al successivo. Rispondi e scrivi i commenti in italiano.
 
 ## 1. Che cosa voglio
 
-Da 2 a 4 persone giocano insieme nello stesso mondo e si parlano col microfono. Deve andare anche se siamo solo in 2 o in 3. Su PC (Chrome, Edge) e su telefono e tablet Android. Il gioco da soli deve restare identico a oggi: se nessuno apre il multigiocatore, non cambia nulla e non si apre nessuna connessione.
+Da 2 a 4 persone giocano insieme nello stesso mondo, si parlano col microfono e si vedono con la fotocamera. Microfono e fotocamera si accendono e si spengono ognuno per conto suo, quando si vuole. Deve andare anche se siamo solo in 2 o in 3. Su PC (Chrome, Edge) e su telefono e tablet Android. Il gioco da soli deve restare identico a oggi: se nessuno apre il multigiocatore, non cambia nulla e non si apre nessuna connessione.
 
 ## 2. Dove lavori
 
@@ -32,7 +32,7 @@ Da 2 a 4 persone giocano insieme nello stesso mondo e si parlano col microfono. 
 ## 4. Schermate
 
 - Nel menu iniziale un pulsante **"Gioca con gli amici"**, accanto a "Gioca" ed "Esplora le zone". La stessa voce va nel menu di gioco (tasto G).
-- Finestra con: nome (salvato nel browser, massimo 14 caratteri), "Crea stanza", "Entra con il codice", elenco dei presenti con colore, paese scelto, qualità del collegamento (ms) e stato del microfono.
+- Finestra con: nome (salvato nel browser, massimo 14 caratteri), "Crea stanza", "Entra con il codice", elenco dei presenti con colore, paese scelto, qualità del collegamento (ms), stato del microfono e della fotocamera.
 - In partita un riquadro piccolo con i nomi e un'icona che si accende quando uno parla. Non deve coprire minimappa, barra delle armi, stelle della polizia o pulsanti a tocco. Provalo a 1280×720, 844×390 e 1200×800.
 - Avvisi brevi: "Marco è entrato", "Marco è uscito", "Marco è stato colpito".
 - Stile uguale al resto: carattere Barlow Condensed, colori già usati (rosso `#c4101f`, crema `#fff6e6`, giallo `#ffd34d`). Testi in italiano.
@@ -45,6 +45,19 @@ Da 2 a 4 persone giocano insieme nello stesso mondo e si parlano col microfono. 
 - Tasto **B tenuto premuto** per parlare, oppure "Microfono sempre aperto" nella finestra. Controlla prima che il tasto B sia libero: oggi in `libero.js` chiama la squadra. Sposta **la voce** su un tasto libero, non i comandi che ci sono già, e scrivilo nel menu. Su telefono un pulsante tondo con l'icona del microfono, almeno 48 px.
 - Volume regolabile per ogni persona, e silenzia per ogni persona. Due modalità: **radio** (ti sento sempre uguale, predefinita) e **vicinanza** (la voce cala con la distanza, da 10 a 150 metri).
 - Quando qualcuno parla abbassa del 40% i suoni del gioco. L'audio del gioco è un `AudioContext` già creato: leggi come lo espone `game.js` (oggetto `A`, uscita `A.m`) e collegati lì.
+
+### Video
+
+- Ogni giocatore può accendere la **fotocamera** quando vuole. Parte **sempre spenta**, e il permesso si chiede solo quando preme "Attiva fotocamera". Microfono e fotocamera sono indipendenti: solo voce, solo video, tutti e due, nessuno dei due.
+- **Due pulsanti sempre visibili in partita**, uno per il microfono e uno per la fotocamera, con icona barrata e colore rosso quando sono spenti. Su PC anche un tasto per ciascuno, scelto fra quelli liberi e scritto nel menu. Sul telefono almeno 48 px.
+- **Spegnere vuol dire spegnere davvero**: per la fotocamera ferma la traccia con `track.stop()`, così si spegne anche la spia del dispositivo, e gli altri vedono subito il riquadro con l'iniziale e il colore al posto dell'immagine. Per il microfono la traccia si disattiva all'istante (`enabled=false`), e dopo 30 secondi si ferma del tutto. Uscendo dalla stanza o chiudendo la pagina si ferma tutto.
+- Accendere e spegnere **non deve far cadere** il collegamento né la partita: usa `RTCRtpSender.replaceTrack` oppure una chiamata video separata da quella audio.
+- **Riquadri video**: piccoli, uno per amico, con nome e bordo del suo colore, che si illumina quando parla. Su PC 160×120 in colonna sul lato destro, sotto la barra delle armi; su telefono 96×72. Si possono trascinare, ingrandire con un clic e nascondere tutti con un pulsante. Non devono coprire minimappa, armi, stelle o comandi a tocco.
+- La propria immagine si vede in un riquadro più piccolo, a specchio, e si può nascondere.
+- Per ogni amico: "Nascondi video" e "Silenzia", che valgono solo per me.
+- Qualità adatta al gioco: 320×240 a 15 immagini al secondo, al massimo 200 kbit/s per collegamento, impostati con `RTCRtpSender.setParameters`. Se la rete o il computer faticano, il video cala per primo (fino a 160×120 a 8 immagini, poi si sospende con un avviso): la voce e il gioco hanno sempre la precedenza.
+- Su telefono scelta fra fotocamera davanti e dietro. Se la fotocamera manca, è negata o è usata da un altro programma, messaggio chiaro e si continua a giocare.
+- Niente registrazioni, foto o salvataggi di audio e video: le immagini passano solo da un giocatore all'altro.
 
 ## 6. Che cosa deve essere uguale per tutti
 
@@ -77,7 +90,7 @@ Soldi, missioni e salvataggi restano personali.
 ## 7. Movimento fluido
 
 - Invia lo stato del giocatore e del suo mezzo **15 volte al secondo**, il traffico della zona **8 volte al secondo**, solo entro 450 metri dal destinatario. Se è fermo, una volta al secondo.
-- Formato **binario** (`DataView`), non JSON, sul canale veloce: posizione in centimetri relativa a un'origine, angoli in 16 bit, numero progressivo per scartare i pacchetti vecchi. Obiettivo: meno di 40 KB al secondo in invio per giocatore in 4, voce esclusa.
+- Formato **binario** (`DataView`), non JSON, sul canale veloce: posizione in centimetri relativa a un'origine, angoli in 16 bit, numero progressivo per scartare i pacchetti vecchi. Obiettivo: meno di 40 KB al secondo in invio per giocatore in 4, voce e video esclusi.
 - Chi riceve **interpola** con 120 ms di ritardo; se manca un pacchetto prosegue al massimo per 250 ms, poi rallenta e si ferma. Niente scatti, niente mezzi che affondano o volano. Angoli interpolati sulla via più corta.
 - Se qualcuno mette la scheda in secondo piano il browser rallenta: mostralo come "in pausa", non farlo sparire.
 - Il multigiocatore non deve togliere più di 2 ms per fotogramma con 4 giocatori. Niente oggetti nuovi creati a ogni fotogramma.
@@ -102,7 +115,7 @@ I mezzi degli altri vanno aggiunti a `L.mezzi`, così si scontrano e si possono 
 
 ## 9. Prove da fare prima di consegnare
 
-Provale davvero, aprendo il gioco in finestre separate con Playwright (due e poi quattro pagine, voce con `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`). Per non dipendere dalla rete, nei test usa un PeerServer locale (pacchetto npm `peer`), poi fai almeno una prova con quello vero.
+Provale davvero, aprendo il gioco in finestre separate con Playwright (due e poi quattro pagine, voce e video con `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`). Per non dipendere dalla rete, nei test usa un PeerServer locale (pacchetto npm `peer`), poi fai almeno una prova con quello vero.
 
 1. In 2: crea, entra col codice, entra con l'indirizzo d'invito, esci, rientra.
 2. In 4: tutti si vedono; il quinto è rifiutato con il messaggio giusto.
@@ -114,9 +127,10 @@ Provale davvero, aprendo il gioco in finestre separate con Playwright (due e poi
 8. Il capo chiude la pagina: gli altri continuano con un capo nuovo.
 9. Linea tolta per 10 secondi: si ricollega da sola.
 10. Voce: il segnale di A arriva a B; silenzia, volume e vicinanza funzionano. Microfono negato: si gioca lo stesso.
-11. 15 minuti di partita in 2 e 10 minuti in 4: il numero di oggetti in scena, di mezzi e la memoria non devono crescere senza fine, e in console nessun errore.
-12. Partita da soli: nessuna connessione aperta, nessun rallentamento, tutto come prima.
-13. Telefono simulato 844×390 col tocco: pulsanti raggiungibili e non sovrapposti.
+11. Video: A accende la fotocamera e B lo vede; A la spegne, la traccia risulta `ended` e B vede l'iniziale; A la riaccende. Accendere e spegnere 10 volte di seguito microfono e fotocamera, in tutti gli ordini, senza far cadere la partita. Solo voce, solo video, tutti e due, nessuno. In 4 con tutte le fotocamere accese il gioco non deve perdere più del 15% di fotogrammi rispetto a senza video. Fotocamera negata: si gioca lo stesso.
+12. 15 minuti di partita in 2 e 10 minuti in 4: il numero di oggetti in scena, di mezzi e la memoria non devono crescere senza fine, e in console nessun errore.
+13. Partita da soli: nessuna connessione aperta, nessun permesso chiesto, nessun rallentamento, tutto come prima.
+14. Telefono simulato 844×390 col tocco: pulsanti e riquadri video raggiungibili e non sovrapposti.
 
 Se una prova fallisce, correggi e rifalla. Non consegnare funzioni finte, pulsanti che non fanno nulla o parti "da completare".
 
@@ -125,8 +139,8 @@ Se una prova fallisce, correggi e rifalla. Non consegnare funzioni finte, pulsan
 Sul ramo `multigiocatore`, tutto con commit e push:
 
 - il codice e la libreria PeerJS con la sua licenza;
-- `contributi/gemini/MULTIGIOCATORE.md` con: come funziona, elenco dei ganci `// MULTI` (file e funzione), formato dei messaggi, tasti usati, tabella delle 13 prove con risultato e numeri misurati;
-- le immagini delle prove in `contributi/gemini/foto-multi/`: due schermate affiancate con A e B nello stesso posto, passeggero in auto, guerra in due, quattro giocatori insieme, finestra della stanza su PC e su telefono;
+- `contributi/gemini/MULTIGIOCATORE.md` con: come funziona, elenco dei ganci `// MULTI` (file e funzione), formato dei messaggi, tasti usati, tabella delle 14 prove con risultato e numeri misurati;
+- le immagini delle prove in `contributi/gemini/foto-multi/`: due schermate affiancate con A e B nello stesso posto, passeggero in auto, guerra in due, quattro giocatori insieme con i riquadri video, finestra della stanza su PC e su telefono;
 - lo script delle prove, rilanciabile.
 
 Nel messaggio finale scrivi soltanto: ultimo commit, che cosa funziona, che cosa **non** hai potuto verificare. Se qualcosa non va, dillo chiaramente.
