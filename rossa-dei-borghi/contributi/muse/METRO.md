@@ -71,13 +71,13 @@ In `passo`, se `L.F` esiste e ha `riga`: `L.F.strati.metro=[[tipo,x,y,z,direzion
 ## Velocità
 Massimo 120.000 triangoli e 60 chiamate di disegno con tutto visibile. Unisci le geometrie per materiale con `mergeGeometries`, usa `InstancedMesh` per i pezzi ripetuti, disegna solo la stazione vicina e la galleria entro 200 m. Dentro `passo` non creare oggetti nuovi.
 
-## Ordine di lavoro: un commit per ogni passo
+## Ordine di lavoro: un commit per ogni passo, senza fermarsi
 1. Stazione e scale con le texture, camminata completa: scendi, tornelli, banchina, risali, esci.
 2. Treno con interno, porte, salita, viaggio e discesa in tutte e 3 le fermate, nei due sensi.
-3. Persone, dettagli, luci, suoni se c'è tempo.
-Dopo ogni passo fermati e rispondi "Fatto passo N": il supervisore controlla e ti dice cosa correggere.
+3. Persone, dettagli, luci, suoni.
+Nessun controllo intermedio: alla fine di ogni passo fai tu tutti i controlli qui sotto, correggi e vai al passo dopo. Rispondi "Fatto" solo quando tutti e 3 i passi sono finiti e ogni controllo è superato.
 
-## Controlli prima di ogni consegna
+## Controlli alla fine di ogni passo
 - Nessun errore nella console.
 - Parti da ognuna delle 3 fermate, arriva alle altre 2 ed esci in strada.
 - Cammina contro tutti i muri: non si passa e non ci si incastra.
