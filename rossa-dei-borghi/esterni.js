@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {MODELLI as MEZ} from './ext/gemini-mezzi.js';
-const M={...MEZ},C={},MOBILI=/^(ruota|rotore|elica|radar|timone|portellone)/;let LITE=0,FINE=1;
+import {MODELLI as BAR} from './ext/gemini-barche.js';
+const M={...MEZ,...BAR},C={},MOBILI=/^(ruota|rotore|elica|radar|timone|portellone)/;let LITE=0,FINE=1;
 export const imposta=q=>{LITE=q.lite?1:0;FINE=!LITE||q.shadow?1:0};
 export const ha=n=>!!M[n];export const aggiungi=o=>Object.assign(M,o);
 // materiali leggeri: tutto ciò che non ha texture finisce in un materiale solo, col colore nei vertici e la lucentezza nell'alfa

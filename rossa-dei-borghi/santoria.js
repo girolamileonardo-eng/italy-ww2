@@ -4,6 +4,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {palazzi} from './palazzi.js';
 import {mare as mare0} from './mare.js';
 import {pianta} from './verde.js';
+import {pezzi,misure} from './esterni.js';
 import {nearestS,SAN,suolo,rng,clamp,lerp} from './geo.js';
 
 export function costruisciSantoria({W,addSol,LU,L,io,q}){
@@ -132,16 +133,14 @@ export function costruisciSantoria({W,addSol,LU,L,io,q}){
  LU.push({c:'citta',n:'Spiaggia di Santoria',x:-7145,z:3560,a:-Math.PI/2});
 
  // ---------- barche ormeggiate ----------
- const ba=B();
- const scafo=(x,z,ry,c,l=13)=>{const cs=Math.cos(ry),sn=Math.sin(ry),P=(u,v)=>[x+u*cs+v*sn,z-u*sn+v*cs];
-  let[a,b]=P(0,0);ba.box(c,l,2.4,l*.34,a,C.mare-.7,b,ry);
-  [a,b]=P(l*.58,0);ba.box(c,l*.34,2,2.2,a,C.mare-.5,b,ry);
-  [a,b]=P(-l*.1,0);ba.box(0xf4f0e2,l*.42,2.6,l*.26,a,C.mare+1.5,b,ry);
-  [a,b]=P(-l*.1,0);ba.box(0x33505e,l*.44,.9,l*.28,a,C.mare+3.2,b,ry);
-  [a,b]=P(l*.22,0);ba.cil(0x8a6a44,.16,.16,l*.95,a,C.mare+1.4,b,7)};
- for(let i=0;i<14;i++)scafo(-7060+i*46,4168+(i%2)*26,Math.PI/2+(r()-.5)*.24,cont[(r()*5)|0],11+r()*7);
- for(let i=0;i<7;i++)scafo(-7205,3840+i*42,0,cont[(r()*5)|0],10+r()*6);
- met(ba.fine(),vc,0,0,0,0,1600);
+ // marina: pontili di legno a pettine davanti alla spiaggia, con barche vere; alcune si guidano (ormeggi)
+ const OR=[],FE={};{const W1=B(),pal=(x,z,l,p)=>{W1.box(0x8a6d4c,l,.25,p,x,C.mare+.75,z);for(let u=-l/2+1;u<=l/2;u+=6)for(const v of[-p/2+.2,p/2-.2])W1.cil(0x5d4a36,.16,.16,3.6,x+u,C.mare-2.2,z+v,6);addSol(quad(x,z,0,l,p),C.mare+1)},ferma=(k,x,z,ry)=>(FE[k]??=[]).push([x,z,ry]);
+  for(const[z0,n]of[[3300,9],[3420,9],[3560,8]]){let xr=-7200;while(suolo(xr,z0)>C.mare+.2&&xr>-7330)xr-=2;const L0=n*15+10;pal(xr-L0/2+10,z0,L0+24,3.2);for(let i=0;i<n;i++)for(const s of[-1,1]){const x=xr-16-i*15,gr=i>=n-2,k=gr?['yacht_20m','catamarano','yacht_20m'][(r()*3)|0]:['motoscafo','barca_vela','motoscafo_sportivo','gommone','peschereccio','barca_vela','motoscafo'][(r()*7)|0],g=misure(k),z=z0+s*(1.6+g.lunghezza/2+1.2);if(suolo(x,z)>C.mare-1.2||r()<.1)continue;const gu={motoscafo:'motoscafo',motoscafo_sportivo:'offshore',gommone:'gommone',yacht_20m:'yacht',barca_vela:'vela',catamarano:'catam',peschereccio:'pesch'}[k];if((i+(s>0))%4==1&&!OR.some(o=>o[0]==gu&&Math.abs(o[2]-z)<60))OR.push([gu,x,z,s*Math.PI/2*-1]);else ferma(k,x,z,s*Math.PI/2*-1)}
+   LU.push({c:'citta',n:'Marina di Santoria, pontile '+(z0==3300?1:z0==3420?2:3),x:xr+6,z:z0+4,a:-Math.PI/2})}
+  OR.push(['motoacqua',-7262,3490,Math.PI],['motoacqua',-7262,3498,Math.PI],['megayacht',-7440,3700,Math.PI*.9],['traghetto',-6840,4152,0],['aliscafo',-6930,4146,0],['motoscafo',-7000,4140,0]);
+  ferma('yacht_45m',-7520,3480,2.6);ferma('barca_vela',-7600,3850,.8);ferma('barca_vela',-7700,3560,2.2);ferma('traghetto_auto',-6650,4152,0);ferma('peschereccio',-6560,4142,0);ferma('peschereccio',-6530,4142,0);
+  met(W1.fine(),vc,0,0,0,0,1400);const m4=new THREE.Matrix4();for(const k in FE)for(const[g,mt]of pezzi(k,'media')){const o=new THREE.InstancedMesh(g,mt,FE[k].length);FE[k].forEach(([x,z,a],i)=>o.setMatrixAt(i,m4.makeRotationY(a).setPosition(x,C.mare+.02,z)));o.castShadow=true;o.computeBoundingSphere();o.userData.vd=/yacht|traghetto/.test(k)?2400:1500;o.userData.no=1;W.grp.add(o)}
+  for(const k in FE)for(const[x,z,a]of FE[k]){const g=misure(k);addSol(quad(x,z,a,g.lunghezza*.92,g.larghezza*.9),C.mare+1.4)}}
 
  // ---------- isola con la fortezza ----------
  const iso=B(),[ixx,izz]=C.isola,iy2=C.y+11;
@@ -170,7 +169,7 @@ export function costruisciSantoria({W,addSol,LU,L,io,q}){
  LU.push({c:'citta',n:'Santoria, lungomare',x:-7100,z:3700,a:-Math.PI/2});
  LU.push({c:'citta',n:'Santoria, centro',x:C.x+90,z:C.z,a:Math.PI});
 
- const S=L.santoria={case:LI,nome:(x,z)=>Math.hypot(x-C.x,z-C.z)<C.R+180||Math.hypot(x-C.isola[0],z-C.isola[1])<340
+ const S=L.santoria={ormeggi:OR,case:LI,nome:(x,z)=>Math.hypot(x-C.x,z-C.z)<C.R+180||Math.hypot(x-C.isola[0],z-C.isola[1])<340
    ?'Santoria<small>città sul mare · in onore di Santoro</small>':''};
  let tt=0;
  S.tutto=dt=>{tt+=dt;const vic=Math.hypot(io.x-C.x,io.z-C.z)<2600;

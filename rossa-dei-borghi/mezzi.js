@@ -5,7 +5,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {pronte,montaAuto} from './auto.js';
 import {FORME} from './forme-auto.js';
 import {monta as montaE,misure,pezzi} from './esterni.js';
-const EST={eli:'elicottero_civile',elim:'elicottero_militare',aereo:'aereo_piccolo',jet:'aereo_linea',bus:'autobus',furg:'furgone',camion:'camion',tir:'tir_motrice',moto:'moto',tratt:'trattore',scuola:'pulmino'};
+const EST={eli:'elicottero_civile',elim:'elicottero_militare',aereo:'aereo_piccolo',jet:'aereo_linea',bus:'autobus',furg:'furgone',camion:'camion',tir:'tir_motrice',moto:'moto',tratt:'trattore',scuola:'pulmino',motoscafo:'motoscafo',offshore:'motoscafo_sportivo',gommone:'gommone',motoacqua:'moto_acqua',yacht:'yacht_20m',megayacht:'yacht_45m',vela:'barca_vela',catam:'catamarano',pesch:'peschereccio',traghetto:'traghetto_auto',aliscafo:'aliscafo'};
 export const aereiFermi=()=>pezzi('aereo_linea','media');
 
 const C=h=>new THREE.Color(h);
@@ -134,8 +134,17 @@ export const LISTA={
   eli:{n:'Elicottero',t:'eli',f:()=>elicottero(0),v:260,a:12,st:1,hp:130,m:2,col:[0xf1f1ee,0x1c3a66]},
   elim:{n:'Elicottero armato',t:'eli',f:()=>elicottero(1),v:290,a:14,st:1,hp:220,m:4,col:[0x4b5638],razzi:1},
   aereo:{n:'Aereo da turismo',t:'aereo',f:aereo,v:310,a:9,st:1,hp:90,m:1,vs:23,col:[0xf6f5f0]},
-  motoscafo:{n:'Motoscafo di Santoria',t:'barca',f:()=>barca({L:8.5,W:2.9}),v:95,a:6,st:1.15,hp:90,m:1.6,col:[0x1f7fa8,0xc23b2e,0xf2b90f,0xf4f0e2]},
-  traghetto:{n:'Traghetto per la Fortezza',t:'barca',f:()=>barca({L:26,W:8,trag:1}),v:42,a:2.2,st:.55,hp:320,m:60,col:[0x1f6fb4]},
+  motoscafo:{n:"Motoscafo di Santoria",t:'barca',v:75,a:5,st:1.1,hp:90,m:1.6,col:[0xffffff]},
+  offshore:{n:"Saetta, motoscafo sportivo",t:'barca',v:130,a:9,st:1.15,hp:90,m:1.8,col:[0xffffff]},
+  gommone:{n:"Gommone",t:'barca',v:70,a:6,st:1.3,hp:70,m:0.8,col:[0xffffff]},
+  motoacqua:{n:"Moto d'acqua",t:'barca',v:105,a:9,st:1.6,hp:50,m:0.4,col:[0xffffff]},
+  yacht:{n:"Yacht Brezza, 20 metri",t:'barca',v:55,a:2.6,st:0.75,hp:220,m:18,col:[0xffffff]},
+  megayacht:{n:"Yacht Imperiale, 45 metri",t:'barca',v:42,a:1.5,st:0.5,hp:420,m:60,col:[0xffffff]},
+  vela:{n:"Barca a vela",t:'barca',v:28,a:1.4,st:0.8,hp:120,m:6,col:[0xffffff]},
+  catam:{n:"Catamarano",t:'barca',v:32,a:1.6,st:0.75,hp:140,m:8,col:[0xffffff]},
+  pesch:{n:"Peschereccio",t:'barca',v:30,a:1.5,st:0.7,hp:180,m:14,col:[0xffffff]},
+  traghetto:{n:"Traghetto per la Fortezza",t:'barca',v:38,a:1.4,st:0.45,hp:420,m:80,col:[0xffffff]},
+  aliscafo:{n:"Aliscafo",t:'barca',v:85,a:3,st:0.6,hp:240,m:24,col:[0xffffff]},
   jet:{n:'Jet di linea regionale',t:'aereo',f:jet,v:760,a:14,st:.6,hp:260,m:25,vs:48,col:[0xf6f5f0]},
   m13:{n:'M13/40',t:'carro',v:48,a:4,st:1,hp:420,m:14,dan:70,ric:1.9,r:4.5},m15:{n:'M15/42',t:'carro',v:52,a:4,st:1,hp:450,m:15,dan:78,ric:1.7,r:4.5},m11:{n:'M11/39',t:'carro',v:45,a:4,st:1,hp:380,m:11,dan:60,ric:2,r:4},
   p40:{n:'P26/40',t:'carro',v:55,a:3.6,st:.9,hp:640,m:26,dan:120,ric:2.5,r:6.5},sem:{n:'Semovente 75/18',t:'carro',v:48,a:4,st:1,hp:460,m:14,dan:135,ric:2.6,r:7,fisso:1},l6:{n:'L6/40',t:'carro',v:58,a:5,st:1.3,hp:300,m:7,dan:18,ric:.26,r:2},l3:{n:'L3/35',t:'carro',v:58,a:5,st:1.4,hp:220,m:3,dan:9,ric:.11,r:0,fisso:1},
@@ -161,7 +170,7 @@ export function crea(k,col){
     m.ruote=[];const T=new THREE.Matrix4();m.rin=c.R.map(w=>{const I=new THREE.InstancedMesh(w.g,M,w.pos.length);w.pos.forEach((p,i)=>I.setMatrixAt(i,T.makeTranslation(...p)));I.frustumCulled=false;g.add(I);return{I,w}});
     if(c.cing){const P=c.cing.p,n=P.length,ps=[],ix=[];for(const s of[-1,1])for(let i=0;i<n;i++){const a=P[(i+n-1)%n],b=P[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=(b[1]-a[1])/l,ny=-(b[0]-a[0])/l,q=ps.length/3,e=i%2?.05:.025;for(const[o,z]of[[-.03,-1],[-.03,1],[e,1],[e,-1]])ps.push(P[i][0]+nx*o,P[i][1]+ny*o,s*c.cing.z+z*c.cing.w/2);const h=(i+1)%n,q2=q-i*4+h*4;for(let j=0;j<4;j++){const u=(j+1)%4;ix.push(q+j,q2+j,q+u,q+u,q2+j,q2+u)}}const B=new THREE.BufferGeometry();B.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));B.setIndex(ix);B.computeVertexNormals();const o=new THREE.Mesh(B,cingM);cingM.side=THREE.DoubleSide;o.castShadow=true;g.add(o)}
     const bb=new THREE.Box3().setFromBufferAttribute(c.G.scafo.attributes.position);m.L=bb.max.x-bb.min.x;m.W=Math.max(bb.max.z-bb.min.z,c.cing?2*c.cing.z+c.cing.w:0);m.H=c.tp[1]+.6}
-  else if(EST[k]){const n=EST[k],R=montaE(g,n),q=misure(n);m.L=q.lunghezza;m.W=d.t=='aereo'?4:d.t=='eli'?2.6:q.larghezza;m.H=q.altezza;m.ruote=Object.keys(R).filter(a=>/^ruota/.test(a)).map(a=>({p:R[a].p,o:R[a].o,r:R[a].y,st:R[a].x>.5}));if(k=='moto')m.due=1;if(d.rim){const T=new THREE.Group(),Q=montaE(T,'tir_rimorchio'),z=misure('tir_rimorchio');T.rotation.order='YZX';m.rim={g:T,ruote:Object.keys(Q).filter(a=>/^ruota/.test(a)).map(a=>({p:Q[a].p,o:Q[a].o,r:Q[a].y})),perno:5.6,yaw:0,L:z.lunghezza,W:z.larghezza};m.gancio=-1.6}m.rot=R.rotore?.o;m.cod=R.rotore_coda?.o;m.eli=R.elica?.o}
+  else if(EST[k]){let gg=g;if(d.t=='barca'){gg=m.gal=new THREE.Group();gg.position.y=.6;g.add(gg)}const n=EST[k],R=montaE(gg,n),q=misure(n);m.L=q.lunghezza;m.W=d.t=='aereo'?4:d.t=='eli'?2.6:q.larghezza;m.H=q.altezza;m.posto=q.posto;m.ruote=Object.keys(R).filter(a=>/^ruota/.test(a)).map(a=>({p:R[a].p,o:R[a].o,r:R[a].y,st:R[a].x>.5}));if(k=='moto')m.due=1;if(d.rim){const T=new THREE.Group(),Q=montaE(T,'tir_rimorchio'),z=misure('tir_rimorchio');T.rotation.order='YZX';m.rim={g:T,ruote:Object.keys(Q).filter(a=>/^ruota/.test(a)).map(a=>({p:Q[a].p,o:Q[a].o,r:Q[a].y})),perno:5.6,yaw:0,L:z.lunghezza,W:z.larghezza};m.gancio=-1.6}m.rot=R.rotore?.o;m.cod=R.rotore_coda?.o;m.eli=R.elica?.o}
   else if(FORME[k]&&pronte()){col??=d.col[Math.random()*d.col.length|0];const A=montaAuto(g,k,FORME[k],col);m.ruote=A.ruote;m.L=A.F.L;m.W=A.F.W;m.H=A.F.H;if(k=='polizia'){const b=new Pezzi();b.box(0x1c4fd6,.22,.1,.46,-.28,m.H+.06,-.3);b.box(0x1c4fd6,.22,.1,.46,-.28,m.H+.06,.3);b.box(NERO,.26,.05,1.16,-.28,m.H,0);const o=new THREE.Mesh(b.fine().p,matP);o.castShadow=true;g.add(o)}}
   else{const f=forma(k);col??=d.col[Math.random()*d.col.length|0];m.ruote=monta(g,f,col);m.L=f.L;m.W=f.W;m.H=f.H;m.due=f.due;const mo=q=>{if(!q)return;const o=new THREE.Mesh(q.g,matP);o.position.set(...q.p);o.castShadow=true;g.add(o);return o};m.rot=mo(f.rot);m.cod=mo(f.cod);m.eli=mo(f.eli);
     if(d.rim){const r=formaR(k),R=new THREE.Group();R.rotation.order='YZX';m.rim={g:R,ruote:monta(R,r,col),perno:r.perno,yaw:0,L:r.L,W:r.W};m.gancio=f.gancio}}
