@@ -1,6 +1,7 @@
 // Persone vere: modelli con scheletro (Microsoft Rocketbox, licenza MIT) alleggeriti a tre livelli e animati dalla scheda video,
 // così centinaia di persone camminano con poche chiamate di disegno.
 import * as THREE from 'three';
+import {macchia} from './auto.js';
 const DIR=import.meta.url;
 export const SOLDATO=10,GIOCATORE=0,CIVILI=[1,2,3,4,5,6,7,8,9];
 const COM=`attribute vec4 sj,sw,aF;uniform sampler2D uA;uniform vec2 uD;varying vec3 vT;
@@ -31,6 +32,7 @@ if(vT.x>=0.&&!(vMapUv.x>.5&&vMapUv.y<.5)){float l=dot(diffuseColor.rgb,vec3(.3,.
    const m=new THREE.InstancedMesh(g,tocca(new THREE.MeshLambertMaterial({map,alphaTest:.45,side:k<2?THREE.DoubleSide:THREE.FrontSide}),k==0),n);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.count=0;m.castShadow=k<2&&q.shadow>0;m.receiveShadow=k==0;m.visible=false;
    if(m.castShadow)m.customDepthMaterial=tocca(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,alphaTest:0}),false,true);gr.add(m);return{m,f,n}});
   return{p,liv}});
+ const OMB=new THREE.InstancedMesh(...macchia(),q.lite?50:110);OMB.count=0;OMB.frustumCulled=false;OMB.renderOrder=1;gr.add(OMB);const M2=new THREE.Matrix4();
  const strati={},M=new THREE.Matrix4(),Qn=new THREE.Quaternion(),E=new THREE.Euler(),P3=new THREE.Vector3(),S3=new THREE.Vector3(),FU=new THREE.Frustum(),PM=new THREE.Matrix4(),SF=new THREE.Sphere(new THREE.Vector3(),1.3);
  const F={gr,tipi,strati,
   // riga dell'animazione per una persona: clip e fase (in cicli, oppure secondi per le pose da fermo)
@@ -38,10 +40,10 @@ if(vT.x>=0.&&!(vMapUv.x>.5&&vMapUv.y<.5)){float l=dot(diffuseColor.rgb,vec3(.3,.
   durata(t,k){const c=tipi[t].p.clip[k]||tipi[t].p.clip.fermo;return c[1]/c[2]},
   passo(t,corre){return tipi[t].p.passo[corre?1:0]},mani(t,r){return tipi[t].p.mani[Math.round(r)]||tipi[t].p.mani[0]},
   // una voce: [tipo, x, y, z, direzione, riga, tinta|null, scala, caduta]
-  disegna(C){PM.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);FU.setFromProjectionMatrix(PM);for(const T of tipi)for(const l of T.liv)l.c=0;const zo=(C.fov||60)/60;
+  disegna(C){PM.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);FU.setFromProjectionMatrix(PM);for(const T of tipi)for(const l of T.liv)l.c=0;const zo=(C.fov||60)/60;let no=0;
    for(const s in strati)for(const v of strati[s]){const dx=v[1]-C.position.x,dy=v[2]-C.position.y,dz=v[3]-C.position.z,d=Math.sqrt(dx*dx+dy*dy+dz*dz)*zo;SF.center.set(v[1],v[2]+.9,v[3]);if(d>30&&!FU.intersectsSphere(SF))continue;let k=d<LIM[0]?0:d<LIM[1]?1:2;const T=tipi[v[0]];while(k<2&&T.liv[k].c>=T.liv[k].n)k++;const l=T.liv[k];if(l.c>=l.n)continue;const i=l.c++;
-    E.set(0,v[4],v[8]||0,'YZX');M.compose(P3.set(v[1],v[2],v[3]),Qn.setFromEuler(E),S3.setScalar(v[7]||1));if(v[7]<0)M.scale(S3);M.toArray(l.m.instanceMatrix.array,i*16);const a=l.f.array,c=v[6];a[i*4]=v[5];a[i*4+1]=c?c[0]:-1;a[i*4+2]=c?c[1]:0;a[i*4+3]=c?c[2]:0}
-   for(const T of tipi)for(const l of T.liv){l.m.count=l.c;l.m.visible=l.c>0;if(l.c){l.m.instanceMatrix.needsUpdate=true;l.f.needsUpdate=true}}}};
+    if(d<34&&!v[8]&&no<OMB.instanceMatrix.count)OMB.setMatrixAt(no++,M2.makeScale(.95,1,.95).setPosition(v[1],v[2]+.035,v[3]));E.set(0,v[4],v[8]||0,'YZX');M.compose(P3.set(v[1],v[2],v[3]),Qn.setFromEuler(E),S3.setScalar(v[7]||1));if(v[7]<0)M.scale(S3);M.toArray(l.m.instanceMatrix.array,i*16);const a=l.f.array,c=v[6];a[i*4]=v[5];a[i*4+1]=c?c[0]:-1;a[i*4+2]=c?c[1]:0;a[i*4+3]=c?c[2]:0}
+   OMB.count=no;OMB.instanceMatrix.needsUpdate=true;for(const T of tipi)for(const l of T.liv){l.m.count=l.c;l.m.visible=l.c>0;if(l.c){l.m.instanceMatrix.needsUpdate=true;l.f.needsUpdate=true}}}};
  return F}
 // ---- viaggiatori sulle banchine: camminano, aspettano, parlano, salgono sul treno
 const pick=a=>a[Math.random()*a.length|0],ran=(a,b)=>a+Math.random()*(b-a);

@@ -2,6 +2,8 @@
 // Convenzione: davanti = +X, a terra y=0, sinistra = -Z.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {pronte,montaAuto} from './auto.js';
+import {FORME} from './forme-auto.js';
 
 const C=h=>new THREE.Color(h);
 const NERO=0x17191b,GOMMA=0x1b1b1c,CROMO=0xc9cdd1,VETRO=0x1d2a33,FARO=0xf4f1df,STOP=0xb01218,GRIGIO=0x5b6064;
@@ -156,9 +158,10 @@ export function crea(k,col){
     m.ruote=[];const T=new THREE.Matrix4();m.rin=c.R.map(w=>{const I=new THREE.InstancedMesh(w.g,M,w.pos.length);w.pos.forEach((p,i)=>I.setMatrixAt(i,T.makeTranslation(...p)));I.frustumCulled=false;g.add(I);return{I,w}});
     if(c.cing){const P=c.cing.p,n=P.length,ps=[],ix=[];for(const s of[-1,1])for(let i=0;i<n;i++){const a=P[(i+n-1)%n],b=P[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=(b[1]-a[1])/l,ny=-(b[0]-a[0])/l,q=ps.length/3,e=i%2?.05:.025;for(const[o,z]of[[-.03,-1],[-.03,1],[e,1],[e,-1]])ps.push(P[i][0]+nx*o,P[i][1]+ny*o,s*c.cing.z+z*c.cing.w/2);const h=(i+1)%n,q2=q-i*4+h*4;for(let j=0;j<4;j++){const u=(j+1)%4;ix.push(q+j,q2+j,q+u,q+u,q2+j,q2+u)}}const B=new THREE.BufferGeometry();B.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));B.setIndex(ix);B.computeVertexNormals();const o=new THREE.Mesh(B,cingM);cingM.side=THREE.DoubleSide;o.castShadow=true;g.add(o)}
     const bb=new THREE.Box3().setFromBufferAttribute(c.G.scafo.attributes.position);m.L=bb.max.x-bb.min.x;m.W=Math.max(bb.max.z-bb.min.z,c.cing?2*c.cing.z+c.cing.w:0);m.H=c.tp[1]+.6}
+  else if(FORME[k]&&pronte()){col??=d.col[Math.random()*d.col.length|0];const A=montaAuto(g,k,FORME[k],col);m.ruote=A.ruote;m.L=A.F.L;m.W=A.F.W;m.H=A.F.H;if(k=='polizia'){const b=new Pezzi();b.box(0x1c4fd6,.22,.1,.46,-.28,m.H+.06,-.3);b.box(0x1c4fd6,.22,.1,.46,-.28,m.H+.06,.3);b.box(NERO,.26,.05,1.16,-.28,m.H,0);const o=new THREE.Mesh(b.fine().p,matP);o.castShadow=true;g.add(o)}}
   else{const f=forma(k);col??=d.col[Math.random()*d.col.length|0];m.ruote=monta(g,f,col);m.L=f.L;m.W=f.W;m.H=f.H;m.due=f.due;const mo=q=>{if(!q)return;const o=new THREE.Mesh(q.g,matP);o.position.set(...q.p);o.castShadow=true;g.add(o);return o};m.rot=mo(f.rot);m.cod=mo(f.cod);m.eli=mo(f.eli);
     if(d.rim){const r=formaR(k),R=new THREE.Group();R.rotation.order='YZX';m.rim={g:R,ruote:monta(R,r,col),perno:r.perno,yaw:0,L:r.L,W:r.W};m.gancio=f.gancio}}
   return m}
 const Tm=new THREE.Matrix4(),Qm=new THREE.Quaternion(),ZZ=new THREE.Vector3(0,0,1),Pm=new THREE.Vector3(),Sm=new THREE.Vector3(1,1,1);
 export function giraRuote(m,ds,st){m.gr=(m.gr||0)-ds;for(const w of m.ruote){w.o.rotation.z=m.gr/w.r;if(w.st)w.p.rotation.y=st}if(m.rin)for(const{I,w}of m.rin){Qm.setFromAxisAngle(ZZ,m.gr/w.r);w.pos.forEach((p,i)=>I.setMatrixAt(i,Tm.compose(Pm.set(...p),Qm,Sm)));I.instanceMatrix.needsUpdate=true}if(m.rim)for(const w of m.rim.ruote)w.o.rotation.z=m.gr/w.r}
-export function brucia(m){const f=o=>{if(o.isMesh)o.material=bruciato};m.g.traverse(f);m.rim?.g.traverse(f)}
+export function brucia(m){const f=o=>{if(o.isMesh&&!o.userData.ombra)o.material=bruciato};m.g.traverse(f);m.rim?.g.traverse(f)}
