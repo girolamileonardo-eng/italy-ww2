@@ -41,8 +41,12 @@ if(vT.x>=0.&&!(vMapUv.x>.5&&vMapUv.y<.5)){float l=dot(diffuseColor.rgb,vec3(.3,.
   durata(t,k){const c=tipi[t].p.clip[k]||tipi[t].p.clip.fermo;return c[1]/c[2]},
   passo(t,corre){return tipi[t].p.passo[corre?1:0]},mani(t,r){return tipi[t].p.mani[Math.round(r)]||tipi[t].p.mani[0]},
   // una voce: [tipo, x, y, z, direzione, riga, tinta|null, scala, caduta]
+  // colpire chi non è un personaggio completo: viaggiatori, passanti, gente dentro stazioni, metro, aeroporti e negozi
+  sparo(ox,oy,oz,dx,dy,dz,max,largo=.36){let b=null,bt=max;for(const s in strati){if(s=='omini')continue;for(const v of strati[s]){const K=v[10]||v;if(K.giu)continue;const ux=v[1]-ox,uz=v[3]-oz,h2=dx*dx+dz*dz||1e-6,t=(ux*dx+uz*dz)/h2;if(t<.15||t>bt)continue;const e=Math.hypot(ux-dx*t,uz-dz*t),y=oy+dy*t;if(e<largo&&y>v[2]-.05&&y<v[2]+1.95){bt=t;b=v}}}if(b)F.cade(b);return b&&{t:bt,x:b[1],y:b[2],z:b[3]}},
+  scoppio(x,y,z,r){let n=0;for(const s in strati)if(s!='omini')for(const v of strati[s])if(!(v[10]||v).giu&&Math.hypot(v[1]-x,v[2]+.9-y,v[3]-z)<r){F.cade(v);n++}return n},
+  cade(v){(v[10]||v).giu={t:performance.now(),x:v[1],y:v[2],z:v[3],a:v[4],r:F.riga(v[0],'fermo',.3)}},
   disegna(C){PM.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);FU.setFromProjectionMatrix(PM);for(const T of tipi)for(const l of T.liv)l.c=0;const zo=(C.fov||60)/60;let no=0;
-   for(const s in strati)for(const v of strati[s]){const dx=v[1]-C.position.x,dy=v[2]-C.position.y,dz=v[3]-C.position.z,d=Math.sqrt(dx*dx+dy*dy+dz*dz)*zo;SF.center.set(v[1],v[2]+.9,v[3]);if(d>30&&!FU.intersectsSphere(SF))continue;let k=d<LIM[0]?0:d<LIM[1]?1:2;const T=tipi[v[0]];while(k<2&&T.liv[k].c>=T.liv[k].n)k++;const l=T.liv[k];if(l.c>=l.n)continue;const i=l.c++;
+   for(const s in strati)for(const v of strati[s]){const K9=v[10]||v;if(K9.giu){const G9=K9.giu,e=(performance.now()-G9.t)/1000;if(e>150)K9.giu=null;else{const c9=Math.min(1,e*2.6);v[1]=G9.x;v[2]=G9.y+c9*.14;v[3]=G9.z;v[4]=G9.a;v[5]=G9.r;v[8]=c9*1.5}}else if(v[8]&&s!='omini')v[8]=0;const dx=v[1]-C.position.x,dy=v[2]-C.position.y,dz=v[3]-C.position.z,d=Math.sqrt(dx*dx+dy*dy+dz*dz)*zo;SF.center.set(v[1],v[2]+.9,v[3]);if(d>30&&!FU.intersectsSphere(SF))continue;let k=d<LIM[0]?0:d<LIM[1]?1:2;const T=tipi[v[0]];while(k<2&&T.liv[k].c>=T.liv[k].n)k++;const l=T.liv[k];if(l.c>=l.n)continue;const i=l.c++;
     if(d<34&&!v[8]&&no<OMB.instanceMatrix.count)OMB.setMatrixAt(no++,M2.makeScale(.95,1,.95).setPosition(v[1],v[2]+.035,v[3]));E.set(0,v[4],v[8]||0,'YZX');M.compose(P3.set(v[1],v[2],v[3]),Qn.setFromEuler(E),S3.setScalar(v[7]||1));if(v[9])M.scale(S3.set(v[9],1,v[9]*.94));M.toArray(l.m.instanceMatrix.array,i*16);const a=l.f.array,c=v[6];a[i*4]=v[5];a[i*4+1]=c?c[0]:-1;a[i*4+2]=c?c[1]:0;a[i*4+3]=c?c[2]:0}
    OMB.count=no;OMB.instanceMatrix.needsUpdate=true;for(const T of tipi)for(const l of T.liv){l.m.count=l.c;l.m.visible=l.c>0;if(l.c){l.m.instanceMatrix.needsUpdate=true;l.f.needsUpdate=true}}}};
  return F}
@@ -61,4 +65,4 @@ export function viaggiatori(F,W,q){
     if(v.sale&&b.apre<=0){v.sale=0;v.tv=ran(5.8,8.5)}
     let k='fermo',fa;if(v.att>0){v.att-=dt;k=v.par?'parla':'fermo';v.f+=dt/F.durata(v.t,k);if(v.att<=0){v.par=0;v.tu=Math.max(4,Math.min(b.L-4,v.u+ran(-45,45)));v.tv=ran(5.8,9)}}
     else{const du=v.tu-v.u,dv=v.tv-v.v,d=Math.hypot(du,dv);if(d<.15){if(v.sale){v.sale=0;v.via=ran(15,40);continue}v.att=ran(4,22);v.par=0}else{const s=Math.min(d,v.vel*dt);v.u+=du/d*s;v.v+=dv/d*s;v.f+=s/F.passo(v.t);const A=dove(b,v.u,v.v),B=dove(b,v.u+du/d,v.v+dv/d),y=Math.atan2(-(B[2]-A[2]),B[0]-A[0]);v.yaw+=Math.atan2(Math.sin(y-v.yaw),Math.cos(y-v.yaw))*Math.min(1,dt*7);k='cammina'}}
-    const p=dove(b,v.u,v.v);out.push([v.t,p[0],p[1],p[2],v.yaw,F.riga(v.t,k,v.f),null,v.sc,0])}}}}
+    const p=dove(b,v.u,v.v);out.push([v.t,p[0],p[1],p[2],v.yaw,F.riga(v.t,k,v.f),null,v.sc,0,0,v])}}}}

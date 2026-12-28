@@ -216,6 +216,11 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
  // materiali cartelli condivisi
  const matUscita=telaTesto(512,128,(g,w,h)=>{g.fillStyle='#256b43';g.fillRect(0,0,w,h);g.fillStyle='#f2f5f0';
   g.textAlign='center';g.textBaseline='middle';testoIn(g,'USCITA  ↑',w/2,h/2+2,w*.92,84)});
+ // quello che si vede fuori dalla porta: cielo, case del borgo, marciapiede
+ const matStrada=telaTesto(512,544,(g,w,h)=>{const c=g.createLinearGradient(0,0,0,h*.6);c.addColorStop(0,'#7fb0dc');c.addColorStop(1,'#dbe8ee');g.fillStyle=c;g.fillRect(0,0,w,h);
+  [['#d9b98c',0,150,190],['#c79a72',150,120,235],['#e2cda4',270,140,175],['#b98563',410,102,215]].forEach(([k,x,l,a],i)=>{const y=h*.72-a;g.fillStyle=k;g.fillRect(x,y,l,a);g.fillStyle='#9a5438';g.fillRect(x-4,y-12,l+8,14);
+   for(let r=0;r<2;r++)for(let j=0;j<2;j++){const X=x+l*(.2+j*.4),Y=y+26+r*72;g.fillStyle='#3f5a44';g.fillRect(X-9,Y,l*.2+18,38);g.fillStyle='#34424c';g.fillRect(X,Y,l*.2,38)}});
+  g.fillStyle='#8f8a82';g.fillRect(0,h*.72,w,h*.1);g.fillStyle='#5b5c5e';g.fillRect(0,h*.82,w,h*.18);g.fillStyle='#e9e6dc';for(let x=10;x<w;x+=90)g.fillRect(x,h*.9,50,6)});
  const matMappa=telaTesto(1024,512,(g,w,h)=>{g.fillStyle='#ece7da';g.fillRect(0,0,w,h);g.strokeStyle='#8e2a2a';g.lineWidth=14;
   g.beginPath();g.moveTo(90,h*.52);g.lineTo(w-90,h*.52);g.stroke();g.fillStyle='#33302a';g.textAlign='center';
   testoIn(g,'METROPOLITANA',w/2,58,w*.8,54);FE.forEach((f,i)=>{const x=90+(w-180)*i/2;
@@ -265,11 +270,13 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
    PL('piastrelle',w,2.6,cx,2.3,7.5,{ry:Math.PI,omb:ombB});
    B('piastrelleRosse',w,.3,.06,cx,2.55,7.46,{omb:()=>.95});
    B('granito',w,.18,.08,cx,1,7.46,{omb:()=>.8})}                 // zoccolo
-  PL('piastrelle',3,.9,0,3.15,7.5,{ry:Math.PI,omb:ombB});        // sopra il varco scala
   // volta: arco da parete a parete, colmo y=5,2, costole ogni 4 m, strisce luce
   const sez=[];for(let i=0;i<=16;i++){const t=i/16,z=lerp(-3.2,7.5,t);sez.push([z,3.6+1.6*Math.sin(t*Math.PI)**.8])}
-  profilo('cemento',sez,-34,34,{tw:3,omb:(x,y,z)=>.52+.46*smooth(3.6,5.2,y)});
-  for(let x=-32;x<=32;x+=4)profilo('cemento',sez.map(([z,y])=>[z,y-.06]),x-.1,x+.1,{tw:3,omb:()=>.8});
+  // sopra la scala la volta si apre: da lì sale il vano fino all'atrio
+  const yV=z=>3.6+1.6*Math.sin(clamp((z+3.2)/10.7,0,1)*Math.PI)**.8,ZV=5.2,YV=yV(ZV),yS=z=>lerp(YV,7.8,(z-ZV)/(10.5-ZV)),ombV=(x,y)=>.52+.46*smooth(3.6,5.2,y);
+  for(const[a,b]of[[-34,-1.5],[1.5,34]])profilo('cemento',sez,a,b,{tw:3,omb:ombV});
+  profilo('cemento',[...sez.filter(q=>q[0]<ZV-.05),[ZV,YV]],-1.5,1.5,{tw:3,omb:ombV});
+  for(let x=-32;x<=32;x+=4)profilo('cemento',(x?sez:[...sez.filter(q=>q[0]<ZV-.05),[ZV,YV]]).map(([z,y])=>[z,y-.06]),x-.1,x+.1,{tw:3,omb:()=>.8});
   for(let x=-28;x<=28;x+=8){B('acciaioScuro',3.6,.09,.34,x,4.86,4.6,{omb:()=>.8});
    B('lampada',3.4,.05,.24,x,4.8,4.6);TB('acciaioScuro',.025,x-1.4,4.95,4.6,x-1.4,5.35,4.6);TB('acciaioScuro',.025,x+1.4,4.95,4.6,x+1.4,5.35,4.6)}
   // testate x=±34 con portale galleria
@@ -290,16 +297,16 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
    B('granito',3,.17,.32,0,y,z+.15,{tw:1.2,omb:(x,yy,zz,nx,ny)=>ny>.5?1:.68});
    B('nero',3,.02,.07,0,y+.17,z+.05,{tw:1,omb:()=>.85})}          // antisdrucciolo
   for(const s of[-1,1]){ // guance laterali del vano scala + corrimano acciaio
-   const sh=new THREE.Shape();sh.moveTo(4.2,1);sh.lineTo(10.5,4.4);sh.lineTo(10.5,7.8);sh.lineTo(7.5,7.8);sh.lineTo(7.5,3.6);sh.lineTo(4.2,1);
-   const g=new THREE.ShapeGeometry(sh);const uv=g.attributes.uv;
-   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/2,uv.getY(i)/2);
-   g.rotateY(-Math.PI/2);g.translate(s*1.5,0,0);C.add('piastrelle',g,(x,y)=>.65+.35*smooth(1,4.4,y));
+   const parete=(pt,om)=>{const sh=new THREE.Shape();pt.forEach(([z,y],i)=>i?sh.lineTo(z,y):sh.moveTo(z,y));const g=new THREE.ShapeGeometry(sh),uv=g.attributes.uv;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/2,uv.getY(i)/2);g.rotateY(-Math.PI/2);g.translate(s*1.5,0,0);C.add('piastrelle',g,om)};
+   const cur=[];for(let i=0;i<=10;i++){const z=lerp(ZV,7.5,i/10);cur.push([z,yV(z)])}
+   parete([[4.5,1],[7.5,1],[7.5,2.87],[4.5,1.17]],()=>.7);                              // fianco sotto i gradini
+   parete([[7.5,1],[10.5,1],[10.5,7.8],[7.5,yS(7.5)]],(x,y)=>.65+.35*smooth(1,4.4,y));  // vano fra banchina e atrio
+   parete([...cur,[7.5,yS(7.5)]],()=>.85);                                              // vano sopra la volta
    TB('acciaio',.035,s*1.32,1.95,4.35,s*1.32,5.35,10.35);
    for(let i=0;i<=4;i++){const z=4.6+i*1.45,y=1+(z-4.5)/6*3.4;TB('acciaio',.022,s*1.32,y,z,s*1.32,y+.92,z)}}
-  TB('acciaio',.035,0,1.95,4.35,0,5.35,10.35);                    // corrimano centrale
-  for(let i=0;i<=4;i++){const z=4.6+i*1.45,y=1+(z-4.5)/6*3.4;TB('acciaio',.022,0,y,z,0,y+.92,z)}
-  PL('cemento',3.4,6.9,0,5.65,7.5,{rx:Math.PI/2-Math.atan2(3.4,6),omb:()=>.7}); // soffitto inclinato vano scala
-  B('lampada',2.2,.05,.3,0,6.1,8.6);
+  profilo('cemento',[[ZV,YV],[10.5,7.8]],-1.5,1.5,{tw:3,omb:()=>.72}); // soffitto parallelo alla scala, 3,3 m sopra i gradini
+  B('lampada',2.2,.05,.3,0,yS(8.6)-.14,8.6);
   for(const s of[-1,1])B('cemento',7.5,1.15,3,s*5.25,3.3,9,{tw:3,omb:()=>.65});
   // ---- atrio: x -9..9, z 10,5..18, pavimento y=4,4, soffitto y=7,8 ----
   PL('granigliaChiara',18,7.5,0,4.4,14.25,{rx:-Math.PI/2,omb:ombraPav(10.5,18)});
@@ -308,7 +315,6 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
   for(const x of[-6,0,6])for(const z of[12.3,16.2]){B('acciaioScuro',2.4,.08,.6,x,7.36,z);B('lampada',2.25,.05,.48,x,7.3,z)}
   // pareti atrio: sud z=10,5 con varco scala, nord z=18, ovest x=-9, est x=9 con varco scala 2
   for(const[x0,x1]of[[-9,-1.5],[1.5,9]])PL('piastrelle',x1-x0,3.4,(x0+x1)/2,6.1,10.5,{omb:ombA});
-  PL('piastrelle',3,1,0,7.3,10.5,{omb:ombA});
   PL('piastrelle',18,3.4,0,6.1,18,{ry:Math.PI,omb:ombA});
   PL('piastrelle',7.5,3.4,-9,6.1,14.25,{ry:Math.PI/2,omb:ombA});
   PL('piastrelle',3,3.4,9,6.1,12,{ry:-Math.PI/2,omb:ombA});
@@ -362,9 +368,15 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
   B('lampada',2.4,.05,.3,12,8.6,15);B('lampada',2.4,.05,.3,18,11.4,15);
   for(const s of[-1,1])B('piastrelleRosse',13.6,.3,.06,15.6,7.55,15+s*1.44,{rz:Math.atan2(6,13.6),omb:()=>.9});
   // in cima: luce chiara del giorno (apertura luminosa) e cartello uscita
-  PL('luceGiorno',3,3.2,23.35,12,15,{ry:-Math.PI/2});
-  B('acciaioScuro',.1,3.2,.09,23.28,10.4,15);B('acciaioScuro',.1,.09,3,23.28,12.05,15);
-  B('acciaioScuro',.18,3.3,.18,23.15,10.4,13.55);B('acciaioScuro',.18,3.3,.18,23.15,10.4,16.45);
+  // porta vera: due ante di vetro col telaio, maniglioni e la strada che si vede fuori
+  CART(matStrada,3.1,3.3,23.42,12.05,15,-Math.PI/2);
+  B('acciaioScuro',.2,3.4,.2,23.2,10.4,13.5);B('acciaioScuro',.2,3.4,.2,23.2,10.4,16.5);B('acciaioScuro',.2,.2,3.2,23.2,13.6,15);
+  B('acciaioScuro',.14,.12,2.9,23.2,12.75,15);B('acciaio',.3,.03,2.9,23.1,10.4,15);
+  for(const s of[-1,1]){const z=15+s*.71; // anta: montanti, traversi, vetro, maniglione
+   for(const e of[-1,1])B('acciaioScuro',.07,2.35,.09,23.2,10.42,z+e*.65);
+   for(const y of[10.42,12.66])B('acciaioScuro',.07,.1,1.38,23.2,y,z);
+   B('vetro',.03,2.2,1.24,23.2,10.5,z,{tw:2});TB('acciaio',.024,23.08,11.42,z-.5,23.08,11.42,z+.5);
+   for(const e of[-.45,.45])TB('acciaio',.016,23.08,11.42,z+e,23.18,11.42,z+e)}
   CART(matUscita,1.7,.42,22.9,13.15,15,-Math.PI/2);
   // ---- dettagli banchina: panchine, cestini, nome ogni 8 m, manifesti, mappa, orologio, segnali ----
   for(const x of[-24,-10,10,24]){ // panchina: doghe legno, gambe acciaio
@@ -385,7 +397,7 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
   TB('acciaioScuro',.03,0,4.19,4.6,0,5.1,4.6);
   for(const x of[-16,16]){CART(matDir,2.6,.49,x+.015,3.55,4.6,Math.PI/2);CART(matDir,2.6,.49,x-.015,3.55,4.6,-Math.PI/2);
    TB('acciaioScuro',.025,x,3.8,4.6,x,4.9,4.6)}                                  // cartelli appesi
-  CART(matUscita,1.7,.42,0,3.32,7.42,Math.PI);                                   // uscita sopra scala 1
+  CART(matUscita,1.7,.42,0,YV-.3,ZV-.03,Math.PI);B('nero',1.78,.5,.03,0,YV-.55,ZV);                                   // uscita sopra scala 1
   CART(matUscita,1.7,.42,8.93,6.95,15,-Math.PI/2);                               // uscita verso scala 2
   CART(matUscita,1.7,.42,-4,6.9,10.56,0);
   for(const x of[-20,20]){B('nero',.55,.32,.22,x,3.05,7.32,{rx:.35});}            // altoparlanti
@@ -823,6 +835,7 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
   else{u.y=suoloDinamico(u.x,u.z,u)??u.y;
    if(trenoFermoQui(u)){if(u.z<1.32&&Math.abs(u.x)<25.6)u.dentro=true;
     else if(u.z>1.6)u.dentro=false}}
+  if(!u.dentro&&u.x>22.74&&u.z>13.5&&u.z<16.5&&my>0){esci();return true}      // si spinge la porta e si esce
   // ante tornelli: si aprono da sole quando arrivi
   {const ante=FLAP[u.i];
    ante.forEach((a,k)=>{const vicino=!u.dentro&&Math.abs(u.z-13)<1.7&&Math.abs(u.x-a.px)<.75;
