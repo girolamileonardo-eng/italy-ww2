@@ -9,7 +9,7 @@ const clamp=(v,min=0,max=1)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):mi
 const wrap=(v,min,max)=>((v-min)%(max-min)+(max-min))%(max-min)+min;
 export function creaMeteo(THREE,qualita='media'){
  const max=LIMITI[qualita]??LIMITI.media;
- const H=30,W=45,YMIN=-9,YMAX=H;
+ const H=12,W=17,YMIN=-5,YMAX=H; // volume più raccolto: stesse gocce, molto più fitte
  const pos=new Float32Array(max*3),tipi=new Float32Array(max),varia=new Float32Array(max);
  let seed=76211;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  function nuovo(i){pos[i*3]=(rnd()-.5)*W*2;pos[i*3+1]=YMIN+rnd()*(YMAX-YMIN);pos[i*3+2]=(rnd()-.5)*W*2;varia[i]=rnd();}
@@ -33,8 +33,8 @@ export function creaMeteo(THREE,qualita='media'){
     void main(){
       vec4 mv=modelViewMatrix*vec4(position,1.0);
       float depth=max(1.0,-mv.z);
-      float dim=mix(0.13,0.10,aTipo)*(0.72+0.65*aVaria);
-      gl_PointSize=clamp(dim*uSchermo/depth,1.6,26.0);
+      float dim=mix(0.95,0.13,aTipo)*(0.72+0.65*aVaria);
+      gl_PointSize=clamp(dim*uSchermo/depth,2.0,mix(150.0,22.0,aTipo));
       gl_Position=projectionMatrix*mv;
       vTipo=aTipo;vVaria=aVaria;vDist=length(mv.xyz);
     }`,
@@ -51,16 +51,16 @@ export function creaMeteo(THREE,qualita='media'){
       vec3 color;
       if(vTipo<0.5){
         float x=p.x+p.y*uVento*0.35;
-        float core=1.0-smoothstep(0.025,0.095,abs(x));
+        float core=1.0-smoothstep(0.004,0.017,abs(x));
         float ends=1.0-smoothstep(0.15,0.49,abs(p.y));
-        alpha=core*ends*0.62;
+        alpha=core*ends*0.55;
         color=vec3(0.70,0.82,0.93);
       }else{
         float d=length(p);
         alpha=(1.0-smoothstep(0.12,0.48,d))*0.85;
         color=vec3(0.94,0.97,1.0);
       }
-      float distFade=(1.0-smoothstep(28.0,65.0,vDist))*smoothstep(0.6,2.0,vDist);
+      float distFade=(1.0-smoothstep(12.0,24.0,vDist))*smoothstep(0.6,2.0,vDist);
       float fog=exp(-uNebbia*vDist*0.035);
       alpha*=distFade*fog*(0.5+0.5*uIntensita)*(0.7+0.3*vVaria);
       if(alpha<0.015)discard;

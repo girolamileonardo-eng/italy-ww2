@@ -1,9 +1,10 @@
 // La Centrale di Civita Castellana e l'aeroporto internazionale: volte di vetro, atrio, aerostazione, torre e aerei in sosta.
 import {aereiFermi} from './mezzi.js';
+import {internazionale,insegna} from './aeroporti.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {CENT,AERO5,AEROPORTO,suolo} from './geo.js';
-export function costruisciGrande({W,addSol,LU,crea}){const vc=new THREE.MeshLambertMaterial({vertexColors:true,side:2}),no=g=>g.index?g.toNonIndexed():g;
+export function costruisciGrande({W,q,addSol,LU,crea}){const vc=new THREE.MeshLambertMaterial({vertexColors:true,side:2}),no=g=>g.index?g.toNonIndexed():g;
  const col=(g,c)=>{g=no(g);for(const k of Object.keys(g.attributes))if(k!='position'&&k!='normal')g.deleteAttribute(k);const n=g.attributes.position.count,a=new Float32Array(n*3),t=new THREE.Color(c);for(let i=0;i<n;i++)a.set([t.r,t.g,t.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
  const met=(G,x,y,z,ry=0,vd=5000,om=true)=>{const o=new THREE.Mesh(mergeGeometries(G),vc);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=om;o.receiveShadow=true;o.userData.vd=vd;o.userData.no=1;W.grp.add(o);return o};
  const box=(G,c,l,h,p,x,y,z)=>G.push(col(new THREE.BoxGeometry(l,h,p).translate(x,y+h/2,z),c)),cil=(G,c,a,b,h,x,y,z,n=14)=>G.push(col(new THREE.CylinderGeometry(a,b,h,n).translate(x,y+h/2,z),c));
@@ -42,19 +43,13 @@ export function costruisciGrande({W,addSol,LU,crea}){const vc=new THREE.MeshLamb
   // seconda pista e raccordi
   const strip=(w,l,u,v,k,h)=>{const g=new THREE.BoxGeometry(l,h,w).translate(u,h/2,v);G.push(col(g,k))};strip(40,A.L-60,0,-128,0x4a4b4f,.1);for(let u=-A.L/2+90;u<A.L/2-80;u+=60)strip(1,28,u,-128,0xf0eee6,.13);for(const o of[-18,18])strip(.7,A.L-80,0,-128+o,0xf0eee6,.13);for(const u of[-900,-450,0,450,900])strip(74,24,u,-80,0x5b5d61,.09);strip(64,1500,0,22,0x6c6e72,.08);for(const u of[-620,-300,300,620])strip(26,24,u,-14,0x5b5d61,.09);
   // aerostazione: corpo centrale con tetto a onda e due moli
-  const V=82,D=40;box(G,0xf1f4f5,560,3,D+8,0,0,V);box(G,0x3f6f86,552,11,D,0,3,V);for(let u=-272;u<=272;u+=8)for(const f of[-1,1])box(G,0xf1f4f5,.5,11,.5,u,3,V+f*(D/2+.2));box(G,0xf1f4f5,556,.8,D+3,0,8.2,V);
-  for(let i=0;i<14;i++){const u=-273+i*42,g=new THREE.CylinderGeometry(24,24,D+22,14,1,false,-.95,1.9).rotateX(-Math.PI/2).translate(u,-5.2,V);G.push(col(g,i%2?0xdfe7ea:0xf8fafb))}
-  // pontili d'imbarco
-  for(let i=0;i<8;i++){const u=-245+i*70;box(G,0xc9d2d6,4,3.4,19,u,4.2,V-D/2-9);cil(G,0x9aa5ab,1,1,4.2,u,0,V-D/2-16);cart([String(i+1)],2.6,2.6,...(([x,z])=>[x,y+9.6,z])(Q(u,V-D/2-8)),-A.a+Math.PI,'#ffd34d','#1b1d20')}
+  const V=82,D=40,posti=[0,1,2,3,4,5,6,7].map(i=>-245+i*70);internazionale({W,q,A,addSol,posti});
+  for(const u of posti)cart([String(posti.indexOf(u)+1)],2.6,2.6,...(([x,z])=>[x,y+9.6,z])(Q(u,V-D/2-1.2)),-A.a+Math.PI,'#ffd34d','#1b1d20');
   // stazione interna: galleria coperta dai binari alle partenze
   for(let v=109;v<172;v+=9){for(const o of[-5,5])if(Math.abs(v-120)>9)box(G,0xe3e7e9,.5,6.4,.5,o,0,v)}box(G,0x9fc9d8,13,.35,68,0,6.4,140);box(G,0xf1f4f5,13.6,.5,1,0,6.6,173.5);
-  // torre di controllo
-  cil(G,0xe9edef,4.2,6.2,54,330,0,V+4,18);cil(G,0x24363f,10,7,6,330,54,V+4,18);cil(G,0xf1f4f5,10.6,10.6,1.2,330,60,V+4,18);cil(G,0xc4232c,.3,.4,14,330,61,V+4,6);
-  // hangar
-  for(const u of[470,590])G.push(col(new THREE.CylinderGeometry(34,34,70,20,1,false,-Math.PI/2,Math.PI).rotateX(-Math.PI/2).translate(u,0,V),0xb7c3c9));
-  met(G,A.x,y,A.z,-A.a,6000);const pol=(u0,v0,u1,v1,h)=>addSol([Q(u0,v0),Q(u1,v0),Q(u1,v1),Q(u0,v1)],y+h);pol(-278,V-D/2,278,V+D/2,16);pol(324,V-2,336,V+10,54);for(const u of[470,590])pol(u-33,V-34,u+33,V+34,26);
+  met(G,A.x,y,A.z,-A.a,6000);const pol=(u0,v0,u1,v1,h)=>addSol([Q(u0,v0),Q(u1,v0),Q(u1,v1),Q(u0,v1)],y+h);pol(-271,V-D/2,271,V+D/2+2,16);pol(321,V-5,339,V+13,54);for(const u of[470,590])pol(u-33,V-34,u+33,V+34,26);
   // insegna verso la stazione e verso la pista
-  {const[x,z]=Q(0,V+D/2+7);cart(['AEROPORTO INTERNAZIONALE DEI BORGHI'],120,7,x,y+21,z,-A.a,'#12386b');const[p,q]=Q(0,V-D/2-7);cart(['AEROPORTO INTERNAZIONALE DEI BORGHI'],120,7,p,y+21,q,-A.a+Math.PI,'#12386b')}
+  {const[x,z]=Q(0,110);insegna(W,'AEROPORTO INTERNAZIONALE DEI BORGHI',56,x,y+18.6,z,-A.a,4.4);const[p,k]=Q(0,61.4);insegna(W,'AEROPORTO INTERNAZIONALE DEI BORGHI',64,p,y+12.6,k,-A.a+Math.PI,4.4)}
   {const[x,z]=Q(0,174.6);cart(['PARTENZE E ARRIVI'],12,1.5,x,y+7.9,z,-A.a,'#ffd34d','#1b1d20')}
   LU.push({c:'aereo',n:AEROPORTO,x:Q(-30,V+D/2+16)[0],z:Q(-30,V+D/2+16)[1],a:Math.PI*1});
   // aerei di linea ai pontili
