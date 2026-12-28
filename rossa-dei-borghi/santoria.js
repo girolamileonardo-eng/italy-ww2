@@ -1,7 +1,7 @@
 // Santoria: città sul mare in onore di Santoro. Porto, faro, spiaggia, isola con fortezza, idroscalo.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {palazzi} from './palazzi.js';
+import {edifici,MODELLI as ME} from './edif.js';
 import {mare as mare0} from './mare.js';
 import {pianta} from './verde.js';
 import {pezzi,misure} from './esterni.js';
@@ -41,16 +41,22 @@ export function costruisciSantoria({W,addSol,LU,L,io,q}){
  mare.userData.no=1;mare.userData.fermo=0;mare.receiveShadow=false;mare.castShadow=false;
 
  // ---------- edifici del lungomare e del centro ----------
- const LI=[],solidi0=[];
+ const ED=edifici(W,q,3000),rE=rng(515),solidi0=[];
  const libero=(x,z,l=30,p=24)=>{const a=l/2+3,b=p/2+3;if(Math.hypot(x-C.x,z-C.z)<62+Math.max(l,p)/2||Math.hypot(x+6400,z-3885)<34+l/2+3||x+a>-6345||z+b>4056||z-b<3240)return false;
   for(const[w,P]of C.vie)for(let i=1;i<P.length;i++){const[x0,z0]=P[i-1],[x1,z1]=P[i],n=Math.ceil(Math.hypot(x1-x0,z1-z0)/6);for(let k=0;k<=n;k++){const u=x0+(x1-x0)*k/n,v=z0+(z1-z0)*k/n;if(Math.abs(u-x)<a+w/2+1.5&&Math.abs(v-z)<b+w/2+1.5)return false}}
   for(const u of[-l/2,0,l/2])for(const v of[-p/2,p/2])if(nearestS(x+u,z+v).d<9)return false;
   return Math.abs(suolo(x-a,z-b)-y)<1.2&&Math.abs(suolo(x+a,z+b)-y)<1.2&&!solidi0.some(e=>Math.abs(e.x-x)<(e.l+l)/2+7&&Math.abs(e.z-z)<(e.p+p)/2+9)};
- const casa=(x,z,l,p,h,o={})=>{const e={x,z,l,p,h,y:y-.05,...o};LI.push(o.giro?{...e,l:p,p:l,ry:-Math.PI/2}:e);solidi0.push(e);solido(x,z,l,p,y+h)};
+ const casa=(x,z,l,p,h,o={})=>{const e={x,z,l,p,h,y:y-.05,...o};solidi0.push(e);solido(x,z,l,p,y+h);
+  const u=rE(),gr=.9+rE()*.16;
+  // alberghi verso il mare; in centro case basse su due file, schiena contro schiena, così ogni via ha una facciata
+  if(o.giro){const n=Math.max(1,Math.round(p/21)),w=p/n;for(let i=0;i<n;i++){const t='santoria_albergo_'+((i+(u*2|0))%2?'a':'b'),T=ME[t];ED.metti(t,x,y-.05,z-p/2+w*(i+.5),-Math.PI/2,w/T.larghezza,Math.max(.9,Math.min(1.15,h/T.altezza)),l/T.profondita*.97,gr)}return}
+  const n=Math.max(1,Math.round(l/10.5)),w=l/n;for(let i=0;i<n;i++)for(const v of[1,-1]){const t='santoria_casa_'+['bianca','azzurra','pesca','gialla'][rE()*4|0],T=ME[t];ED.metti(t,x-l/2+w*(i+.5),y-.05,z+v*p/4,v>0?0:Math.PI,w/T.larghezza,.94+rE()*.2,p/2/T.profondita,.9+rE()*.16)}};
  // alberghi sul lungomare, case accostate in centro
  for(let z=3262;z<4040;z+=6){const p=30+r()*16;if(libero(-7082,z,18,p)){casa(-7082,z,18,p,18+r()*9,{intero:1,giro:1});z+=p}}
  for(let z=3262;z<=4040;z+=8)for(let x=-7050;x<=-6350;x+=7){const l=20+r()*22,p=13+r()*4;if(libero(x,z,l,p)&&r()>.05)casa(x,z,l,p,10+r()*10)}
- {const P=palazzi(LI,{q,seme:27});W.grp.add(P.gr);(W.wins??=[]).push(P.mat)}
+ // sulla spiaggia: stabilimenti, ristoranti e capanni dei pescatori
+ for(const[t,z]of[['santoria_stabilimento',3330],['santoria_ristorante_mare',3450],['santoria_stabilimento',3570],['santoria_ristorante_mare',3690],['santoria_capanno_pescatori',3270],['santoria_capanno_pescatori',3755]]){const T=ME[t],x=-7146,g=Math.max(...[-6,0,6].flatMap(a=>[-8,0,8].map(b=>suolo(x+a,z+b))));ED.metti(t,x,g-.1,z,-Math.PI/2);solido(x,z,T.profondita,T.larghezza,g+T.altezza)}
+ ED.fine();W.edSan=ED;
  // viali: palme sul lungomare, alberi e lampioni lungo le strade
  {const PA=[],AL=[],LA=[],PC=[],occ=(x,z)=>solidi0.some(e=>Math.abs(e.x-x)<e.l/2+1.6&&Math.abs(e.z-z)<e.p/2+1.6)||C.vie.some(([w,P])=>P.some((p,i)=>{if(!i)return 0;const q0=P[i-1],dx=p[0]-q0[0],dz=p[1]-q0[1],L2=dx*dx+dz*dz,t=clamp(((x-q0[0])*dx+(z-q0[1])*dz)/L2,0,1);return Math.hypot(q0[0]+dx*t-x,q0[1]+dz*t-z)<w/2+1.1}));
   for(const[w,P]of C.vie)for(let i=1;i<P.length;i++){const[x0,z0]=P[i-1],[x1,z1]=P[i],L0=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L0,uz=(z1-z0)/L0,co=x0==x1&&x0==-7110;for(let d=7,k=0;d<L0-5;d+=co?9:12,k++)for(const s of[-1,1]){const o=w/2+2.1,x=x0+ux*d-uz*o*s,z=z0+uz*d+ux*o*s;if(occ(x,z))continue;const yy=suolo(x,z);if(k%3==2)LA.push([x,yy,z,Math.atan2(-ux,-uz)+Math.PI/2]);else(co?PA:AL).push([x,yy-.05,z,r()*6.28,.85+r()*.4]);if(co&&k%3==0&&s>0)PC.push([x-1.6,yy,z+3,-Math.PI/2])}}
@@ -169,7 +175,7 @@ export function costruisciSantoria({W,addSol,LU,L,io,q}){
  LU.push({c:'citta',n:'Santoria, lungomare',x:-7100,z:3700,a:-Math.PI/2});
  LU.push({c:'citta',n:'Santoria, centro',x:C.x+90,z:C.z,a:Math.PI});
 
- const S=L.santoria={ormeggi:OR,case:LI,nome:(x,z)=>Math.hypot(x-C.x,z-C.z)<C.R+180||Math.hypot(x-C.isola[0],z-C.isola[1])<340
+ const S=L.santoria={ormeggi:OR,case:solidi0,nome:(x,z)=>Math.hypot(x-C.x,z-C.z)<C.R+180||Math.hypot(x-C.isola[0],z-C.isola[1])<340
    ?'Santoria<small>città sul mare · in onore di Santoro</small>':''};
  let tt=0;
  S.tutto=dt=>{tt+=dt;const vic=Math.hypot(io.x-C.x,io.z-C.z)<2600;
