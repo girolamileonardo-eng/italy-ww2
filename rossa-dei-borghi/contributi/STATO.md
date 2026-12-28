@@ -2,7 +2,7 @@
 
 **Chi fa cosa e in che ordine: `PIANO.md`. Se due file si contraddicono, vale `PIANO.md`.**
 
-Aggiornato il 28 dicembre 2026, ore 10:35. Gioco online: versione 76.
+Aggiornato il 28 dicembre 2026, ore 10:55. Gioco online: versione 80.
 Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 
 | Chi | Cosa | Stato |
@@ -12,9 +12,9 @@ Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 | Claude | Castel Sant'Elia, Nepi, Civita Castellana, strade, luce | In corso |
 | Claude | Mare, isola, spiagge di Santoria e guida delle barche | Da fare: vedi `SANTORIA.md` |
 | Claude | Palazzi e arredi di Santoria, Boniland, Oliland, Gugghiland, Leolandia; porto e lungomare di Santoria | In corso, a partire da Santoria |
-| Muse | Testi del gioco, `testi.json` | **Approvato** (7a62d77). Ora `testi2.json` |
-| ChatGPT | Suoni e logica delle missioni | Da fare: vedi `PIANO.md` |
-| Antigravity | Treni, tram, autobus, furgone, camion, TIR, moto, trattore, elicotteri, aerei | Consegnato alle 10:10. Treni, aerei, elicotteri e autobus approvati; il resto da correggere: vedi `CORREZIONI-ANTIGRAVITY.md` |
+| Muse | `testi.json`, `testi2.json`, `testi3.json` | **Approvati** (5ca4e2e) |
+| ChatGPT | `suoni.js`, `missioni.js`, `radio.js`, `meteo.js` | **Approvati** (7565d44), Claude li monta. Ora la prova `arredi.js`, tre modelli: vedi `PIANO.md` |
+| Antigravity | `mezzi.js` | **Approvato** (42ffc01), nel gioco dalla versione 78 |
 | Antigravity | Barche di Santoria | Dopo `mezzi.js`, in `gemini/barche.js`: vedi `SANTORIA.md` |
 | Antigravity | Aeroporto dove si entra | Terzo lavoro, dopo `barche.js`: vedi `AEROPORTO.md` |
 | Antigravity | Interno della stazione | Quarto lavoro, dopo l'aeroporto |
