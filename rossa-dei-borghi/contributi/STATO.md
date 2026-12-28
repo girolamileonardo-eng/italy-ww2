@@ -58,5 +58,5 @@ Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 - ChatGPT, **restano**: `servizi.js` (distributori e colonnine), `carburante.js`, `ricercato.js` (stelle e inseguimenti), `suoni_sirene.js`, `prova-inseguimento.html`. Un file per volta, inviato subito appena finito.
 
 ## Aggiornamento 28/12, ore 12:25 (bis): distributori
-- `servizi.js` (distributori e colonnine) passa ad **Antigravity**: `gemini/servizi.js`. ChatGPT **non** lo fa.
+- `servizi.js` (distributori e colonnine) lo fa **Claude**. ChatGPT e Antigravity **non** lo fanno.
 - ChatGPT fa solo: `ricercato.js`, `carburante.js`, `suoni_sirene.js`, `prova-inseguimento.html` (con un distributore finto, una scatola).
