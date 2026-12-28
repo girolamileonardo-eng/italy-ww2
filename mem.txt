@@ -1,0 +1,40 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 315307 Realtime: 315307
+
+** MEMINFO in pid 5063 [it.girolami.regno3comuni] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   181649   181616        0        0   184924   197596   184678     6805
+  Dalvik Heap     1688     1588        0        0     9500     5614     2807     2807
+ Dalvik Other     1038     1004        0        0     1792                           
+        Stack     1200     1200        0        0     1208                           
+       Ashmem    10061      176        0        0    20500                           
+    Other dev      262      248       12        0      508                           
+     .so mmap     2581      308      180        0    44096                           
+    .jar mmap      949        0        0        0    31004                           
+    .apk mmap    26050      428     8072        0    62316                           
+    .ttf mmap       21        0        0        0      380                           
+    .dex mmap       67        8       28        0      960                           
+    .oat mmap      487        0        0        0    14644                           
+    .art mmap      933      580        0        0    27064                           
+   Other mmap     1352        8      408        0     3748                           
+      Unknown    43882    43880        0        0    44452                           
+        TOTAL   272220   231044     8700        0   447096   203210   187485     9612
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     2168                          36564
+         Native Heap:   181616                         184924
+                Code:     9028                         153476
+               Stack:     1200                           1208
+            Graphics:        0                              0
+       Private Other:    45732
+              System:    32476
+             Unknown:                                   70924
+ 
+           TOTAL PSS:   272220            TOTAL RSS:   447096      TOTAL SWAP (KB):        0
+ 
+ Objects
+               Views:        6         ViewRootImpl:        1
