@@ -230,6 +230,60 @@ function chiesa(q,name){
  b.box(5,'#534e48',X,H+3.9,Z,.08,1.0,.08);b.box(5,'#534e48',X,H+4.0,Z,.57,.07,.07);
  return b.finish(name);
 }
+const STEEL='#7d8585',STEELD='#4c5758';
+function funivia(q,name,i){
+ const b=new Build(q);
+ if(i===0){
+  const w=17,d=20,H=6.5;
+  b.box(1,'#aaa9a1',0,.23,0,w,.46,d);b.box(1,'#9b9990',0,1.0,0,w,.25,d);
+  // Due blocchi laterali, baia di entrata libera e vano centrale per le cabine.
+  for(const sign of [-1,1]){b.box(0,'#ddd9cf',sign*6.3,3,0,4.4,6,d);b.box(2,'#73573f',sign*6.3,5.25,0,4.45,2,d+.04);}
+  b.box(1,'#9b9990',0,2.4,-9.6,8.2,4.8,.7);
+  roof(b,w,d,H,2.6,'#73573f','#686963',.72,true);
+  for(const sign of [-1,1]){b.box(5,STEELD,sign*4.25,3,8.6,.24,6,.24);b.box(5,STEELD,sign*4.25,3,-8.6,.24,6,.24);
+   for(let j=0;j<4;j++)windowUnit(b,faces(w,d)[sign===1?1:3],-7.5+j*5,2.8,2.9,2.2,{trim:'#b2a797',wood:'#635447'});
+   b.box(2,'#594536',sign*6.3,1.5,10.05,1.4,2.7,.12);b.box(4,'#a8b7ba',sign*6.3,2.85,10.15,2.6,1.15,.10);
+  }
+  b.box(5,STEEL,0,5.7,0,1.15,.40,19);b.cyl(5,STEELD,0,5.1,-4,2.35,2.35,.24,[8,16,24][b.q]);b.cyl(5,'#b1b1a7',0,5.1,-4,.56,.56,.32,12);
+  for(const x of [-3.6,3.6]){b.box(5,'#c6ba9d',x,.99,4,.09,.055,10);}
+ }else if(i===1){
+  const w=2.4,d=2.1,h=2.35;
+  b.box(5,'#6d7777',0,.18,0,w*.84,.24,d*.87);
+  b.box(0,'#a9aca5',0,.6,0,w,.72,d);
+  b.box(4,'#829ea6',0,1.61,0,w*.96,1.28,d*.96);
+  b.box(5,STEELD,0,2.30,0,w,.18,d);b.box(5,'#d4d7d4',0,2.43,0,w*.85,.12,d*.87);
+  for(const F of faces(w,d)){for(const u of [-F.w*.47,0,F.w*.47])b.fb(5,STEELD,F,u,1.61,.045,.055,1.35,.065);b.fb(5,'#778180',F,0,.98,.05,F.w,.07,.07);}
+  const F=faces(w,d)[0];b.fb(5,STEELD,F,0,1.17,.085,.055,2.06,.08);for(const s of [-1,1])b.fb(5,'#aab0a9',F,s*.13,1.04,.10,.045,.22,.07);
+  b.beam(5,STEELD,[0,2.44,0],[0,2.67,0],.09,.09,nSeg(b));b.beam(5,STEELD,[0,2.67,0],[0,3.24,-.24],.075,.075,nSeg(b));b.box(5,STEEL,0,3.25,-.24,.55,.18,.18);
+ }else if(i===2){
+  b.box(1,'#aaa8a1',0,.35,0,2.6,.7,2.6);
+  b.cyl(5,STEEL,0,6.6,0,.3,.62,12,nSeg(b));b.box(5,STEELD,0,12.7,0,6.4,.28,.36);
+  for(const x of [-2.7,2.7]){
+   b.beam(5,STEEL,[0,11.3,0],[x,12.65,0],.12,.10,nSeg(b));b.box(5,STEELD,x,12.7,0,.28,.26,2.8);
+   for(let j=0;j<4;j++)b.cyl(5,'#626767',x,12.94,-1.05+j*.7,.31,.31,.15,[8,12,16][b.q],0,0,Math.PI/2);
+  }
+  if(b.q>0){for(let j=0;j<24;j++)b.box(5,'#86908f',0,.85+j*.46,.64-j*.012,.37,.045,.10);for(const x of [-.21,.21])b.beam(5,STEELD,[x,.75,.66],[x,12.05,.34],.025,.025,5);}
+ }else{
+  const w=2.2;b.box(5,STEELD,0,1.07,0,w,.14,.56);b.box(2,'#675d52',0,1.19,0,w*.95,.14,.55);b.box(2,'#675d52',0,1.53,-.25,w*.95,.59,.12,0,-.17);
+  for(const s of [-1,1]){b.beam(5,STEEL,[s*1.03,1.12,-.2],[s*1.03,2.03,-.35],.044,.044,nSeg(b));b.beam(5,STEEL,[s*1.03,2.03,-.35],[0,2.38,-.2],.044,.044,nSeg(b));b.beam(5,STEEL,[s*1.05,1.18,.24],[s*1.05,1.75,.34],.034,.034,nSeg(b));}
+  b.beam(5,STEEL,[0,2.38,-.2],[0,3.13,-.32],.055,.055,nSeg(b));b.box(5,STEELD,0,3.17,-.32,.37,.11,.14);b.beam(5,STEEL,[1.05,1.75,.34],[-1.05,1.75,.34],.042,.042,nSeg(b));
+  b.beam(5,STEELD,[0,1.1,.2],[0,.37,.47],.035,.035,nSeg(b));b.beam(5,STEELD,[-.95,.37,.47],[.95,.37,.47],.04,.04,nSeg(b));
+ }
+ return b.finish(name);
+}
+function nSeg(b){return [5,8,12][b.q];}
+function bottega(q,name,i){
+ const b=new Build(q),w=i?9.5:8.5,d=i?7.2:6.4,h=3.65;
+ b.box(1,'#aaa39a',0,.46,0,w+.12,.92,d+.12);b.box(2,'#77583e',0,(h+.9)/2,0,w,h-.9,d);
+ roof(b,w,d,h,2.6,'#77583e','#66635f',.75,true);
+ for(const F of faces(w,d)){
+  if(F.a===0){b.fq(2,DARK,F,0,1.44,.05,1.4,2.85);b.fq(4,'#b1c1c3',F,0,1.85,.075,1.02,1.6);for(const sign of [-1,1])windowUnit(b,F,sign*w*.29,1.7,2.0,1.7,{trim:'#ba9c7d',wood:DARK});b.fb(2,'#b09778',F,0,3.14,.11,w*.78,.35,.15);}
+  else windowUnit(b,F,0,1.75,1.5,1.55,{trim:'#b29b7f',wood:DARK});
+ }
+ if(!i){for(let j=0;j<(b.q===0?2:6);j++){const x=-w*.42+j*.23;b.box(5,['#506d78','#887354','#6a7b67'][j%3],x,1.02,d/2+.24,.095,1.82,.05,0,-.12);}}
+ else{b.box(2,DARK,0,3.0,d/2+.5,w*.8,.18,1.0);for(const x of [-w*.37,w*.37])b.box(2,DARK,x,1.48,d/2+.85,.15,2.96,.15);}
+ return b.finish(name);
+}
 export const MODELLI={
  chalet_a:entry('chalet_a',(q,n)=>chalet(q,n,0),12.61,11.49,10.57),
  chalet_b:entry('chalet_b',(q,n)=>chalet(q,n,1),16.36,14.16,13.73),
@@ -239,10 +293,15 @@ export const MODELLI={
  chalet_f:entry('chalet_f',(q,n)=>chalet(q,n,5),13.41,11.66,13.48),
  abete_b:entry('abete_b',(q,n)=>conifer(q,n,1),5.35,5.32,12.3),
  albergo:entry('albergo',(q,n)=>chalet(q,n,6,[30,16,3,3.25,'#785944','#e2ddd0',4.8,20 ]),32.01,18.49,15.65),
- chiesa_montagna:entry('chiesa_montagna',chiesa,13.88,17.45,17.91),
+ chiesa_montagna:entry('chiesa_montagna',chiesa,13.88,17.96,17.4),
  rifugio:entry('rifugio',(q,n)=>chalet(q,n,7,[12,9,2,2.75,'#71533d','#c9c4b8',3.3,22 ]),15.16,12.16,9.79),
  abete_c:entry('abete_c',(q,n)=>conifer(q,n,2),4.02,3.46,7.8),
- pino:entry('pino',(q,n)=>conifer(q,n,3),6.2,6.2,11.2),
+ pino:entry('pino',(q,n)=>conifer(q,n,3),6.23,6.21,11.2),
+ stazione_funivia:entry('stazione_funivia',(q,n)=>funivia(q,n,0),18.63,21.44,9.27),
+ cabina_funivia:entry('cabina_funivia',(q,n)=>funivia(q,n,1),2.57,2.32,3.28),
+ pilone_funivia:entry('pilone_funivia',(q,n)=>funivia(q,n,2),6.4,2.8,13.25),
+ seggiolino:entry('seggiolino',(q,n)=>funivia(q,n,3),2.2,.9,2.89),
+ noleggio_sci:entry('noleggio_sci',(q,n)=>bottega(q,n,0),10.19,7.9,6.42),
  abete_a:entry('abete_a',(q,n)=>conifer(q,n,0),4.68,4.89,9.4)
 };
 
