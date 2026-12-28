@@ -337,7 +337,7 @@ export function montaCitta({ W, citta = 'leolandia', lotti = [], piazze = [], vi
           const rad = n.startsWith('abete') || n === 'pino' ? 1.6 : n === 'staccionata' ? 2.0 : 1.1;
           arredo(n, x2, z2, n === 'staccionata' || n === 'catasta_legna' || n === 'slitta' ? along : rnd() * TAU, rad);
         } else {
-          const n = ['aiuola', 'panchina', 'orso_in_piedi', 'aiuola', 'panchina', 'orso_seduto'][k];
+          const n = ['aiuola', 'panchina', 'aiuola', cont % 18 == 3 ? 'orso_in_piedi' : 'aiuola', 'panchina', cont % 24 == 5 ? 'orso_seduto' : 'aiuola'][k];
           arredo(n, x2, z2, verso(x2, z2, cx, cz), n === 'aiuola' ? 1.25 : n === 'panchina' ? 1.0 : 0.5);
         }
       }
@@ -385,7 +385,7 @@ export function montaCitta({ W, citta = 'leolandia', lotti = [], piazze = [], vi
       else l = lite ? 3 : d < DA ? 1 : 3;
       const m = F[v.n].m[l], i = m.count++;
       m.instanceMatrix.array.set(v.m, i * 16);
-      m.instanceColor.setXYZ(i, v.g, v.g, v.g);
+      const t9 = v.c || [1, 1, 1]; m.instanceColor.setXYZ(i, v.g * t9[0], v.g * t9[1], v.g * t9[2]);
     }
     for (const n in F) for (const l in F[n].m) {
       const m = F[n].m[l];
