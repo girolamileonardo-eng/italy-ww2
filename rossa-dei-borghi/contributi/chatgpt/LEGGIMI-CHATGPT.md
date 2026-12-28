@@ -19,3 +19,22 @@ In terminale dalla cartella chatgpt:
 
 I file sono stati controllati sintatticamente e i test di logica sono stati eseguiti. GitHub ha rifiutato il commit tramite API (403); Git da terminale non risolve il dominio. Nessun file del progetto esterno è stato modificato.
 
+
+## Polizia, riserva e suoni (28/12/2026)
+
+- ricercato.js: creaRicercato({rete,caserme,seme,opzioni}); rete.percorso(a,b), libero(x,z), stradaVicina(x,z); caserme con posizione mondiale e posti_auto/rilascio locali. Yaw compatibile Three.js, muso +X. Chiamare segnala solo per reati osservati, poi aggiorna(dt,giocatore) e consumare gli eventi. unita() restituisce una lista di snapshot; stato() include anche il blocco corrente (varco 3,5 m). opzioni.visibile(x,z,giocatore) permette di delegare la visibilità alla camera reale; senza callback viene usata una distanza prudenziale di 250 m. opzioni.corpoZona(x,z) permette di usare i confini reali delle città; in assenza si sceglie la caserma più vicina. guerra congela le stelle; polizia:'spenta' elimina il servizio. Il portafoglio rimane del gioco: passare soldi nel giocatore, sottrarre una volta gli importi degli eventi. L'agente è rappresentato dalla prossimità alla pattuglia (il montatore deve realizzare l'animazione a piedi). Blocchi e fermate sono rappresentazioni logiche, il montatore deve inserire collisioni con un varco.
+- carburante.js: creaCarburante({distributori,seme}); registra(id,tipo,alimentazione) una volta. consuma(id,dt,{velocita,gas}); livello e fattoreVelocita; inizia(id,distributore,{soldi}) con saldo del gioco e distributori {x,z,tipo,prezzo}; aggiornare e addebitare costo degli eventi litri una sola volta. 5% minimo e 25% gratuito; kWh distinto dai litri. Nessun blocco motore.
+- suoni_sirene.js: creaSirene(ctx,uscita). imposta(id,{corpo,distanza,velocitaRelativa,attiva}), ferma(id), fermaTutto(), radio(), elicottero(distanza), pompaCarburante(attiva), ricarica(attiva), dispose(). Velocità relativa positiva in avvicinamento. Quattro canali indipendenti; audio procedurale, volume moderato.
+- prova-inseguimento.html: servire su HTTP locale, importmap Three.js r160 da jsdelivr. WASD/frecce, cifre, E, N e bottone audio. Mappa e HUD. Distributore dimostrativo semplificato, non il modello definitivo.
+
+### Modelli
+Nessun nuovo modello MODELLI in questa consegna: servizi.js è stato riassegnato nel file STATO.md a un altro collaboratore, pertanto non sono disponibili i conteggi di triangoli, materiali e misure dei suoi modelli. forze.js, caserme.js e borghi.js non modificati.
+
+### Collaudo effettuato
+- node prova-ricercato.mjs: salita 1–5, discesa 5–0, blocco a distanza fuori vista in rete simulata, arresto con zero saldo, valori finiti, due esecuzioni con stesso seme, pattuglia in griglia dopo 600 secondi (3543 m percorsi).
+- node prova-carburante.mjs: 5% minimo, riserva, 25% gratis, pieno con saldo, ricarica elettrica, valori finiti e ripetibilità.
+- node prova-sirene.mjs: adattatore Web Audio, quattro canali, 100 richieste, parametri finiti, arresto e dispose.
+- node --check per i moduli e per lo script ES estratto dalla pagina HTML.
+- Non verificati: WebGL reale, ascolto delle sirene, conformità acustica a sirene vere, visuale in gioco reale, arresto con agente animato, collisioni reali dei posti di blocco e assenza assoluta di stalli in reti arbitrarie. I test sono un collaudo sintetico, non sostituiscono il montaggio e il collaudo di Claude.
+- Git CLI non risolve il dominio; API scrittura 403. Pubblicazione salvata via interfaccia GitHub autenticata in un singolo commit di codice, senza force push.
+
