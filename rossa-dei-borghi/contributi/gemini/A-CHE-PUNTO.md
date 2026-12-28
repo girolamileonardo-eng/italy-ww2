@@ -1,3 +1,3 @@
-Finito: aeroporto-interno.js + prova-aeroporto.html (giro porta-controlli-bar-gate-arrivi-uscita provato, 0 errori, max 67k triangoli / 147 chiamate).
-In corso: citta-nuove.js + prova-citta.html (Leolandia e Gugghiland, istanze + 4 livelli); manca la prova e l'invio.
-Prossimo: nessuno dopo citta-nuove.js.
+Finito: PeerJS 1.5.5 locale in lib/peerjs/, multigiocatore.js, multi-rete.js, multi-media.js, multi-mondo.js, multi-ui.js, ganci // MULTI in game.js/libero.js e importmap in index/avvio/cuoci.html sul ramo multigiocatore.
+In corso: suite di 14 prove Playwright con PeerServer locale e 0.peerjs.com + foto in contributi/gemini/foto-multi/.
+Prossimo: MULTIGIOCATORE.md, riallineamento a origin/main e push finale del ramo multigiocatore.
