@@ -2126,6 +2126,326 @@ function prontoSoccorso(qualita) {
 const POSTI_OSPEDALE_OUT = POSTI_OSPEDALE;
 
 
+/* ---------------- POSTAZIONE 118 (Nepi, lotto 14x10) ----------------
+   Fronte verso -Z (strada). Edificio servizi a sinistra, posto ambulanza
+   coperto a destra sotto pensilina. Origine centro lotto, Y=0 a terra. */
+function texInsegnaPostazione() {
+  return tela(3072, 256, (g, W, H) => {
+    g.fillStyle = '#F2C500'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#F04A18'; g.fillRect(0, H - 42, W, 42);
+    g.fillStyle = 'rgba(255,255,255,0.20)'; g.fillRect(0, 0, W, 26);
+    g.fillStyle = 'rgba(0,0,0,0.20)'; g.fillRect(0, H - 52, W, 10);
+    stellaVita(g, 250, 104, 88);
+    g.fillStyle = '#151310'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 132px Arial, sans-serif';
+    g.fillText('POSTAZIONE 118', W / 2 + 180, 94);
+    g.font = '900 56px Arial, sans-serif';
+    g.fillText('NEPI · SERVIZIO EMERGENZA SANITARIA', W / 2 + 180, 178);
+    g.fillStyle = '#ffffff'; g.font = '900 32px Arial';
+    g.fillText('UNITÀ MOBILE DI SOCCORSO', W / 2 + 180, H - 21);
+    sporco(g, W, H, 118, false);
+  });
+}
+function texTotem118() {
+  return tela(384, 1024, (g, W, H) => {
+    g.fillStyle = '#f6f4ee'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#F2C500'; g.fillRect(0, 0, W, 300);
+    g.fillStyle = '#F04A18'; g.fillRect(0, 300, W, 92);
+    g.fillStyle = '#F2C500'; g.fillRect(0, H - 150, W, 150);
+    stellaVita(g, W / 2, 126, 82);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#151310'; g.font = '900 148px Arial';
+    g.fillText('118', W / 2, 238);
+    g.fillStyle = '#ffffff'; g.font = '900 40px Arial';
+    g.fillText('EMERGENZA', W / 2, 347);
+    g.fillStyle = '#151310'; g.font = '900 48px Arial';
+    g.fillText('POSTAZIONE', W / 2, 500);
+    g.fillText('NEPI', W / 2, 602);
+    g.font = '700 31px Arial';
+    g.fillText('SERVIZIO', W / 2, 700);
+    g.fillText('EMERGENZA SANITARIA', W / 2, 756);
+    g.font = '900 76px Arial'; g.fillText('112', W / 2, H - 75);
+    g.strokeStyle = 'rgba(21,19,16,0.55)'; g.lineWidth = 12; g.strokeRect(8, 8, W - 16, H - 16);
+    sporco(g, W, H, 119, true);
+  });
+}
+function texLavagnaTurni() {
+  return tela(1024, 512, (g, W, H) => {
+    g.fillStyle = '#eef1ea'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#14509e'; g.fillRect(0, 0, W, 82);
+    g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.font = '900 54px Arial'; g.fillText('TURNI · NEPI', 34, 43);
+    const righe = ['07–19  EQUIPAGGIO A', '19–07  EQUIPAGGIO B', 'MEZZO  PRONTO', 'RADIO  CANALE 118'];
+    g.font = '700 48px Arial';
+    righe.forEach((t, i) => {
+      const y = 145 + i * 82;
+      g.fillStyle = i % 2 ? '#f7f8f4' : '#e2e8df'; g.fillRect(24, y - 34, W - 48, 68);
+      g.fillStyle = i === 2 ? '#c8102e' : '#26313a'; g.fillText(t, 44, y);
+      g.fillStyle = '#F2C500'; g.beginPath(); g.arc(W - 70, y, 20, 0, 7); g.fill();
+    });
+    sporco(g, W, H, 120, false);
+  });
+}
+function texMappaNepi() {
+  return tela(1024, 640, (g, W, H) => {
+    g.fillStyle = '#e8ead9'; g.fillRect(0, 0, W, H);
+    const r = rng(121);
+    for (let i = 0; i < 90; i++) { // isolati/campi stilizzati, nessun dato reale
+      g.fillStyle = ['#d8dfc2', '#e4dcc4', '#ccd8bd', '#e9e2cf'][i % 4];
+      g.fillRect(r() * W, r() * H, 50 + r() * 150, 35 + r() * 95);
+    }
+    g.lineCap = 'round';
+    for (const [col, lw, pts] of [
+      ['#ffffff', 34, [[-20, 470], [250, 410], [520, 330], [1044, 210]]],
+      ['#ffffff', 26, [[180, 660], [330, 430], [470, 250], [610, -20]]],
+      ['#f2c500', 12, [[-20, 470], [250, 410], [520, 330], [1044, 210]]],
+      ['#ffffff', 20, [[60, 150], [390, 190], [720, 150], [1044, 330]]],
+    ]) {
+      g.strokeStyle = col; g.lineWidth = lw; g.beginPath();
+      pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+    }
+    g.fillStyle = '#c8102e'; g.beginPath(); g.arc(520, 330, 27, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.fillRect(512, 312, 16, 36); g.fillRect(502, 322, 36, 16);
+    g.fillStyle = '#26313a'; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.font = '900 48px Arial'; g.fillText('NEPI', 565, 325);
+    g.font = '700 34px Arial'; g.fillText('POSTAZIONE 118', 565, 378);
+    sporco(g, W, H, 122, false);
+  });
+}
+let MATP = null;
+function materialiPostazione() {
+  if (MATP) return MATP;
+  const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
+  MATP = {
+    ...materialiOspedale(),
+    giallo118: std({ map: texSemplice('#F2C500', 123), roughness: 0.48 }),
+    arancio118: std({ map: texSemplice('#F04A18', 124), roughness: 0.48 }),
+    insegnaPost: std({ map: texInsegnaPostazione(), roughness: 0.42, emissive: 0x6b5200, emissiveIntensity: 0.38 }),
+    totem: std({ map: texTotem118(), roughness: 0.45, emissive: 0x554400, emissiveIntensity: 0.30 }),
+    lavagnaTurni: std({ map: texLavagnaTurni(), roughness: 0.72 }),
+    mappa: std({ map: texMappaNepi(), roughness: 0.78 }),
+    verdeBombola: std({ map: texSemplice('#1e7a4c', 125), roughness: 0.38, metalness: 0.35 }),
+    bluArmadio: std({ map: texSemplice('#245d8f', 126), roughness: 0.52, metalness: 0.18 }),
+  };
+  return MATP;
+}
+// porta pedonale vetrata su cerniera vera, apri(t) 0..1
+function portaPostazione(M, q) {
+  const g = new THREE.Group(); g.name = 'porta';
+  const anta = new THREE.Group(); g.add(anta);
+  if (q === 0) {
+    scatola(anta, M.vetro, 0.55, 1.25, 0, 1.02, 2.42, 0.06, 0, 0, 0, () => 1);
+    scatola(anta, M.arancio118, 0.55, 0.55, -0.045, 1.02, 0.30, 0.03, 0, 0, 0, () => 1);
+    scatola(anta, M.alluminio, 0.55, 2.50, 0, 1.10, 0.10, 0.09, 0, 0, 0, () => 0.94);
+  } else {
+    for (const sx of [0.06, 1.04])
+      scatola(anta, M.alluminio, sx, 1.25, 0, 0.12, 2.50, 0.09, 0, 0, 0, () => 0.94);
+    scatola(anta, M.alluminio, 0.55, 2.44, 0, 1.10, 0.12, 0.09, 0, 0, 0, () => 0.94);
+    scatola(anta, M.alluminio, 0.55, 0.30, 0, 1.10, 0.60, 0.07, 0, 0, 0, () => 0.92);
+    scatola(anta, M.vetro, 0.55, 1.62, 0, 0.88, 1.56, 0.045, 0, 0, 0, () => 1);
+  }
+  scatola(anta, M.arancio118, 0.55, 0.62, -0.055, 0.92, 0.24, 0.03, 0, 0, 0, () => 1);
+  if (q === 2) { // croce/stella semplificata sul vetro: croce arancione
+    scatola(anta, M.arancio118, 0.55, 1.86, -0.055, 0.13, 0.42, 0.025, 0, 0, 0, () => 1);
+    scatola(anta, M.arancio118, 0.55, 1.86, -0.055, 0.42, 0.13, 0.025, 0, 0, 0, () => 1);
+  }
+  if (q > 0) tubo(anta, M.acciaio, [0.98, 0.82, -0.13], [0.98, 1.28, -0.13], 0.025, 8);
+  if (q > 0) tubo(anta, M.acciaio, [0.98, 0.82, -0.13], [0.98, 0.82, -0.035], 0.02, 6);
+  if (q > 0) tubo(anta, M.acciaio, [0.98, 1.28, -0.13], [0.98, 1.28, -0.035], 0.02, 6);
+  scatola(g, M.alluminio, -0.04, 1.25, 0, 0.09, 2.56, 0.15, 0, 0, 0, () => 0.9);
+  scatola(g, M.alluminio, 1.14, 1.25, 0, 0.09, 2.56, 0.15, 0, 0, 0, () => 0.9);
+  scatola(g, M.alluminio, 0.55, 2.56, 0, 1.28, 0.10, 0.16, 0, 0, 0, () => 0.92);
+  g.userData.apri = t => { anta.rotation.y = -t * 1.85; };
+  g.userData.anta = anta;
+  g.userData.apri(0);
+  return g;
+}
+function sbarraPostazione(M, q) {
+  const sb = new THREE.Group(); sb.name = 'sbarra';
+  scatola(sb, M.bianco, 0, 0.55, 0, 0.42, 1.10, 0.42, 0, 0, 0, () => 0.92);
+  scatola(sb, M.arancio118, 0, 0.88, -0.225, 0.30, 0.18, 0.04, 0, 0, 0, () => 1);
+  scatola(sb, M.nero, 0, 1.14, 0, 0.34, 0.08, 0.34, 0, 0, 0, () => 0.9);
+  const braccio = new THREE.Group(); braccio.position.set(0, 1.02, 0); sb.add(braccio);
+  const n = q === 0 ? 1 : 5;
+  for (let i = 0; i < n; i++)
+    scatola(braccio, i % 2 ? M.arancio118 : M.bianco, -0.38 - (i + 0.5) * (3.35 / n), 0, 0,
+      3.35 / n, 0.13, 0.055, 0, 0, 0, () => 0.97);
+  if (q === 2) ellissoide(sb, M.arancio118, 0, 1.28, 0, 0.09, 0.09, 0.09, 10); // lampeggiante sbarra
+  sb.userData.apri = t => { braccio.rotation.z = -t * 1.35; };
+  sb.userData.braccio = braccio;
+  return sb;
+}
+const POSTI_POSTAZIONE = [{ x: 4.7, z: -0.8, yaw: Math.PI / 2 }];
+function postazione118(qualita) {
+  const q = lod(qualita), M = materialiPostazione(); Q = q;
+  const g = new THREE.Group(); g.name = 'postazione_118';
+  const B = (mat, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) =>
+    scatola(g, mat, x, y, z, sx, sy, sz, rx, ry, rz, (vx, vy) => 0.68 + 0.32 * clamp(vy / 2.6));
+  /* lotto 14x10: piazzale, corsia ambulanza, verde */
+  B(M.cementoScuro, 0, -0.06, 0, 14, 0.12, 10);
+  B(M.asfalto, 4.7, 0.03, -1.0, 4.6, 0.06, 8.0); // corsia/posto mezzo
+  B(M.cemento, -2.2, 0.03, -2.3, 9.6, 0.06, 5.4); // piazzale pedonale
+  B(M.erba, -4.9, 0.035, 3.9, 4.2, 0.07, 2.2);
+  if (q === 0) { // leggera: volumi, insegna, pensilina, porta, sbarra, totem
+    B(M.avorio, -2.2, 1.75, 2.6, 8.8, 3.5, 4.4);
+    B(M.tetto, -2.2, 3.65, 2.6, 9.3, 0.3, 4.8);
+    B(M.insegnaPost, -2.2, 3.02, 0.32, 7.8, 0.82, 0.14);
+    B(M.vetro, -2.2, 1.45, 0.36, 7.6, 2.2, 0.08);
+    B(M.arancio118, -2.2, 0.48, 0.34, 8.8, 0.34, 0.10);
+    const p = portaPostazione(M, 0); p.position.set(-2.75, 0, 0.32); g.add(p);
+    B(M.cemento, 4.75, 3.72, -0.8, 3.9, 0.24, 7.2); // pensilina posto ambulanza
+    B(M.giallo118, 4.75, 3.42, -4.42, 3.9, 0.42, 0.12);
+    for (const [cx, cz] of [[3.05, -4.05], [6.45, -4.05], [6.45, 2.45]])
+      B(M.alluminio, cx, 1.8, cz, 0.20, 3.6, 0.20);
+    const sb = sbarraPostazione(M, 0); sb.position.set(6.55, 0, -4.62); g.add(sb);
+    B(M.totem, -6.25, 1.75, -4.25, 0.72, 3.1, 0.14);
+    B(M.bianco, 4.7, 0.09, -3.62, 2.9, 0.03, 0.16);
+    return g;
+  }
+  /* edificio servizi 8,8x4,4 h3,5: vetrata fronte, interno visibile */
+  B(M.pavimentoInt, -2.2, 0.07, 2.6, 8.55, 0.14, 4.15);
+  B(M.interno, -2.2, 1.75, 4.72, 8.8, 3.5, 0.24); // fondo
+  B(M.avorio, -6.55, 1.75, 2.6, 0.24, 3.5, 4.4); // fianco sinistro
+  B(M.avorio, 2.15, 1.75, 2.6, 0.24, 3.5, 4.4); // fianco destro verso pensilina
+  B(M.mattoni, -2.2, 0.34, 4.82, 8.9, 0.68, 0.18);
+  B(M.mattoni, -6.68, 0.34, 2.6, 0.16, 0.68, 4.5);
+  B(M.mattoni, 2.28, 0.34, 2.6, 0.16, 0.68, 4.5);
+  // fronte: pilastri, vetrata, fascia arancione, insegna gialla
+  for (const px of [-6.45, -4.35, -0.55, 1.15, 2.05]) B(M.cemento, px, 1.55, 0.42, 0.34, 3.1, 0.34);
+  B(M.vetro, -5.4, 1.62, 0.40, 1.75, 2.35, 0.07);
+  B(M.vetro, -1.45, 1.62, 0.40, 1.55, 2.35, 0.07);
+  B(M.vetro, 0.35, 1.62, 0.40, 1.35, 2.35, 0.07);
+  B(M.vetro, 1.62, 1.62, 0.40, 0.72, 2.35, 0.07);
+  for (const mx of [-6.28, -4.52, -2.28, -0.72, 1.02, 1.98])
+    B(M.alluminio, mx, 1.62, 0.34, 0.07, 2.42, 0.06);
+  B(M.alluminio, -2.2, 2.84, 0.34, 8.65, 0.09, 0.08);
+  B(M.arancio118, -2.2, 0.40, 0.34, 8.8, 0.34, 0.12);
+  B(M.insegnaPost, -2.2, 3.18, 0.30, 8.15, 0.72, 0.16);
+  B(M.nero, -2.2, 3.18, 0.40, 8.35, 0.88, 0.07);
+  const porta = portaPostazione(M, q); porta.position.set(-3.72, 0, 0.36); g.add(porta);
+  B(M.cemento, -3.15, 0.08, -0.25, 2.2, 0.16, 1.25); // soglia/rampa
+  B(M.giallo118, -3.15, 0.17, -0.82, 2.2, 0.035, 0.18);
+  // finestre fianco/fondo con telai in rilievo
+  finestraEd(g, M, -6.72, 2.05, 1.7, 1.35, 1.25, -Math.PI / 2, q);
+  finestraEd(g, M, -6.72, 2.05, 3.55, 1.35, 1.25, -Math.PI / 2, q);
+  if (q === 2) {
+    finestraEd(g, M, -4.8, 2.15, 4.80, 1.7, 1.25, 0, q);
+    finestraEd(g, M, -0.4, 2.15, 4.80, 1.7, 1.25, 0, q);
+    finestraEd(g, M, 2.32, 2.05, 3.7, 1.25, 1.25, Math.PI / 2, q);
+  }
+  /* tetto piano: parapetto, gronda, volumi tecnici, antenna, fotovoltaico */
+  B(M.tetto, -2.2, 3.62, 2.6, 9.25, 0.26, 4.80);
+  B(M.cemento, -2.2, 3.92, 0.28, 9.25, 0.42, 0.20);
+  B(M.cemento, -2.2, 3.92, 4.88, 9.25, 0.42, 0.20);
+  B(M.cemento, -6.72, 3.92, 2.6, 0.20, 0.42, 4.80);
+  B(M.cemento, 2.32, 3.92, 2.6, 0.20, 0.42, 4.80);
+  B(M.alluminio, -5.2, 3.98, 3.8, 1.7, 0.55, 1.15); // unità clima tetto
+  cilindro(g, M.alluminio, 0.9, 4.05, 4.0, 0.34, 0.40, 0.75, 12); // estrattore
+  if (q === 2) {
+    for (let i = 0; i < 3; i++) { // pannelli fotovoltaici inclinati
+      B(M.blu, -3.7 + i * 1.75, 4.02, 1.65, 1.58, 0.07, 1.12, -0.24);
+      B(M.alluminio, -3.7 + i * 1.75, 3.86, 1.95, 1.58, 0.06, 0.08);
+    }
+    cilindro(g, M.acciaio, 1.75, 4.55, 4.45, 0.025, 0.045, 1.6, 8); // antenna radio
+    tubo(g, M.acciaio, [1.55, 5.12, 4.45], [1.95, 5.12, 4.45], 0.016, 6);
+    tubo(g, M.acciaio, [1.62, 4.88, 4.45], [1.88, 4.88, 4.45], 0.014, 6);
+    for (const [px, pz] of [[-6.75, 0.25], [2.35, 0.25]]) // pluviali
+      cilindro(g, M.alluminio, px, 1.8, pz, 0.05, 0.05, 3.6, 8);
+  }
+  /* interno: sala equipaggio, desk radio, riposo, armadietti, magazzino */
+  bancoTriage(g, M, -0.7, 3.75, 0, null);
+  B(M.lavagnaTurni, -3.9, 2.05, 4.56, 2.55, 1.28, 0.07);
+  B(M.mappa, 0.65, 2.02, 4.56, 2.15, 1.34, 0.07);
+  sedieAttesa(g, M, -5.25, 1.25, q === 2 ? 4 : 3, Math.PI);
+  if (q === 2) {
+    sedieAttesa(g, M, -1.15, 1.15, 3, Math.PI);
+    lettoEd(g, M, -5.55, 3.65, Math.PI / 2); // branda riposo equipaggio
+    // tavolo + sedie sala
+    B(M.legno, -3.15, 0.76, 2.75, 1.65, 0.08, 0.95);
+    for (const [lx, lz] of [[-3.85, 2.38], [-2.45, 2.38], [-3.85, 3.12], [-2.45, 3.12]])
+      tubo(g, M.acciaio, [lx, 0.72, lz], [lx, 0.05, lz], 0.028, 6);
+    // armadietti equipaggio sul fianco destro
+    for (let i = 0; i < 4; i++) {
+      const az = 1.15 + i * 0.72;
+      B(M.bluArmadio, 1.78, 1.02, az, 0.48, 2.04, 0.64);
+      B(M.nero, 1.52, 1.10, az, 0.035, 1.72, 0.50);
+      B(M.giallo118, 1.50, 1.72, az, 0.03, 0.10, 0.34);
+    }
+    // scaffale magazzino + bombole ossigeno + zaini
+    for (let i = 0; i < 3; i++) B(M.acciaio, 1.72, 0.45 + i * 0.62, 4.15, 0.55, 0.06, 1.25);
+    for (let i = 0; i < 3; i++) {
+      cilindro(g, M.verdeBombola, 1.72, 0.78, 3.78 + i * 0.36, 0.13, 0.13, 0.92, 12);
+      cilindro(g, M.alluminio, 1.72, 1.30, 3.78 + i * 0.36, 0.055, 0.075, 0.16, 8);
+    }
+    for (let i = 0; i < 3; i++) B(M.arancio118, -6.05, 0.42 + i * 0.02, 2.45 + i * 0.55, 0.48, 0.62, 0.42);
+    for (let i = 0; i < 4; i++) B(M.luce, -5.4 + i * 2.15, 3.38, 2.6, 1.55, 0.07, 0.32);
+    B(M.nero, -0.7, 2.42, 4.56, 1.25, 0.78, 0.08); // monitor stato mezzi
+    B(M.monitor, -0.7, 2.42, 4.51, 1.16, 0.68, 0.03);
+  } else {
+    barellaEd(g, M, -5.45, 3.55, Math.PI / 2);
+    for (let i = 0; i < 3; i++) B(M.bluArmadio, 1.78, 1.02, 1.35 + i * 0.78, 0.48, 2.04, 0.66);
+  }
+  /* pensilina posto ambulanza: tetto, fascia 118, colonne, luci, stallo */
+  B(M.cemento, 4.75, 3.78, -0.8, 3.95, 0.24, 7.25, 0.018);
+  B(M.giallo118, 4.75, 3.46, -4.44, 3.95, 0.46, 0.14);
+  B(M.targa118, 4.75, 3.46, -4.54, 0.78, 0.58, 0.06);
+  B(M.arancio118, 2.82, 3.48, -0.8, 0.12, 0.42, 7.25);
+  B(M.arancio118, 6.68, 3.48, -0.8, 0.12, 0.42, 7.25);
+  B(M.targa118, 2.74, 3.48, -0.8, 0.05, 0.56, 0.76);
+  B(M.targa118, 6.76, 3.48, -0.8, 0.05, 0.56, 0.76);
+  for (const [cx, cz] of [[3.05, -4.08], [6.45, -4.08], [3.05, 2.48], [6.45, 2.48]]) {
+    cilindro(g, M.alluminio, cx, 1.82, cz, 0.11, 0.13, 3.64, q === 2 ? 14 : 10);
+    cilindro(g, M.cementoScuro, cx, 0.18, cz, 0.24, 0.28, 0.36, q === 2 ? 14 : 10);
+    if (q === 2) B(M.giallo118, cx, 0.78, cz, 0.27, 0.22, 0.27); // fascia colonna
+  }
+  if (q === 2) {
+    for (const lz of [-3.2, -0.8, 1.6]) B(M.luce, 4.75, 3.62, lz, 1.9, 0.07, 0.38);
+    for (let i = 0; i < 5; i++) B(M.alluminio, 3.15 + i * 0.8, 3.93, -0.8, 0.09, 0.09, 7.0); // nervature tetto
+    // colonnina ricarica/presa terra per il mezzo in sosta
+    B(M.bluArmadio, 6.28, 0.62, 1.85, 0.42, 1.24, 0.34);
+    B(M.nero, 6.28, 0.92, 1.66, 0.26, 0.34, 0.04);
+    tubo(g, M.nero, [6.18, 0.72, 1.68], [5.85, 0.28, 1.35], 0.035, 8);
+    tubo(g, M.nero, [5.85, 0.28, 1.35], [5.95, 0.08, 0.95], 0.035, 8);
+  }
+  for (const s of [-1, 1]) B(M.bianco, 4.7 + s * 1.48, 0.09, -0.8, 0.14, 0.03, 6.55);
+  B(M.giallo118, 4.7, 0.09, -4.05, 2.95, 0.03, 0.18);
+  B(M.giallo118, 4.7, 0.09, 2.45, 2.95, 0.03, 0.18);
+  B(M.targa118, 4.7, 0.10, -3.35, 0.95, 0.03, 0.72); // 118 dipinto nello stallo
+  for (const bx of [3.45, 5.95]) B(M.cementoScuro, bx, 0.16, 2.18, 0.72, 0.32, 0.22); // fermaruota
+  const sb = sbarraPostazione(M, q); sb.position.set(6.58, 0, -4.62); g.add(sb);
+  /* totem strada, verde, lampione, arredi esterni */
+  B(M.cementoScuro, -6.18, 0.16, -4.25, 1.15, 0.32, 0.55);
+  B(M.alluminio, -6.18, 1.92, -4.25, 1.06, 3.31, 0.14);
+  B(M.totem, -6.18, 1.92, -4.345, 1.00, 3.25, 0.035);
+  B(M.totem, -6.18, 1.92, -4.155, 1.00, 3.25, 0.035, 0, Math.PI);
+  cilindro(g, M.acciaio, -6.18, 3.68, -4.25, 0.05, 0.05, 0.28, 8);
+  if (q === 2) {
+    alberoEd(g, M, -6.15, -2.85, q, 0.45);
+    for (let i = 0; i < 7; i++) {
+      const x = -5.7 + i * 1.35;
+      if (x > -4.3 && x < -1.8) continue; // passaggio porta
+      ellissoide(g, M.siepe, x, 0.40, -4.52, 0.72, 0.42, 0.42, 10);
+    }
+    cilindro(g, M.acciaio, 2.35, 2.3, -3.65, 0.05, 0.08, 4.6, 10); // lampione basso
+    tubo(g, M.acciaio, [2.35, 4.6, -3.65], [2.35, 4.82, -4.55], 0.04, 8);
+    B(M.luce, 2.35, 4.80, -4.68, 0.30, 0.09, 0.62);
+    // panchina + rastrelliera bici + cestino
+    B(M.legno, -5.55, 0.48, -1.25, 1.85, 0.09, 0.48);
+    B(M.legno, -5.55, 0.86, -1.02, 1.85, 0.42, 0.08, -0.16);
+    for (const s of [-1, 1]) B(M.acciaio, -5.55 + s * 0.78, 0.24, -1.25, 0.09, 0.48, 0.44);
+    for (let i = 0; i < 4; i++)
+      tubo(g, M.alluminio, [-0.7 + i * 0.55, 0.05, -4.55], [-0.7 + i * 0.55, 0.72, -4.55], 0.028, 8);
+    cilindro(g, M.bluArmadio, -4.35, 0.42, -1.35, 0.27, 0.23, 0.84, 14);
+    B(M.bianco, -6.55, 0.09, -2.2, 0.13, 0.03, 4.8); // bordo piazzale
+    B(M.bianco, 2.45, 0.09, -4.72, 5.2, 0.03, 0.14); // linea arresto uscita
+  } else {
+    alberoEd(g, M, -6.15, -2.85, q, 0.45);
+    for (let i = 0; i < 4; i++) ellissoide(g, M.siepe, -5.6 + i * 1.7, 0.40, -4.52, 0.78, 0.42, 0.42, 9);
+  }
+  return g;
+}
+
+
 export const MODELLI = {
   ambulanza: {
     crea: q => ambulanza(q ?? 'media'),
@@ -2148,5 +2468,12 @@ export const MODELLI = {
     posti: POSTI_PS,
     uscita: { x: 9, z: -11, yaw: Math.PI / 2 },
     risveglio: { x: 8.8, z: -3.4 },
+  },
+  postazione_118: {
+    crea: q => postazione118(q ?? 'media'),
+    larghezza: 10, profondita: 14, lunghezza: 14, altezza: 5.35,
+    posti: POSTI_POSTAZIONE,
+    uscita: { x: 4.7, z: -6.2, yaw: Math.PI / 2 },
+    risveglio: { x: -3.15, z: -1.35 },
   },
 };
