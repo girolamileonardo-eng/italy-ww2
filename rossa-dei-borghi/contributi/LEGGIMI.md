@@ -24,3 +24,8 @@
 | Arredo, animale | 5.000 | 2.000 | 500 |
 
 `modello-prova.html` è la pagina di prova già pronta: va copiata nella propria cartella come `prova.html` e basta cambiare l'elenco dei file in alto.
+
+## Regola fissa: il gioco è libero
+- Le missioni partono solo se il giocatore le sceglie, e si possono lasciare in ogni momento.
+- Nessun paese, mezzo, edificio o oggetto è bloccato dietro una missione.
+- Nessuna missione, avviso o inseguimento parte da solo: la polizia reagisce solo ai reati.

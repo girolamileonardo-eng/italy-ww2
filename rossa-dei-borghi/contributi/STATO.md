@@ -42,3 +42,6 @@ Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 ## Aggiornamento 28/12, ore 11:35
 - Muse, `dettagli.js`: **approvati** vetrine, portoni, finestre, targhe, numeri civici, tombini, griglie, tende, ruggine, intonaco scrostato, colature, manifesto strappato. **Non usati**: crepe, muschio, umidità, toppa. Nessun ritocco richiesto: passa alla metropolitana.
 - Antigravity, `aeroporto.js` e `stazione.js`: misure e pianta **vanno bene**, dettaglio **da rifare** (100-1.000 triangoli per pezzo, edifici come scatole lisce). Foto: `gemini/controllo-aeroporto-stazione.jpg`.
+
+## Aggiornamento 28/12, ore 11:50
+- ChatGPT, `borghi.js`: **approvati** tutti i 19 modelli. Prossimo lavoro: `servizi.js`, `carburante.js`, `ricercato.js`, `prova-inseguimento.html`. Il castello e i grattacieli di Gugghiland per ora restano come sono.
