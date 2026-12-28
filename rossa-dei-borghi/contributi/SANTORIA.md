@@ -16,7 +16,7 @@ Modelli: `motoscafo`, `motoscafo_sportivo`, `gommone`, `yacht_20m`, `yacht_45m`,
 - Pezzi con nome: `elica`, `radar`, `timone`. Ogni modello esporta anche `posto: [x, y, z]`, cioè dove sta chi guida.
 - Triangoli in alta / media / leggera: 25.000 / 8.000 / 1.500. Per `yacht_45m` e `traghetto_auto`: 40.000 / 12.000 / 2.500.
 
-## Muse: dentro `muse/santoria.js`
-Dopo i palazzi corretti: `pontile_galleggiante`, `capitaneria`, `club_nautico`, `villa_mare_piscina`, `ristorante_terrazza`, `palma`, `lampione_lungomare`, `cabina_spiaggia`. Stesse correzioni di `CORREZIONI-MUSE.md`.
+## Claude: porto e lungomare (prima erano di Muse)
+Con i palazzi: `pontile_galleggiante`, `capitaneria`, `club_nautico`, `villa_mare_piscina`, `ristorante_terrazza`, `palma`, `lampione_lungomare`, `cabina_spiaggia`.
 
 Nessun marchio o nome di barca reale.
