@@ -1,0 +1,614 @@
+{
+  "cartelli": [
+    "Santoria 18 km",
+    "Boniland 24 km",
+    "Oliland 15 km",
+    "Gugghiland 21 km",
+    "Leolandia 32 km",
+    "Castel Sant'Elia 9 km",
+    "Nepi 12 km",
+    "Civita Castellana 7",
+    "Aeroporto 6 km",
+    "Stazione 1 km",
+    "Porto 2 km",
+    "Funivia 4 km",
+    "Santoria →",
+    "← Boniland",
+    "Oliland →",
+    "← Gugghiland",
+    "Leolandia →",
+    "← Nepi",
+    "Civita Castellana →",
+    "← Castel Sant'Elia",
+    "Spiaggia 3 km",
+    "Lungomare →",
+    "← Castello",
+    "Centro 500 m",
+    "Santoria Porto 19",
+    "Boniland Centro 25",
+    "Oliland Alto 16",
+    "Gugghiland Rosa 22",
+    "Leolandia Neve 33",
+    "Nepi Centro 13",
+    "Stazione Centrale 2",
+    "Aeroporto →",
+    "← Porto",
+    "Funivia →",
+    "Parcheggio 300 m",
+    "Belvedere 5 km",
+    "Santoria 9 km",
+    "Boniland 11 km",
+    "Oliland 8 km",
+    "Gugghiland 14 km",
+    "Leolandia 20 km",
+    "Nepi 6 km",
+    "Castel Sant'Elia 5",
+    "Civita Castellana 3",
+    "Mare →",
+    "← Montagna",
+    "Tram Boniland →",
+    "← Treni",
+    "Barche 1 km",
+    "Mercato 800 m",
+    "Piazza Rosa →",
+    "← Piste da sci",
+    "Santoria Mare 17",
+    "Oliland Castello 15",
+    "Boniland Tram 23",
+    "Leolandia Hotel 31",
+    "Gugghiland Mura 20",
+    "Porto Turistico 2",
+    "Tutte le città →",
+    "← Borghi antichi"
+  ],
+  "giornale": [
+    "Santoria: il faro fa l'occhiolino alle barche, i gabbiani applaudono",
+    "Record a Santoria: ombrellone più grande della piazza, ombra per tutti",
+    "Santoria, bagnino eroe: salva un gelato caduto in acqua",
+    "Il porto di Santoria inaugura la panchina più comoda del lungomare",
+    "Santoria: la barca più lenta vince la gara della calma",
+    "Onda gentile a Santoria restituisce un cappello dopo tre giorni",
+    "Santoria, concorso di castelli di sabbia: vince un granchio architetto",
+    "Il tramonto di Santoria chiede il bis, la città accetta",
+    "Boniland: il robot di servizio impara a fare le bolle di sapone",
+    "Tram di Boniland puntuale da un anno, passeggeri commossi",
+    "Boniland, grattacielo nuovo: le nuvole chiedono il permesso",
+    "Il robot postino di Boniland consegna anche i sorrisi",
+    "Boniland: semaforo intelligente saluta i pedoni per nome",
+    "A Boniland le panchine ricaricano telefoni e buonumore",
+    "Drone di Boniland riporta a casa un aquilone smarrito",
+    "Boniland festeggia il milionesimo viaggio in tram senza traffico",
+    "Oliland: il castello apre le porte, le rondini fanno la fila",
+    "Terrazze di Oliland in fiore, le api chiedono la residenza",
+    "Oliland, mercato record: vendute mille torte in un mattino",
+    "La torre di Oliland suona le campane solo per le belle notizie",
+    "Oliland: gatto del castello promosso guardiano ufficiale",
+    "Nuova fontana a Oliland: l'acqua fa le capriole",
+    "Oliland, balcone più fiorito: premio a un geranio instancabile",
+    "Il bus di Oliland arriva prima, autista premiato con una torta",
+    "Gugghiland sempre più rosa: anche le nuvole si tingono un po'",
+    "Orsetto gigante a Gugghiland abbraccia tutta la piazza",
+    "Gugghiland: le renne vincono la gara di eleganza con fiocco rosa",
+    "Cuore luminoso sulle mura di Gugghiland, foto da tutto il mondo",
+    "Gugghiland, pasticceria rosa: torta a forma di castello esaurita",
+    "Le porte di Gugghiland si aprono da sole per chi sorride",
+    "Gugghiland: pioggia di petali rosa, ombrelli inutili e felici",
+    "Castello rosa di Gugghiland ospita il raduno degli orsetti",
+    "Leolandia: neve perfetta, pupazzi in fila per il concorso",
+    "Funivia di Leolandia: vista mozzafiato, cioccolata calda inclusa",
+    "Leolandia, abete gigante decorato con mille palline lucenti",
+    "Sciatore di Leolandia scende in pigiama e vince il premio simpatia",
+    "Leolandia: la baita più accogliente profuma di cannella",
+    "Neve fresca a Leolandia, le renne prenotano le vacanze",
+    "Hotel di Leolandia: camere con vista sulle stelle cadenti",
+    "Leolandia festeggia il sole sulla neve, occhiali per tutti"
+  ],
+  "menu": [
+    {
+      "locale": "Trattoria del Faro",
+      "citta": "Santoria",
+      "piatti": [
+        {
+          "nome": "Spaghetti alle vongole",
+          "prezzo": 14.5
+        },
+        {
+          "nome": "Frittura di calamari",
+          "prezzo": 13.0
+        },
+        {
+          "nome": "Insalata di mare",
+          "prezzo": 12.5
+        },
+        {
+          "nome": "Branzino alla griglia",
+          "prezzo": 18.0
+        },
+        {
+          "nome": "Risotto ai frutti di mare",
+          "prezzo": 15.5
+        },
+        {
+          "nome": "Tiramisù della casa",
+          "prezzo": 6.0
+        },
+        {
+          "nome": "Sorbetto al limone",
+          "prezzo": 4.5
+        }
+      ]
+    },
+    {
+      "locale": "Bar Spiaggia Azzurra",
+      "citta": "Santoria",
+      "piatti": [
+        {
+          "nome": "Panino del bagnino",
+          "prezzo": 7.5
+        },
+        {
+          "nome": "Insalata caprese",
+          "prezzo": 8.0
+        },
+        {
+          "nome": "Granita alla fragola",
+          "prezzo": 4.0
+        },
+        {
+          "nome": "Caffè freddo shakerato",
+          "prezzo": 3.5
+        },
+        {
+          "nome": "Toast gigante al formaggio",
+          "prezzo": 6.5
+        },
+        {
+          "nome": "Macedonia di frutta",
+          "prezzo": 5.5
+        }
+      ]
+    },
+    {
+      "locale": "Ristorante Orbitale",
+      "citta": "Boniland",
+      "piatti": [
+        {
+          "nome": "Ravioli al vapore luminoso",
+          "prezzo": 12.0
+        },
+        {
+          "nome": "Insalata croccante tech",
+          "prezzo": 9.5
+        },
+        {
+          "nome": "Pollo glassato al miele",
+          "prezzo": 14.0
+        },
+        {
+          "nome": "Zuppa di verdure robotica",
+          "prezzo": 8.5
+        },
+        {
+          "nome": "Torta al cioccolato fondente",
+          "prezzo": 6.5
+        },
+        {
+          "nome": "Frullato ai frutti rossi",
+          "prezzo": 5.0
+        }
+      ]
+    },
+    {
+      "locale": "Caffè del Tram",
+      "citta": "Boniland",
+      "piatti": [
+        {
+          "nome": "Cappuccino con schiuma d'arte",
+          "prezzo": 2.5
+        },
+        {
+          "nome": "Cornetto alla crema",
+          "prezzo": 2.0
+        },
+        {
+          "nome": "Sandwich vegetariano",
+          "prezzo": 6.0
+        },
+        {
+          "nome": "Cheesecake ai mirtilli",
+          "prezzo": 5.5
+        },
+        {
+          "nome": "Spremuta d'arancia fresca",
+          "prezzo": 4.0
+        },
+        {
+          "nome": "Biscotti della stazione",
+          "prezzo": 3.0
+        }
+      ]
+    },
+    {
+      "locale": "Osteria del Castello",
+      "citta": "Oliland",
+      "piatti": [
+        {
+          "nome": "Tagliatelle al ragù lento",
+          "prezzo": 12.5
+        },
+        {
+          "nome": "Arrosto con patate al forno",
+          "prezzo": 16.0
+        },
+        {
+          "nome": "Zuppa di ceci e rosmarino",
+          "prezzo": 8.0
+        },
+        {
+          "nome": "Formaggi delle terrazze",
+          "prezzo": 11.0
+        },
+        {
+          "nome": "Crostata di marmellata",
+          "prezzo": 5.5
+        },
+        {
+          "nome": "Vino della casa al calice",
+          "prezzo": 4.5
+        }
+      ]
+    },
+    {
+      "locale": "Pizzeria Terrazza Fiorita",
+      "citta": "Oliland",
+      "piatti": [
+        {
+          "nome": "Pizza margherita classica",
+          "prezzo": 8.0
+        },
+        {
+          "nome": "Pizza ai funghi porcini",
+          "prezzo": 11.5
+        },
+        {
+          "nome": "Pizza ortolana colorata",
+          "prezzo": 10.0
+        },
+        {
+          "nome": "Focaccia al rosmarino",
+          "prezzo": 6.5
+        },
+        {
+          "nome": "Insalata mista croccante",
+          "prezzo": 7.0
+        },
+        {
+          "nome": "Panna cotta ai frutti",
+          "prezzo": 5.0
+        }
+      ]
+    },
+    {
+      "locale": "Pasticceria Cuore Rosa",
+      "citta": "Gugghiland",
+      "piatti": [
+        {
+          "nome": "Torta rosa alla fragola",
+          "prezzo": 6.0
+        },
+        {
+          "nome": "Cupcake con fiocco",
+          "prezzo": 3.5
+        },
+        {
+          "nome": "Macaron assortiti",
+          "prezzo": 7.0
+        },
+        {
+          "nome": "Cioccolata calda rosa",
+          "prezzo": 4.5
+        },
+        {
+          "nome": "Biscotti a forma di cuore",
+          "prezzo": 4.0
+        },
+        {
+          "nome": "Gelato alla rosa e lampone",
+          "prezzo": 4.5
+        }
+      ]
+    },
+    {
+      "locale": "Locanda dell'Orsetto",
+      "citta": "Gugghiland",
+      "piatti": [
+        {
+          "nome": "Gnocchi al pomodoro dolce",
+          "prezzo": 11.0
+        },
+        {
+          "nome": "Cotoletta dorata croccante",
+          "prezzo": 13.5
+        },
+        {
+          "nome": "Minestra di verdure tenere",
+          "prezzo": 8.5
+        },
+        {
+          "nome": "Purè cremoso di patate",
+          "prezzo": 6.0
+        },
+        {
+          "nome": "Budino alla vaniglia",
+          "prezzo": 5.0
+        },
+        {
+          "nome": "Succo di mela speziato",
+          "prezzo": 3.5
+        }
+      ]
+    },
+    {
+      "locale": "Baita Neve Alta",
+      "citta": "Leolandia",
+      "piatti": [
+        {
+          "nome": "Polenta con formaggio fuso",
+          "prezzo": 12.0
+        },
+        {
+          "nome": "Zuppa d'orzo calda",
+          "prezzo": 9.0
+        },
+        {
+          "nome": "Canederli in brodo",
+          "prezzo": 11.5
+        },
+        {
+          "nome": "Strudel di mele tiepido",
+          "prezzo": 6.0
+        },
+        {
+          "nome": "Cioccolata con panna montata",
+          "prezzo": 4.5
+        },
+        {
+          "nome": "Tisana ai frutti di bosco",
+          "prezzo": 3.5
+        }
+      ]
+    },
+    {
+      "locale": "Ristorante Funivia",
+      "citta": "Leolandia",
+      "piatti": [
+        {
+          "nome": "Fonduta di formaggi alpini",
+          "prezzo": 16.5
+        },
+        {
+          "nome": "Risotto ai funghi di bosco",
+          "prezzo": 14.5
+        },
+        {
+          "nome": "Trota al burro ed erbe",
+          "prezzo": 17.0
+        },
+        {
+          "nome": "Insalata di cavolo e mele",
+          "prezzo": 8.0
+        },
+        {
+          "nome": "Torta di grano saraceno",
+          "prezzo": 6.5
+        },
+        {
+          "nome": "Latte caldo con miele",
+          "prezzo": 3.0
+        }
+      ]
+    }
+  ],
+  "trofei": [
+    {
+      "titolo": "Primo giro",
+      "testo": "Hai iniziato l'avventura nei borghi!",
+      "condizione": "guida 1 mezzo diverso"
+    },
+    {
+      "titolo": "Pilota curioso",
+      "testo": "Ogni mezzo ha il suo fascino.",
+      "condizione": "guida 5 mezzi diversi"
+    },
+    {
+      "titolo": "Collezionista di mezzi",
+      "testo": "Auto, treni, barche: li hai provati tutti.",
+      "condizione": "guida 10 mezzi diversi"
+    },
+    {
+      "titolo": "Esploratore dei borghi",
+      "testo": "Tre paesi veri, una sola giornata.",
+      "condizione": "visita Castel Sant'Elia, Nepi e Civita Castellana"
+    },
+    {
+      "titolo": "Giro delle cinque città",
+      "testo": "Da Santoria a Leolandia, senza perderti.",
+      "condizione": "visita le cinque città inventate"
+    },
+    {
+      "titolo": "Tutto il mondo in tasca",
+      "testo": "Otto luoghi visitati, zero cartine.",
+      "condizione": "visita tutte le 8 città del gioco"
+    },
+    {
+      "titolo": "Marinaio di Santoria",
+      "testo": "Il mare ti conosce per nome.",
+      "condizione": "guida una barca per 5 km"
+    },
+    {
+      "titolo": "Capitano esperto",
+      "testo": "Le onde non ti fanno più paura.",
+      "condizione": "guida una barca per 25 km"
+    },
+    {
+      "titolo": "Macchinista",
+      "testo": "Il treno è puntuale, come te.",
+      "condizione": "guida un treno per 20 km"
+    },
+    {
+      "titolo": "Ferrovie del cuore",
+      "testo": "Binari, stazioni e paesaggi.",
+      "condizione": "completa 5 viaggi in treno"
+    },
+    {
+      "titolo": "Pilota d'aereo",
+      "testo": "Decollo morbido, atterraggio da applausi.",
+      "condizione": "completa 1 volo"
+    },
+    {
+      "titolo": "Frequent flyer",
+      "testo": "Le nuvole sono la tua seconda casa.",
+      "condizione": "completa 10 voli"
+    },
+    {
+      "titolo": "Elicottero amico",
+      "testo": "Dall'alto i borghi sono ancora più belli.",
+      "condizione": "vola in elicottero per 10 minuti"
+    },
+    {
+      "titolo": "Autista tranquillo",
+      "testo": "Guida serena, passeggeri felici.",
+      "condizione": "guida un'auto per 50 km senza urti"
+    },
+    {
+      "titolo": "Centauro prudente",
+      "testo": "Due ruote e tanta testa.",
+      "condizione": "guida una moto per 15 km"
+    },
+    {
+      "titolo": "Corriere affidabile",
+      "testo": "Ogni pacco arriva a destinazione.",
+      "condizione": "completa 10 missioni di consegna"
+    },
+    {
+      "titolo": "Tassista gentile",
+      "testo": "I passeggeri ti lasciano la mancia.",
+      "condizione": "completa 10 missioni taxi"
+    },
+    {
+      "titolo": "Soccorritore",
+      "testo": "Quando serve aiuto, ci sei tu.",
+      "condizione": "completa 5 missioni di soccorso"
+    },
+    {
+      "titolo": "Guida turistica",
+      "testo": "Conosci ogni angolo e ogni storia.",
+      "condizione": "completa 5 giri turistici"
+    },
+    {
+      "titolo": "Missioni a volontà",
+      "testo": "Una dopo l'altra, senza fermarti.",
+      "condizione": "completa 25 missioni"
+    },
+    {
+      "titolo": "Leggenda delle missioni",
+      "testo": "Il telefono squilla solo per te.",
+      "condizione": "completa 40 missioni"
+    },
+    {
+      "titolo": "Fotografo dei borghi",
+      "testo": "Ogni scorcio merita una foto.",
+      "condizione": "scatta 20 foto"
+    },
+    {
+      "titolo": "Tramonto perfetto",
+      "testo": "Santoria al tramonto è magia pura.",
+      "condizione": "scatta una foto al tramonto a Santoria"
+    },
+    {
+      "titolo": "Neve e sorrisi",
+      "testo": "Leolandia ti ha conquistato.",
+      "condizione": "trascorri 10 minuti a Leolandia"
+    },
+    {
+      "titolo": "Cuore rosa",
+      "testo": "Gugghiland ti ha rubato il cuore.",
+      "condizione": "trascorri 10 minuti a Gugghiland"
+    },
+    {
+      "titolo": "Futuro in tasca",
+      "testo": "Boniland non ha segreti per te.",
+      "condizione": "trascorri 10 minuti a Boniland"
+    },
+    {
+      "titolo": "Terrazze fiorite",
+      "testo": "Oliland profuma di fiori e di casa.",
+      "condizione": "trascorri 10 minuti a Oliland"
+    },
+    {
+      "titolo": "Mare calmo",
+      "testo": "Il lungomare è il tuo salotto.",
+      "condizione": "trascorri 10 minuti a Santoria"
+    },
+    {
+      "titolo": "Nuotatore provetto",
+      "testo": "L'acqua è il tuo elemento.",
+      "condizione": "nuota per 500 metri"
+    },
+    {
+      "titolo": "Passeggiata lunga",
+      "testo": "A piedi si vede tutto meglio.",
+      "condizione": "cammina per 10 km"
+    },
+    {
+      "titolo": "Maratoneta dei borghi",
+      "testo": "Le scarpe chiedono pietà.",
+      "condizione": "cammina per 42 km"
+    },
+    {
+      "titolo": "Ricco di premi",
+      "testo": "Le missioni rendono bene.",
+      "condizione": "guadagna 5000 monete in missioni"
+    },
+    {
+      "titolo": "Collezionista di cartoline",
+      "testo": "Ogni città, un ricordo.",
+      "condizione": "raccogli 8 cartoline"
+    },
+    {
+      "titolo": "Amico dei passanti",
+      "testo": "Tutti ti salutano per strada.",
+      "condizione": "parla con 30 passanti"
+    },
+    {
+      "titolo": "Buongustaio",
+      "testo": "Hai assaggiato i menu di mezza mappa.",
+      "condizione": "mangia in 5 locali diversi"
+    },
+    {
+      "titolo": "Tutti a tavola",
+      "testo": "Dieci locali, dieci sorrisi.",
+      "condizione": "mangia in 10 locali diversi"
+    },
+    {
+      "titolo": "Notte stellata",
+      "testo": "I borghi di notte sono poesia.",
+      "condizione": "guida di notte per 5 km"
+    },
+    {
+      "titolo": "Alba in viaggio",
+      "testo": "Chi si alza presto vede l'alba più bella.",
+      "condizione": "inizia un viaggio all'alba"
+    },
+    {
+      "titolo": "Giro completo",
+      "testo": "Dalla costa alla neve in un giorno solo.",
+      "condizione": "visita Santoria e Leolandia nello stesso giorno"
+    },
+    {
+      "titolo": "Amico di tutti",
+      "testo": "Ogni città ti considera di casa.",
+      "condizione": "completa una missione in ogni città"
+    }
+  ]
+}
