@@ -258,13 +258,28 @@ function creaEliambulanza(q = 'media') {
     for (const sz of [-1.22, 1.22]) b.box('fus', 0.72, 0.56, 0.07, -3.95, 1.82, sz, 0, 0, 0.18, UV.lamiera, COL.rosso);
   }
 
+  // Cupola vetrata che segue la pelle della fusoliera, 4 cm fuori, con i montanti
+  {
+    const xs = [2.0, 2.5, 3.0, 3.5, 3.92, 4.2, 4.42], A0 = 0.16, A1 = Math.PI - 0.16;
+    const sez = x => { for (let i = 0; i < secs.length - 1; i++) { const p = secs[i], n = secs[i + 1]; if (x <= p.x && x >= n.x) { const t = (p.x - x) / (p.x - n.x); return [p.yCenter + (n.yCenter - p.yCenter) * t, p.ry + (n.ry - p.ry) * t, p.rz + (n.rz - p.rz) * t]; } } return [1.6, 0.9, 1]; };
+    const guscio = (a0, a1, X, fuori, na) => {
+      const pos = [], idx = [];
+      X.forEach(x => { const [y, ry, rz] = sez(x); for (let j = 0; j <= na; j++) { const a = a0 + (a1 - a0) * j / na; pos.push(x + fuori * 0.6, y + Math.sin(a) * (ry + fuori), Math.cos(a) * (rz + fuori)); } });
+      for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < na; j++) { const p = i * (na + 1) + j, n = p + na + 1; idx.push(p, p + 1, n, p + 1, n + 1, n); }
+      const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setIndex(idx); o.computeVertexNormals(); return o;
+    };
+    b.add(guscio(A0, A1, xs, 0.045, d === 0 ? 6 : 16), 'vetro');
+    if (d >= 1) {
+      b.add(guscio(Math.PI / 2 - 0.045, Math.PI / 2 + 0.045, xs, 0.06, 2), 'scuro');
+      for (const s of [-1, 1]) b.add(guscio(Math.PI / 2 + s * 0.86 - 0.04, Math.PI / 2 + s * 0.86 + 0.04, xs, 0.06, 2), 'scuro');
+      b.add(guscio(A0, A1, [1.94, 2.02], 0.06, 16), 'scuro');
+    }
+  }
+
   // Vetri panoramici cabina piloti (inclinati lungo la curva del muso!) + faro d'atterraggio!
   if (d >= 1) {
-    b.box('vetro', 1.38, 0.14, 1.48, 3.44, 1.88, 0, 0, 0, -0.56);
-    b.box('scuro', 1.40, 0.16, 0.08, 3.45, 1.89, 0, 0, 0, -0.56); // montante centrale parabrezza
     // Finestrini anteriori cabina piloti (lati +Z e -Z) + scritte 118 + croce azzurra sui fianchi posteriori!
     for (const s of [-1, 1]) {
-      b.box('vetro', 0.96, 0.58, 0.08, 2.38, 1.78, s * 1.04);
       // Decal 118 + croce azzurra + ELIAMBULANZA DRITTI su entrambi i lati della coda/fianco (mai specchiati!)
       b.decal('fus', 1.95, 0.58, -0.55, 1.48, s * 1.07, s > 0 ? 0 : Math.PI, UV.fiancata);
       // Luce di navigazione laterale (rossa a sinistra -Z, verde a destra +Z) + faro anteriore

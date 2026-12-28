@@ -239,7 +239,13 @@ const MATS = {
   ruota_mat:       mat(0xffffff, { r: 0.60, m: 0.28, map: TEX.ruota }),
   ruota_treno_mat: mat(0xffffff, { r: 0.38, m: 0.62, map: TEX.ruotaTreno }),
   // Vetri scuri e lucidi a specchio (come quelli dell'aereo!)
-  vetro:           mat(0x0b1622, { r: 0.07, m: 0.76 }),
+  vetro:           mat(0x1c3140, { r: 0.07, m: 0.76 }),
+  parabrezza:      mat(0x3b5c70, { r: 0.05, m: 0.76 }),
+  tappo:           mat(0x14181c, { r: 0.5, m: 0.2 }),
+  arancio:         mat(0xe07a12, { r: 0.28, m: 0.28 }),
+  giallo:          mat(0xe8b414, { r: 0.28, m: 0.28 }),
+  verde:           mat(0x2c6b3f, { r: 0.28, m: 0.28 }),
+  terra:           mat(0x8a6f4d, { r: 0.98, m: 0 }),
   faro:            mat(0xfff8e6, { r: 0.15, m: 0.1, e: 0xfff3cc, ei: 1.5 }),
   faro_rosso:      mat(0xc8161d, { r: 0.2, m: 0.1, e: 0xff2222, ei: 1.3 }),
   display:         mat(0xffffff, { r: 0.3, m: 0.1, map: TEX.display, e: 0xffaa22, ei: 0.65 }),
@@ -466,10 +472,7 @@ class Builder {
   }
   pop() { this.stack.pop(); }
   _key(k) {
-    if (this.d !== 0 || !this.primaryLeggera) return k;
-    // In leggera unisce tutte le parti scure/vetri/dettagli in 'scuro' e la carrozzeria in primaryLeggera -> max 2 mesh statiche!
-    if (k === 'scuro' || k === 'vetro' || k === 'faro' || k === 'faro_rosso' || k === 'display' || k === 'display_treno') return 'scuro';
-    return this.primaryLeggera;
+    return k; // i materiali senza texture si fondono poi in uno solo (esterni.js): da lontano restano vetri, fari e teloni
   }
   add(geo, k) {
     const kk = this._key(k);
@@ -1318,15 +1321,15 @@ function creaElicotteroMilitare(q = 'media') {
 // ============================================================================
 // 8. CAMION — CORRETTO: parabrezza curvo a filo, visiera/gradini/fanali ancorati!
 // ============================================================================
-function creaCamion(q = 'media') {
+function creaCamion(q = 'media', tinta = 'blu', cassone = false) {
   const d = det(q);
   const g = new THREE.Group();
-  const b = new Builder(q, 'blu');
+  const b = new Builder(q, tinta);
   const rs = seg(q, 16, 12, 8);
   const rRuota = 0.46;
 
   // Cabina europea arrotondata (+1.68 .. +3.76) con muso e fronte parabrezza coerenti
-  b.loftX('blu', [
+  b.loftX(tinta, [
     { x: +1.68, y0: 0.64, y1: 2.58, hw: 1.18, pTop: 5.5, pBot: 6.0, topScale: 0.94 },
     { x: +3.20, y0: 0.64, y1: 2.58, hw: 1.18, pTop: 5.5, pBot: 6.0, topScale: 0.94 },
     { x: +3.48, y0: 0.64, y1: 2.48, hw: 1.16, pTop: 4.5, pBot: 5.5, topScale: 0.93 },
@@ -1334,19 +1337,24 @@ function creaCamion(q = 'media') {
     { x: +3.80, y0: 0.70, y1: 1.54, hw: 1.08, pTop: 3.5, pBot: 4.5, topScale: 0.98 },
   ], rs, true, true);
 
+  if (!cassone) {
   // Deflettore tetto ancorato nella parte superiore cabina
-  b.loftX('blu', [
+  b.loftX(tinta, [
     { x: +1.70, y0: 2.48, y1: 3.16, hw: 1.08, pTop: 4.0, pBot: 5.0, topScale: 0.88 },
     { x: +2.65, y0: 2.48, y1: 2.90, hw: 1.06, pTop: 3.5, pBot: 4.5, topScale: 0.90 },
     { x: +3.28, y0: 2.48, y1: 2.58, hw: 1.02, pTop: 3.0, pBot: 4.0, topScale: 0.92 },
   ], seg(q, 12, 8, 6), true, true);
+  }
 
   // Parabrezza curvo LOFTATO che segue ESATTAMENTE la curva del fronte cabina (staccato 3 cm, ZERO buchi!)
-  b.loftX('vetro', [
+  b.loftX('parabrezza', [
     { x: +3.46, y0: 1.68, y1: 2.38, hw: 1.08, pTop: 4.5, pBot: 5.0, topScale: 0.93 },
     { x: +3.67, y0: 1.68, y1: 2.36, hw: 1.06, pTop: 4.2, pBot: 4.8, topScale: 0.93 },
     { x: +3.75, y0: 1.68, y1: 1.72, hw: 1.04, pTop: 4.0, pBot: 4.5, topScale: 0.95 },
-  ], seg(q, 14, 10, 6), false, true);
+  ], rs, false, true);
+
+  // Tergicristalli
+  if (d >= 1) for (const s of [-0.62, 0.22]) b.box('tappo', 0.03, 0.035, 0.74, 3.745, 1.86, s + 0.2, 0, 0.32, 0);
 
   // Visiera parasole ancorata dentro il bordo frontale tetto (x = 3.36..3.66, y = 2.42)
   b.rbox('scuro', 0.34, 0.14, 2.06, 0.04, 2, 0.015, 3.50, 2.44, 0, 0, 0, -0.22);
@@ -1377,7 +1385,24 @@ function creaCamion(q = 'media') {
     b.box('scuro', 0.08, 0.32, 0.08, -0.6, 0.66, s * 0.88);
     b.box('scuro', 0.08, 0.32, 0.08, 0.8, 0.66, s * 0.88);
   }
-  b.loftX('cassone_tex', [
+  if (cassone) {
+    // Cassone ribaltabile: fondo, sponde inclinate con costole, testata con paracabina, carico di terra
+    const T = 'arancio', x0 = -3.72, x1 = 1.36, xm = (x0 + x1) / 2, L = x1 - x0;
+    b.box('scuro', L - 0.2, 0.12, 1.5, xm, 1.02, 0);
+    b.box(T, L, 0.10, 2.36, xm, 1.13, 0);
+    for (const s of [-1, 1]) {
+      b.box(T, L, 1.02, 0.08, xm, 1.66, s * 1.17);
+      b.box(T, L + 0.04, 0.12, 0.16, xm, 2.18, s * 1.17);
+      if (d >= 1) for (let i = 0; i < 6; i++) b.box(T, 0.10, 0.98, 0.10, x0 + 0.14 + i * (L - 0.28) / 5, 1.64, s * 1.24);
+    }
+    b.box(T, 0.10, 1.35, 2.36, x1 - 0.05, 1.82, 0);
+    b.box(T, 0.62, 0.07, 2.30, x1 + 0.26, 2.70, 0);
+    b.box(T, 0.10, 0.30, 2.30, x1 - 0.05, 2.58, 0);
+    b.box(T, 0.09, 1.0, 2.34, x0 + 0.05, 1.64, 0, 0, 0, 0.05);
+    const c = new THREE.SphereGeometry(1, seg(q, 14, 10, 6), seg(q, 8, 6, 4), 0, Math.PI * 2, 0, Math.PI / 2);
+    c.scale(2.35, 0.62, 1.10); b.push(xm, 1.86, 0); b.add(c, 'terra'); b.pop();
+    b.box('terra', L - 0.2, 0.72, 2.24, xm, 1.52, 0);
+  } else b.loftX('cassone_tex', [
     { x: -3.79, y0: 1.00, y1: 3.24, hw: 1.22, pTop: 8, pBot: 8 },
     { x: -3.65, y0: 0.99, y1: 3.25, hw: 1.23, pTop: 8, pBot: 8 },
     { x: +1.35, y0: 0.99, y1: 3.25, hw: 1.23, pTop: 8, pBot: 8 },
@@ -1396,15 +1421,15 @@ function creaCamion(q = 'media') {
 // ============================================================================
 // 9. TIR_MOTRICE — CORRETTO: visiera, luci tetto, gradini e fanali posteriori ANCORATI!
 // ============================================================================
-function creaTirMotrice(q = 'media') {
+function creaTirMotrice(q = 'media', tinta = 'rosso') {
   const d = det(q);
   const g = new THREE.Group();
-  const b = new Builder(q, 'rosso');
+  const b = new Builder(q, tinta);
   const rs = seg(q, 18, 12, 8);
   const rRuota = 0.53;
 
   // Cabina high-roof con spigoli morbidi (+0.55 .. +3.12)
-  b.loftX('rosso', [
+  b.loftX(tinta, [
     { x: +0.55, y0: 0.72, y1: 3.44, hw: 1.25, pTop: 5.5, pBot: 6.0, topScale: 0.94 },
     { x: +2.45, y0: 0.72, y1: 3.44, hw: 1.25, pTop: 5.5, pBot: 6.0, topScale: 0.94 },
     { x: +2.84, y0: 0.72, y1: 3.30, hw: 1.22, pTop: 4.5, pBot: 5.5, topScale: 0.93 },
@@ -1413,18 +1438,20 @@ function creaTirMotrice(q = 'media') {
   ], rs, true, true);
 
   // Spoiler aerodinamico saldato sul tetto cabina
-  b.loftX('rosso', [
+  b.loftX(tinta, [
     { x: +0.54, y0: 3.36, y1: 3.86, hw: 1.16, pTop: 4.0, pBot: 5.0, topScale: 0.88 },
     { x: +1.65, y0: 3.36, y1: 3.74, hw: 1.14, pTop: 3.6, pBot: 4.5, topScale: 0.90 },
     { x: +2.50, y0: 3.36, y1: 3.45, hw: 1.08, pTop: 3.0, pBot: 4.0, topScale: 0.92 },
   ], seg(q, 12, 8, 6), true, true);
 
   // Parabrezza curvo LOFTATO a filo fronte cabina (staccato 3 cm, zero buchi e zero z-fighting!)
-  b.loftX('vetro', [
+  b.loftX('parabrezza', [
     { x: +2.82, y0: 2.16, y1: 3.08, hw: 1.14, pTop: 4.5, pBot: 5.0, topScale: 0.93 },
     { x: +3.00, y0: 2.16, y1: 3.05, hw: 1.12, pTop: 4.2, pBot: 4.8, topScale: 0.93 },
     { x: +3.08, y0: 2.16, y1: 2.22, hw: 1.10, pTop: 4.0, pBot: 4.5, topScale: 0.95 },
-  ], seg(q, 14, 10, 6), false, true);
+  ], rs, false, true);
+
+  if (d >= 1) for (const s of [-0.62, 0.22]) b.box('tappo', 0.03, 0.035, 0.78, 3.075, 2.36, s + 0.2, 0, 0.32, 0);
 
   // Visiera parasole ANCORATA direttamente nel fronte tetto cabina (x = 2.66..3.04, y = 3.14)!
   b.rbox('scuro', 0.44, 0.18, 2.14, 0.04, 2, 0.015, 2.86, 3.14, 0, 0, 0, -0.20);
@@ -1929,6 +1956,12 @@ export const MODELLI = {
   elicottero_civile:   { crea: creaElicotteroCivile,   lunghezza: 12.6, larghezza: 10.60, altezza:  3.48 },
   elicottero_militare: { crea: creaElicotteroMilitare, lunghezza: 15.2, larghezza: 13.40, altezza:  4.40 },
   camion:              { crea: creaCamion,             lunghezza:  7.7, larghezza:  2.85, altezza:  3.27 },
+  camion_rosso:        { crea: q => creaCamion(q, 'rosso'),  lunghezza:  7.7, larghezza:  2.85, altezza:  3.27 },
+  camion_bianco:       { crea: q => creaCamion(q, 'bianco'), lunghezza:  7.7, larghezza:  2.85, altezza:  3.27 },
+  cava_bianco:         { crea: q => creaCamion(q, 'bianco', true), lunghezza:  7.7, larghezza:  2.85, altezza:  2.80 },
+  cava_giallo:         { crea: q => creaCamion(q, 'giallo', true), lunghezza:  7.7, larghezza:  2.85, altezza:  2.80 },
+  tir_blu:             { crea: q => creaTirMotrice(q, 'blu'),    lunghezza:  6.2, larghezza:  2.95, altezza:  3.86 },
+  tir_bianco:          { crea: q => creaTirMotrice(q, 'bianco'), lunghezza:  6.2, larghezza:  2.95, altezza:  3.86 },
   tir_motrice:         { crea: creaTirMotrice,         lunghezza:  6.2, larghezza:  2.95, altezza:  3.86 },
   tir_rimorchio:       { crea: creaTirRimorchio,       lunghezza: 13.7, larghezza:  2.55, altezza:  4.00 },
   autobus:             { crea: creaAutobus,            lunghezza: 12.0, larghezza:  2.95, altezza:  3.30 },

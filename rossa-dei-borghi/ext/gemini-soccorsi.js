@@ -439,6 +439,14 @@ function aggiungiCabinaVF(b, xFront, xBack, halfW = 1.24, yRoof = 2.92) {
   ];
   b.profile('carr', prof, halfW, 0.10, UV.vernice, COL.vfRosso);
 
+  // da lontano (leggera) la cabina tiene parabrezza, finestrini e fari
+  if (d === 0) {
+    b.box('vetro', 0.10, 0.90, halfW * 1.68, xFront - 0.02, 2.12, 0, 0, 0, 0.12);
+    for (const s of [-1, 1]) {
+      b.box('vetro', L * 0.55, 0.82, 0.06, xBack + L * 0.52, 2.12, s * (halfW + 0.01));
+      b.box('luci', 0.05, 0.16, 0.34, xFront + 0.18, 0.72, s * (halfW - 0.28), 0, 0, 0, null, COL.faro);
+    }
+  }
   // Paraurti BIANCO avvolgente con fari incassati + griglia/verricello rosso al centro!
   b.bevel('carr', 0.28, 0.44, halfW * 2 + 0.08, xFront + 0.02, 0.68, 0, 0.05, 0, 0, 0, UV.vernice, COL.bianco);
   // Calandra nera a feritoie sotto parabrezza + 2 luci blu nella calandra!
@@ -713,6 +721,11 @@ function creaFuoristradaVF(q = 'media') {
   b.bevel('carr', 0.18, 0.30, halfW * 2 + 0.06, 2.24, 0.56, 0, 0.04, 0, 0, 0, UV.vernice, COL.bianco);
   b.bevel('carr', 0.16, 0.26, halfW * 2 + 0.04, -2.24, 0.54, 0, 0.03, 0, 0, 0, UV.vernice, COL.bianco);
 
+  if (d === 0) { // da lontano: parabrezza, finestrini, fari
+    b.box('vetro', 0.07, 0.68, 1.40, 1.0, 1.58, 0, 0, 0, 0.54);
+    b.box('gomma', 0.08, 0.30, 1.06, 2.31, 0.92, 0);
+    for (const sz of [-1, 1]) { b.box('vetro', 0.88, 0.50, 0.06, 0.16, 1.56, sz * (halfW + 0.005)); b.box('luci', 0.05, 0.16, 0.24, 2.32, 0.94, sz * 0.68, 0, 0, 0, null, COL.faro); }
+  }
   if (d >= 1) {
     // Calandra nera + fari sporgenti + parabrezza visibile + finestrini + specchietti + scritte 115 e VIGILI DEL FUOCO!
     b.bevel('gomma', 0.08, 0.30, 1.06, 2.31, 0.92, 0, 0.015);
