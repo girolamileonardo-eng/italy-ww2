@@ -2,7 +2,7 @@
 
 **Chi fa cosa e in che ordine: `PIANO.md`. Se due file si contraddicono, vale `PIANO.md`.**
 
-Aggiornato il 28 dicembre 2026, ore 11:05. Gioco online: versione 81.
+Aggiornato il 28 dicembre 2026, ore 11:20. Gioco online: versione 83.
 Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 
 | Chi | Cosa | Stato |
@@ -13,9 +13,11 @@ Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 | Claude | Mare, isola, spiagge di Santoria e guida delle barche | Da fare: vedi `SANTORIA.md` |
 | Claude | Palazzi e arredi di Santoria, Boniland, Oliland, Gugghiland, Leolandia; porto e lungomare di Santoria | In corso, a partire da Santoria |
 | Muse | `testi.json`, `testi2.json`, `testi3.json` | **Approvati** (5ca4e2e) |
-| Muse | `insegne.js`: insegne, cartelli, tabelloni, manifesti, icone | **Approvato** (b029b1f). Ritocco: nel tabellone lo stato esce dal bordo o diventa troppo piccolo |
+| Muse | `insegne.js`: insegne, cartelli, tabelloni, manifesti, icone | **Approvato, compreso il ritocco** (9ad3d2c) |
 | ChatGPT | `suoni.js`, `missioni.js`, `radio.js`, `meteo.js` | **Approvati** (7565d44), Claude li monta |
 | ChatGPT | Grafica di Gugghiland e Leolandia | **`casa_a`, `casa_b` e `orso_seduto` approvati** (52c2a76): livello giusto. **`chalet_a`, `chalet_b`, `abete_a` approvati** (0f8d9df) con una correzione: tra il triangolo del frontone e lo spiovente si vede il cielo, il frontone deve arrivare fino al tetto. Continuare con tutti gli altri senza aspettare |
+| ChatGPT | `casa_c` ... `casa_f` | **Approvate** (60e73bc) |
+| ChatGPT | `castello`, `grattacielo_a/b/c` | **Da rifare** (5035ed8). Castello: muri in blocchi di pietra rosa come nel riferimento, non intonaco liscio; portone di legno con ferri e arco; torri più slanciate e di altezze diverse, merli, bandiere, cornici. Grattacieli: vetro rosato e non grigio-blu, montanti e solai in rilievo, forma non a scatola (gradoni, spigoli smussati o torsione), atrio alto, terrazza e impianti sul tetto. Usare il dettaglio disponibile: 15.000 triangoli, oggi 2.500 |
 | Antigravity | `mezzi.js` | **Approvato** (42ffc01), nel gioco dalla versione 78 |
 | Antigravity | `barche.js` | **Approvato** (320fcfa), nel gioco dalla versione 81. Da rifinire dopo: molti meno triangoli del limite, servono interni e dettagli sugli yacht |
 | Antigravity | `collaudo.md` | **Ricevuto** (fae9db4), 42 difetti. Li corregge Claude, partendo dai gravi |
