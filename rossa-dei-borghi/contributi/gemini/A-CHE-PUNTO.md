@@ -1,3 +1,3 @@
-File finiti: soccorsi-mezzi.js, caserma_vf.js.
-File in corso: eliambulanza.js (appena scritto, da verificare e inviare).
-Prossimo file: attrezzature.js.
+File finiti: soccorsi-mezzi.js, caserma_vf.js, eliambulanza.js.
+File in corso: attrezzature.js (pronto per l'invio finale).
+Prossimo file: nessuno (lavoro completo).
