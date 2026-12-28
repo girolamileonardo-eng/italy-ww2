@@ -1,3 +1,3 @@
-File finiti: soccorsi-mezzi.js (autobotte, autoscala, fuoristrada_vf, automedica).
-File in corso: caserma_vf.js (da completare e inviare).
-Prossimi file: eliambulanza.js, attrezzature.js.
+File finiti: soccorsi-mezzi.js, caserma_vf.js.
+File in corso: eliambulanza.js (appena scritto, da verificare e inviare).
+Prossimo file: attrezzature.js.
