@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova modelli — contributi/muse · La Rossa dei Borghi</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; background: #bfd9e8; }
+  #scena { position: fixed; inset: 0; }
+  #pannello {
+    position: fixed; top: 0; right: 0; width: min(560px, 92vw); height: 100%;
+    background: rgba(255,255,255,.94); box-shadow: -2px 0 14px rgba(0,0,0,.25);
+    overflow-y: auto; padding: 12px 14px; box-sizing: border-box; font-size: 12.5px;
+  }
+  #pannello h1 { font-size: 16px; margin: 2px 0 6px; }
+  #pannello p { margin: 4px 0 10px; color: #444; line-height: 1.45; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid #ddd; padding: 3px 5px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  tr.citta td { background: #e8f0f6; font-weight: 700; text-align: left; }
+  td.fuori { background: #ffd7d7; color: #8a0f0f; font-weight: 700; }
+  .ok { color: #177245; font-weight: 700; }
+  #controlli { position: fixed; left: 12px; top: 12px; background: rgba(255,255,255,.92);
+    border-radius: 10px; padding: 10px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.2); font-size: 13px; }
+  #controlli button { margin-right: 6px; padding: 5px 12px; border: 1px solid #9db8c8;
+    border-radius: 7px; background: #fff; cursor: pointer; }
+  #controlli button.attivo { background: #1f7a8c; color: #fff; border-color: #1f7a8c; }
+  #errore { position: fixed; left: 12px; bottom: 12px; color: #8a0f0f; background: #ffe3e3;
+    padding: 8px 12px; border-radius: 8px; display: none; max-width: 60vw; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="scena"></div>
+<div id="controlli">
+  <strong>Qualità in scena:</strong>
+  <button data-q="alta" class="attivo">Alta</button>
+  <button data-q="media">Media</button>
+  <button data-q="leggera">Leggera</button>
+  <div style="margin-top:6px;color:#555">Trascina per orbitare, rotella per zoom.</div>
+</div>
+<aside id="pannello">
+  <h1>Prova modelli — contributi/muse</h1>
+  <p>Tutti i modelli in fila, una riga per città (Boniland, Oliland, Gugghiland,
+     Leolandia, Santoria), facciata verso la camera. Limiti: edificio
+     15.000 / 5.000 / 1.000 triangoli (alta/media/leggera), arredo o animale
+     5.000 in alta e 500 in leggera, massimo 6 mesh per modello.
+     Le celle rosse segnalano un superamento.</p>
+  <div id="tabella"></div>
+</aside>
+<div id="errore"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { MODELLI as boniland } from './boniland.js';
+import { MODELLI as oliland } from './oliland.js';
+import { MODELLI as gugghiland } from './gugghiland.js';
+import { MODELLI as leolandia } from './leolandia.js';
+import { MODELLI as santoria } from './santoria.js';
+
+const CITTA = [
+  ['Boniland', boniland], ['Oliland', oliland], ['Gugghiland', gugghiland],
+  ['Leolandia', leolandia], ['Santoria', santoria],
+];
+// Arredo o animale (limiti ridotti); il resto e' edificio (bar compreso).
+const ARREDO = new Set(['pensilina_tram', 'robot_servizio', 'panchina', 'aiuola',
+  'fermata_autobus', 'orsetto_peluche', 'renna', 'abete_innevato',
+  'ombrellone', 'barca', 'banchina']);
+const LIM = {
+  edificio: { alta: 15000, media: 5000, leggera: 1000 },
+  arredo: { alta: 5000, media: 4000, leggera: 500 },
+};
+const QUALITA = ['alta', 'media', 'leggera'];
+
+window.addEventListener('error', e => {
+  const box = document.getElementById('errore');
+  box.style.display = 'block';
+  box.textContent = 'Errore: ' + e.message;
+});
+
+function conta(gruppo) {
+  let tri = 0, mesh = 0;
+  gruppo.traverse(o => {
+    if (o.isMesh) {
+      mesh++;
+      const g = o.geometry;
+      tri += (g.index ? g.index.count : g.attributes.position.count) / 3;
+    }
+  });
+  return { tri: Math.round(tri), mesh };
+}
+
+// ---- Tabella triangoli/mesh per i tre livelli ----
+(function tabella() {
+  let html = '<table><tr><th>Modello</th><th>Alta tri/mesh</th><th>Media tri/mesh</th><th>Leggera tri/mesh</th><th>Limiti</th></tr>';
+  let tuttiOk = true;
+  for (const [nomeCitta, modelli] of CITTA) {
+    html += `<tr class="citta"><td colspan="5">${nomeCitta}</td></tr>`;
+    for (const [nome, m] of Object.entries(modelli)) {
+      const tipo = ARREDO.has(nome) ? 'arredo' : 'edificio';
+      let celle = '', ok = true;
+      for (const q of QUALITA) {
+        const c = conta(m.crea(q));
+        const fuori = c.tri > LIM[tipo][q] || c.mesh > 6;
+        if (fuori) { ok = false; tuttiOk = false; }
+        celle += `<td class="${fuori ? 'fuori' : ''}">${c.tri.toLocaleString('it-IT')} / ${c.mesh}</td>`;
+      }
+      html += `<tr><td>${nome}</td>${celle}<td class="${ok ? 'ok' : 'fuori'}">${ok ? 'OK' : 'FUORI'}</td></tr>`;
+    }
+  }
+  html += '</table>';
+  html += `<p class="${tuttiOk ? 'ok' : 'fuori'}">${tuttiOk
+    ? 'Tutti i modelli rispettano i limiti in tutti i livelli.'
+    : 'ATTENZIONE: alcuni modelli superano i limiti (celle rosse).'}</p>`;
+  document.getElementById('tabella').innerHTML = html;
+})();
+
+// ---- Scena ----
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById('scena').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbfd9e8);
+scene.fog = new THREE.Fog(0xbfd9e8, 420, 900);
+
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.5, 2000);
+camera.position.set(-30, 85, 265);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 14, -165);
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x8a9a7a, 0.95));
+const sole = new THREE.DirectionalLight(0xfff2dd, 2.4);
+sole.position.set(180, 260, 160);
+sole.castShadow = true;
+sole.shadow.mapSize.set(2048, 2048);
+sole.shadow.camera.left = -330; sole.shadow.camera.right = 330;
+sole.shadow.camera.top = 330; sole.shadow.camera.bottom = -330;
+sole.shadow.camera.far = 900;
+sole.shadow.bias = -0.0004;
+scene.add(sole);
+
+const terreno = new THREE.Mesh(
+  new THREE.PlaneGeometry(1100, 760),
+  new THREE.MeshStandardMaterial({ color: 0x9db98a, roughness: 1 }));
+terreno.rotation.x = -Math.PI / 2;
+terreno.position.z = -165;
+terreno.receiveShadow = true;
+scene.add(terreno);
+const griglia = new THREE.GridHelper(1000, 100, 0x6f8f5f, 0x87a874);
+griglia.position.set(0, 0.02, -165);
+scene.add(griglia);
+
+function etichetta(testo, scala = 1) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 96;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(255,255,255,0.88)';
+  g.beginPath(); g.roundRect(6, 14, 500, 68, 16); g.fill();
+  g.fillStyle = '#17303c';
+  g.font = 'bold 40px system-ui, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(testo, 256, 50, 480);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sprite.scale.set(17 * scala, 3.2 * scala, 1);
+  sprite.renderOrder = 10;
+  return sprite;
+}
+
+let gruppoModelli = null;
+function costruisci(qualita) {
+  if (gruppoModelli) {
+    scene.remove(gruppoModelli);
+    gruppoModelli.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
+  }
+  gruppoModelli = new THREE.Group();
+  CITTA.forEach(([nomeCitta, modelli], riga) => {
+    const z = -riga * 88;
+    const voci = Object.entries(modelli);
+    const larghezzaTotale = voci.reduce((s, [, m]) => s + m.larghezza + 11, -11);
+    let x = -larghezzaTotale / 2;
+    const titolo = etichetta(nomeCitta.toUpperCase(), 1.7);
+    titolo.position.set(-larghezzaTotale / 2 - 26, 9, z);
+    gruppoModelli.add(titolo);
+    for (const [nome, m] of voci) {
+      const modello = m.crea(qualita);
+      modello.position.set(x + m.larghezza / 2, 0, z);
+      gruppoModelli.add(modello);
+      const lab = etichetta(nome, Math.max(0.55, Math.min(1.15, m.larghezza / 15)));
+      lab.position.set(x + m.larghezza / 2, m.altezza + 4.2, z);
+      gruppoModelli.add(lab);
+      x += m.larghezza + 11;
+    }
+  });
+  scene.add(gruppoModelli);
+}
+costruisci('alta');
+
+document.querySelectorAll('#controlli button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#controlli button').forEach(b => b.classList.remove('attivo'));
+    btn.classList.add('attivo');
+    costruisci(btn.dataset.q);
+  });
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+});
+console.log('prova.html: modelli caricati, nessun errore di import.');
+</script>
+</body>
+</html>
