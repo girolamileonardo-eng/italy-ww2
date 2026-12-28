@@ -152,7 +152,7 @@ function chalet(q,name,idx,custom=null){
  b.box(2,DARK,0,H-.1,0,w+.25,.25,d+.25);
  roof(b,w,d,H,rise,wood,'#5e5e5a',.91,true);
  for(const F of faces(w,d)){
-  const front=F.a===0,back=F.a===Math.PI,n=Math.max(2,Math.round(F.w/(idx===4&&b.q===1?4.05:3.15))),step=F.w/n;
+  const front=F.a===0,back=F.a===Math.PI,n=Math.max(2,Math.round(F.w/(idx>=6?4.45:idx===4&&b.q===1?4.05:3.15))),step=F.w/n;
   for(let j=0;j<f;j++)for(let i=0;i<n;i++){
    const x=-F.w/2+(i+.5)*step,y=j*pf+1.67;
    if(j===0&&i===Math.floor(n/2)&&(front||back)){
@@ -187,7 +187,7 @@ function conifer(q,name,variant=0){
  b.cyl(2,'#6d5240',0,h*.46,0,.065,.21,h*.92,[5,7,10][b.q]);
  const tiers=[5,7,11][b.q],count=[5,7,9][b.q];
  for(let k=0;k<tiers;k++){
-   const t=k/(tiers-.3),y=h*(.16+.80*t),rad=w*Math.pow(1-t,.66)*(variant===3?(.8+.24*Math.sin(t*7)):1);
+   const t=k/(tiers-.3),y=h*(variant===3?.34+.62*t:.16+.80*t),rad=variant===3?w*Math.pow(Math.sin(Math.PI*(.18+.82*t)),.75):w*Math.pow(1-t,.66);
    for(let j=0;j<count;j++){
      const a=TAU*(j/count+k*.37)+r()*.24,cs=Math.cos(a),sn=Math.sin(a),l=rad*(.8+.28*r()),drop=l*(.12+r()*.16),rise=l*.28,tip=[cs*l,y-drop,sn*l],base=[0,y+.12,0];
      const pts=(u,v,Y)=>[cs*u-sn*v,Y,sn*u+cs*v],c=['#425845','#536b4c','#34523f','#607257'][(j+k)%4];
@@ -211,6 +211,25 @@ function conifer(q,name,variant=0){
  const g=b.finish(name);const foliage=g.children.find(m=>m.material===materials()[5]);if(foliage){if(!FOL){FOL=materials()[5].clone();FOL.side=THREE.DoubleSide;}foliage.material=FOL;}return g;
 }
 let FOL;
+function chiesa(q,name){
+ const b=new Build(q),w=10,d=17,h=7;
+ b.box(1,'#a49d92',0,.35,0,w+.18,.7,d+.18);
+ b.box(0,'#d7d4ca',0,3.8,0,w,7.6,d);
+ roof(b,w,d,7.6,4.0,'#d7d4ca','#77736b',.48,true);
+ for(const F of faces(w,d)){if(F.a===0){
+  b.fb(1,'#a39c90',F,0,1.5,.15,2.4,3.0,.22);b.fq(2,DARK,F,0,1.43,.27,1.95,2.86);b.fb(5,'#625142',F,.15,1.35,.30,.06,.22,.06);
+
+  b.cyl(4,'#a5b2b4',0,5.1,d/2+.035,.72,.72,.07,[8,16,24][b.q],Math.PI/2);
+ } else if(F.a!==Math.PI){for(let i=-1;i<=1;i++)windowUnit(b,F,i*4,4.15,1.05,2.9,{trim:'#a8a297',wood:DARK});}else windowUnit(b,F,0,4.15,1.2,2.8,{trim:'#a8a297',wood:DARK});}
+ // Campanile in muratura, fessure e arcate campanarie.
+ const X=6.3,Z=3.0,W=3.5,H=13;
+ b.box(1,'#b3ada3',X,H/2,Z,W,H,W,0,0,0,2,4);
+ for(const F of faces(W,W)){const p=b.face(F,0,H-2,.03);b.box(5,'#423d39',p[0]+X,p[1],p[2]+Z,1.2,2.55,.09,F.a);let c=b.face(F,0,H-2.95,.13);b.box(1,'#bdb8ae',c[0]+X,c[1],c[2]+Z,1.45,.18,.25,F.a);}
+ b.box(1,'#aaa59a',X,H,Z,W+.22,.25,W+.22);
+ b.cyl(3,'#696966',X,H+1.65,Z,.018,W*.79,3.3,4,0,Math.PI/4);b.cyl(0,SNOW,X,H+1.73,Z,.015,W*.79,3.3,4,0,Math.PI/4);
+ b.box(5,'#534e48',X,H+3.9,Z,.08,1.0,.08);b.box(5,'#534e48',X,H+4.0,Z,.57,.07,.07);
+ return b.finish(name);
+}
 export const MODELLI={
  chalet_a:entry('chalet_a',(q,n)=>chalet(q,n,0),12.61,11.49,10.57),
  chalet_b:entry('chalet_b',(q,n)=>chalet(q,n,1),16.36,14.16,13.73),
@@ -219,6 +238,11 @@ export const MODELLI={
  chalet_e:entry('chalet_e',(q,n)=>chalet(q,n,4),16.56,15.16,16.70),
  chalet_f:entry('chalet_f',(q,n)=>chalet(q,n,5),13.41,11.66,13.48),
  abete_b:entry('abete_b',(q,n)=>conifer(q,n,1),5.35,5.32,12.3),
+ albergo:entry('albergo',(q,n)=>chalet(q,n,6,[30,16,3,3.25,'#785944','#e2ddd0',4.8,20 ]),32.01,18.49,15.65),
+ chiesa_montagna:entry('chiesa_montagna',chiesa,13.88,17.45,17.91),
+ rifugio:entry('rifugio',(q,n)=>chalet(q,n,7,[12,9,2,2.75,'#71533d','#c9c4b8',3.3,22 ]),15.16,12.16,9.79),
+ abete_c:entry('abete_c',(q,n)=>conifer(q,n,2),4.02,3.46,7.8),
+ pino:entry('pino',(q,n)=>conifer(q,n,3),6.2,6.2,11.2),
  abete_a:entry('abete_a',(q,n)=>conifer(q,n,0),4.68,4.89,9.4)
 };
 
