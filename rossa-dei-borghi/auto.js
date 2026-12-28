@@ -6,10 +6,10 @@ export const pronte=()=>!!D;
 export async function caricaAuto(q={}){LITE=q.lite?1:0;FINE=q.shadow||!q.lite?1:0;return PR??=(async()=>{const[J,B]=await Promise.all([fetch(new URL('./auto.json',DIR)).then(r=>r.json()),fetch(new URL('./auto.bin',DIR)).then(r=>r.arrayBuffer())]);
  const L=l=>({n:l.n,p:new Int16Array(B,l.p,l.n*4),q:new Int8Array(B,l.q,l.n*4),c:new Uint8Array(B,l.c,l.n*4),x:new Uint16Array(B,l.x,l.i)});return D={corpo:J.corpo.map(L),ruota:J.ruota.map(L)}})()}
 const MAT={};
-export function vernice(col,nero=0){return MAT[col+'|'+nero]??=(()=>{const m=new THREE.MeshLambertMaterial({vertexColors:true}),T={value:new THREE.Color(col)};m.defines={LUC:1};m.onBeforeCompile=s=>{s.uniforms.uT=T;s.uniforms.uN={value:nero};
- s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNm;').replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\nvNm=transformedNormal;');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uT;uniform float uN;varying vec3 vNm;')
- .replace('#include <color_fragment>','float cl=vColor.a;if(cl>.86&&cl<.94)cl=uN>.5?.8:1.;vec3 cb=pow(vColor.rgb,vec3(2.2));bool luce=cl>.2&&cl<.6;diffuseColor.rgb=cl>.9?uT:cb;')
+export function vernice(col,nero=0,liv=null){return MAT[col+'|'+nero+(liv?liv.k:'')]??=(()=>{const m=new THREE.MeshLambertMaterial({vertexColors:true}),T={value:new THREE.Color(col)};m.defines={LUC:1};m.onBeforeCompile=s=>{s.uniforms.uT=T;s.uniforms.uN={value:nero};if(liv){s.uniforms.uL={value:liv.t};s.uniforms.uD={value:new THREE.Vector4(liv.L,liv.W,liv.H,0)}}
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNm;varying vec3 vPo,vNo;').replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\nvNm=transformedNormal;vPo=position;vNo=normal;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uT;uniform float uN;varying vec3 vNm;varying vec3 vPo,vNo;'+(liv?'uniform sampler2D uL;uniform vec4 uD;':''))
+ .replace('#include <color_fragment>','float cl=vColor.a;if(cl>.86&&cl<.94)cl=uN>.5?.8:1.;vec3 cb=pow(vColor.rgb,vec3(2.2));bool luce=cl>.2&&cl<.6;diffuseColor.rgb=cl>.9?uT:cb;'+(liv?`if(cl>.9){float u9=vPo.x/uD.x+.5;vec4 l9;if(vNo.y>.62&&abs(vNo.z)<.75)l9=texture2D(uL,vec2(u9*.5,.5*(.5-vPo.z/uD.y)));else if(vPo.z>0.)l9=texture2D(uL,vec2(u9*.5,.5+.5*vPo.y/uD.z));else l9=texture2D(uL,vec2(1.-u9*.5,.5+.5*vPo.y/uD.z));diffuseColor.rgb=mix(diffuseColor.rgb,l9.rgb,l9.a);}`:''))
  .replace('#include <opaque_fragment>',`{vec3 N=normalize(vNm),V=normalize(vViewPosition);float nv=max(dot(N,V),0.),fr=pow(1.-nv,5.);
  vec3 R=inverseTransformDirection(reflect(-V,N),viewMatrix);vec3 oz=vec3(.75,.82,.9);
  #ifdef USE_FOG
@@ -21,7 +21,7 @@ export function vernice(col,nero=0){return MAT[col+'|'+nero]??=(()=>{const m=new
  vec3 H=normalize(directionalLights[0].direction+V);outgoingLight+=directionalLights[0].color*(pow(max(dot(N,H),0.),420.)*.9+pow(max(dot(N,H),0.),40.)*.035);
  #endif
  }else if(luce)outgoingLight=outgoingLight*.5+cb*.75;}
- #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'auto';return m})()}
+ #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'auto'+(liv?'L':'');return m})()}
 // curva monotona per punti
 const curva=(X,Y)=>{const n=X.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((Y[i+1]-Y[i])/(X[i+1]-X[i]));for(let i=0;i<n;i++)m.push(i==0?d[0]:i==n-1?d[n-2]:2/(1/d[i-1]+1/d[i]));return x=>{let i=0;while(i<n-2&&x>X[i+1])i++;const h=X[i+1]-X[i],t=(x-X[i])/h;if(t<0)return Y[0]+(x-X[0])*m[0];if(t>1)return Y[n-1]+(x-X[n-1])*m[n-1];const a=t*t,b=a*t;return(2*b-3*a+1)*Y[i]+(b-2*a+t)*h*m[i]+(-2*b+3*a)*Y[i+1]+(b-a)*h*m[i+1]}};
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -44,5 +44,5 @@ const ruote=()=>{if(!RG.a){for(const[k,s]of[['a',1],['b',-1]])RG[k]=livelli().ma
 // ombra morbida a terra, sotto auto e persone
 let OG,OM;export function macchia(){if(!OM){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(0,0,0,.72)');g.addColorStop(.55,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);OM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-30});OG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2)}return[OG,OM]}
 // dove cambia il dettaglio (metri)
-export function montaAuto(g,k,o,col){const F=formaAuto(k,o),m=vernice(col,o.nero),R=ruote(),DI=FINE?(LITE?[0,13,45]:[0,24,75]):[0,22],lod=(gs)=>{const l=new THREE.LOD();gs.forEach((q,i)=>{const e=new THREE.Mesh(q,m);e.castShadow=true;e.receiveShadow=false;l.addLevel(e,DI[i],.08)});return l};
+export function montaAuto(g,k,o,col){const F=formaAuto(k,o),m=vernice(col,o.nero,o.liv?.(o)),R=ruote(),DI=FINE?(LITE?[0,13,45]:[0,24,75]):[0,22],lod=(gs)=>{const l=new THREE.LOD();gs.forEach((q,i)=>{const e=new THREE.Mesh(q,m);e.castShadow=true;e.receiveShadow=false;l.addLevel(e,DI[i],.08)});return l};
  g.add(lod(F.liv));const om=new THREE.Mesh(...macchia());om.scale.set(o.L*1.12,1,o.W*1.35);om.position.y=.05;om.userData.ombra=1;om.renderOrder=1;g.add(om);return{F,ruote:F.ruote.map(w=>{const p=new THREE.Group(),r=lod(w.s>0?R.b:R.a);r.scale.setScalar(w.r/RB);p.position.set(w.x,w.y,w.z);p.add(r);g.add(p);return{p,o:r,r:w.r,st:w.st}})}}
