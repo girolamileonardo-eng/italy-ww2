@@ -142,8 +142,11 @@ export function creaMedia({ rete, getAudioGioco, getMuteGioco, getDistanza, suSt
     }
   };
 
+  let vuoleParlare = false;
   const impostaParla = async (on) => {
-    if (on) return attivaMic();
+    vuoleParlare = on;
+    // se il tasto è già stato lasciato mentre si dava il permesso, il microfono non resta aperto
+    if (on) { const r = await attivaMic(); if (!vuoleParlare) spegniMic(false); return r; }
     spegniMic(false);
     return false;
   };

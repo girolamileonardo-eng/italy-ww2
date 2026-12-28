@@ -31,7 +31,7 @@ export function creaColonne(o){const{L,FZ,io,grafo,suolo,terra,territorio,mezzo,
  const vivo=v=>{const m=v.m;if(!m)return null;if(m.rott||m.guida){v.fine=2;v.m=null;return null}if(!m.g.parent){v.m=null;return null}return m};
  // arrivo al fronte: i carri si aprono e attaccano, dai camion scende la truppa
  const arriva=v=>{const k=v.k,N=k.nem,m=vivo(v);if(v.fine)return;v.fine=1;k.arr++;if(m)m.v=Math.min(v.v,6);
-  L.perdite[k.i]+=v.su?4:3;if(!m)return;
+  if(!L.mg?.ospite?.())L.perdite[k.i]+=v.su?4:3;if(!m)return;
   const meta=()=>[N.x+ran(-32,32),N.z+ran(-32,32)];if(!v.su){m.ai={meta:meta(),att:0};m.sch=k.f}
   else{m.ai=null;const c=Math.cos(m.yaw),s=-Math.sin(m.yaw);v.su.forEach((q,a)=>{if(q.giu||q.via)return;const sg=a%2?1:-1,p={x:m.p.x+c*(q.u*1.5)-s*sg*2.4,z:m.p.z+s*(q.u*1.5)+c*sg*2.4};spingi(p,.45,suolo(p.x,p.z)+.5);metti(nuovo({fz:CSE,arm:1,x:p.x,z:p.z,y:terra(p.x,p.z,m.p.y+1),yaw:m.yaw,meta:meta(),att:ran(0,1.5),sch:k.f}))});m.su9=null}
   v.m=null;if(k.arr===1)msg('Arrivano i rinforzi!','La colonna di '+k.da+' è al fronte di '+FZ[k.i].n+'.',4)};
@@ -58,7 +58,7 @@ export function creaColonne(o){const{L,FZ,io,grafo,suolo,terra,territorio,mezzo,
      if(k.l-v.s<300&&giro&&(bersaglio(m.p.x,m.p.y,m.p.z,CSE,135,1)||v.blo>2.5)){arriva(v);continue}}
     if(veri){v.v=Math.min(v.v,VEL*1.2);v.v+=lim(vm-v.v,-12*dt,3.5*dt)}else v.v=vm;v.s+=v.v*dt;pre=v;
     if(v.s>=k.l-6){arriva(v);continue}
-    if(giro){const q=punto(k,v.s),d=Math.hypot(q.x-P.x,q.z-P.z);if(!v.m&&d<370&&vivi<TETTO&&v.s>=0&&!L.mezzi.some(a=>a.ai?.col?.k!==k&&Math.hypot(a.p.x-q.x,a.p.z-q.z)<7)){const a=mezzo(v.t,q.x,q.z,Math.atan2(-q.tz,q.tx),{fz:CSE,ai:{col:v,e:k.e,s:0,dir:1}});a.col9=1;a.su9=v.su;v.m=a;v.v=Math.min(v.v,VEL);a.v=v.v;v.blo=0;vivi++}
+    if(giro){const q=punto(k,v.s),d=Math.hypot(q.x-P.x,q.z-P.z);if(!v.m&&d<370&&L.mgCapoZona!==false&&vivi<TETTO&&v.s>=0&&!L.mezzi.some(a=>a.ai?.col?.k!==k&&Math.hypot(a.p.x-q.x,a.p.z-q.z)<7)){const a=mezzo(v.t,q.x,q.z,Math.atan2(-q.tz,q.tx),{fz:CSE,ai:{col:v,e:k.e,s:0,dir:1}});a.col9=1;a.su9=v.su;v.m=a;v.v=Math.min(v.v,VEL);a.v=v.v;v.blo=0;vivi++}
      else if(v.m&&d>470){togli(v.m);v.m=null}
      if(v.m&&!k.vista&&d<110){k.vista=1;msg('Colonna di '+k.da,'Va al fronte di '+FZ[k.i].n+'.',4)}}}
    if(!resta){k.stato='attesa';k.att=50;k.v=[]}}

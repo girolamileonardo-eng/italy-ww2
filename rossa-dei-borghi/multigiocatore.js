@@ -256,6 +256,7 @@ export function creaMultigiocatore(ctx) {
     suUsaMezzo: (m) => {
       if (!rete.connesso) return false;
       if (LB.mgPass) { mondo.scendiPasseggero(); return true; }
+      if (LB.mgAttesaMezzo) return true;
       if (m && m.mgRemoto) {
         if (m.mgPilota) {
           return mondo.saliPasseggero(m);
@@ -277,12 +278,34 @@ export function creaMultigiocatore(ctx) {
     },
     suPerdita: (fz, n = 1) => {
       if (!rete.connesso) return;
-      if (rete.sonoCapo) mondo.inviaStatoGuerra();
-      else rete.broadcastSicuro({ t: 'perdita', fz, n });
+      if (!rete.sonoCapo && !LB.mgNoNet) rete.broadcastSicuro({ t: 'perdita', fz, n });
     },
     suGuerra: () => {
       if (!rete.connesso) return;
       if (rete.sonoCapo) mondo.inviaStatoGuerra();
+    },
+    ospite: () => rete.connesso && !rete.sonoCapo,
+    // V premuto da un ospite: decide il capo della stanza, uguale per tutti
+    chiediGuerra: () => {
+      if (!rete.connesso || rete.sonoCapo || LB.mgNoNet) return false;
+      rete.broadcastSicuro({ t: 'chiedeGuerra' });
+      return true;
+    },
+    figure: () => mondo.figure,
+    bersagli: () => mondo.bersagli,
+    // colpito un amico: i nemici fanno male davvero, noi solo col fuoco amico acceso
+    suFerisciAmico: (n, d, chi) => {
+      if (!rete.connesso || LB.mgEco) return;
+      const nemico = !!chi && chi !== LB.io && chi.fz >= 0 && chi.fz !== n.fz;
+      if (!nemico && (chi !== LB.io || !mondo.fuocoAmico)) return;
+      rete.broadcastSicuro({ t: 'dannoGioc', targetNum: n.mgAmico, dan: d, nemico: nemico ? 1 : 0 });
+    },
+    // soldati e passanti della zona di un altro: il colpo lo conta lui, il premio è di chi ha sparato
+    suFerisciOmino: (n, d, chi, mani) => {
+      if (!rete.connesso || LB.mgEco || chi !== LB.io) return;
+      rete.broadcastSicuro({ t: 'dannoOmino', id: n.mgId, dan: d, mani: mani ? 1 : 0 });
+      n.hp -= d;
+      if (n.hp <= 0 && !n.mgPreso) { n.mgPreso = 1; if (n.fz >= 0 && n.fz !== LB.io.fz) { LB.ucc = (LB.ucc || 0) + 1; LB.io.soldi += 50; } }
     },
     suClima: (ora, tempo) => {
       if (!rete.connesso || !rete.sonoCapo) return;
@@ -294,7 +317,8 @@ export function creaMultigiocatore(ctx) {
       return true;
     },
     suFeritoIo: () => {
-      if (!rete.connesso || LB.mgNoNet) return;
+      if (!rete.connesso || performance.now() - (LB.mgColpT || -1e9) < 12000) return;
+      LB.mgColpT = performance.now();
       rete.broadcastSicuro({ t: 'colpito', num: rete.mioNum });
     },
     suCambiaFz: (fz) => {

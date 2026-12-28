@@ -46,4 +46,4 @@ export function creaGuerra(o){const{L,FZ,io,grp,terra,suolo,msg,suono,mob,nuovo,
   passo(dt){t+=dt;if(!pronte&&L.casaF){pronte=1;L.presidi.forEach((v,i)=>v&&bandiera(i))}for(const b of bandiere){const P=b.te.geometry.attributes.position;for(let i=0;i<P.count;i++){const x=b.b[i*3]+2.3;P.array[i*3+2]=Math.sin(x*1.7-t*5)*.16*x*.5}P.needsUpdate=true}
    if(L.invadi&&(L.invadi.t-=dt)<=0)L.invadi=null;if(!L.guerra)return;
    const vivo=(L.fronti||[]).find(f=>f.on),nem=vivo&&vivo.lati.map(s=>s.fz).filter(k=>k!==io.fz)[0];
-   for(let i=0;i<3;i++){if(L.arresi[i])continue;if(i===CSE){L.perdite[i]=Math.min(L.perdite[i]+dt*.3,RESA*.45);continue}L.perdite[i]+=dt*(L.presidi[i]?.35:i===nem?2.4:1.15);if(L.perdite[i]>=L.soglia(i))resa(i);if(!L.guerra)return}}}}
+   if(L.mg?.ospite?.())return;/* in compagnia i conti li tiene il capo della stanza */for(let i=0;i<3;i++){if(L.arresi[i])continue;if(i===CSE){L.perdite[i]=Math.min(L.perdite[i]+dt*.3,RESA*.45);continue}L.perdite[i]+=dt*(L.presidi[i]?.35:i===nem?2.4:1.15);if(L.perdite[i]>=L.soglia(i))resa(i);if(!L.guerra)return}}}}

@@ -60,7 +60,7 @@ const clampI16 = (v) => Math.max(-32767, Math.min(32767, Math.round(v)));
 const clampI32 = (v) => Math.max(-2147483640, Math.min(2147483640, Math.round(v)));
 
 // Buffer pre-allocato per pacchetto giocatore (40 byte)
-const BUF_G = new ArrayBuffer(40);
+const BUF_G = new ArrayBuffer(52); // 40 byte + posizione dentro gli interni
 const DV_G = new DataView(BUF_G);
 
 export function codificaGioc(seq, num, d) {
@@ -86,11 +86,12 @@ export function codificaGioc(seq, num, d) {
   dv.setFloat32(32, Number.isFinite(d.trenoS) ? d.trenoS : 0, true);
   dv.setInt16(36, clampI16((d.mezzoOwner ?? 0)), true);
   dv.setUint16(38, Math.max(0, Math.min(65535, Math.round((d.fase || 0) * 1000))), true);
+  dv.setFloat32(40, d.ix || 0, true); dv.setFloat32(44, d.iy || 0, true); dv.setFloat32(48, d.iz || 0, true);
   return BUF_G;
 }
 
 export function decodificaGioc(dv) {
-  if (dv.byteLength < 40) return null;
+  if (dv.byteLength < 52) return null;
   const fl = dv.getUint8(4);
   const arFz = dv.getUint8(6);
   const x = dv.getInt32(8, true) / 100;
@@ -111,6 +112,7 @@ export function decodificaGioc(dv) {
     fz: (arFz >> 4) & 0x03,
     hp: dv.getUint8(7),
     x, y, z,
+    ix: dv.getFloat32(40, true) || 0, iy: dv.getFloat32(44, true) || 0, iz: dv.getFloat32(48, true) || 0,
     yaw: u16Ang(dv.getInt16(20, true)),
     pit: u16Ang(dv.getInt16(22, true)),
     vx: dv.getInt16(24, true) / 100,
@@ -209,7 +211,7 @@ export function codificaZona(seq, ownerNum, mezzi, omini) {
     const m = mezzi[i];
     dv.setUint16(off, m.id & 0xffff, true);
     dv.setUint8(off + 2, m.tipoIdx & 0xff);
-    dv.setUint8(off + 3, (m.rott ? 1 : 0) | (((m.fz + 1) & 0x07) << 1) | (m.pol ? 16 : 0));
+    dv.setUint8(off + 3, (m.rott ? 1 : 0) | (((m.fz + 1) & 0x07) << 1) | (m.pol ? 16 : 0) | (m.ai ? 32 : 0));
     dv.setInt32(off + 4, clampI32(m.x * 100), true);
     dv.setInt16(off + 8, clampI16(m.y * 10), true);
     dv.setInt32(off + 10, clampI32(m.z * 100), true);
@@ -251,6 +253,7 @@ export function decodificaZona(dv) {
         rott: !!(fl & 1),
         fz: ((fl >> 1) & 0x07) - 1,
         pol: !!(fl & 16),
+        ai: !!(fl & 32),
         x, y, z,
         yaw: u16Ang(dv.getInt16(off + 14, true)),
         v: dv.getInt16(off + 16, true) / 100,
@@ -366,7 +369,7 @@ export function creaRete(cb) {
     let c = conns.get(pid);
     if (!c) { c = { num: 0, sicuro: null, veloce: null, seqIn: {}, pingT: 0 }; conns.set(pid, c); }
     const isVeloce = dc.label === 'v';
-    if (isVeloce) c.veloce = dc;
+    if (isVeloce) { const v0 = c.veloce; c.veloce = dc; c.seqIn = {}; c.lastV = performance.now(); if (v0 && v0 !== dc) { try { v0.close(); } catch {} } }
     else c.sicuro = dc;
 
     dc.on('open', () => {
@@ -415,6 +418,7 @@ export function creaRete(cb) {
     else if (ArrayBuffer.isView(raw)) ab = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
     else return;
     if (ab.byteLength < 4) return;
+    c.lastV = performance.now();
     const dv = new DataView(ab);
     const tipo = dv.getUint8(0);
     const seq = dv.getUint16(1, true);
@@ -463,12 +467,13 @@ export function creaRete(cb) {
         return;
       }
       const nome = pulisciNome(msg.nome);
-      const vecchio = storico.get(nome.toLowerCase());
+            for (const [k, q] of giocatori) if (q.peerId === pid) { storico.set(nome.toLowerCase(), { num: k, pos: cb.posGiocatore?.(k) || null, ts: Date.now() }); giocatori.delete(k); cb.suEsce?.(q); }
       if (giocatori.size >= MAX_GIOC) {
         inviaSicuro(pid, { t: 'rifiuto', motivo: 'piena', testo: 'Stanza piena' });
         setTimeout(() => { try { c.sicuro?.close(); c.veloce?.close(); } catch {} }, 250);
         return;
       }
+      const vecchio = storico.get(nome.toLowerCase());
       // Scegli slot colore libero (1..4) o numero progressivo
       let num = vecchio && !giocatori.has(vecchio.num) ? vecchio.num : 0;
       if (!num) {
@@ -511,7 +516,9 @@ export function creaRete(cb) {
       return;
     }
 
-    if (t === 'benvenuto' && !connesso) {
+    if (t === 'benvenuto' && (!connesso || rientro)) {
+      const eraRientro = !!rientro;
+      fermaRientro();
       const num = Number(msg.num) | 0;
       if (num < 1 || num > 16) return;
       mioNum = num;
@@ -543,7 +550,8 @@ export function creaRete(cb) {
           connettiAPeer(g.peerId, g.num);
         }
       }
-      cb.suConnesso?.({ codice, mioNum, capoNum, posVecchia: msg.posVecchia || null, stato: msg });
+      if (eraRientro) { for (const g of giocatori.values()) if (g.num !== mioNum) cb.suEntra?.(g); }
+      cb.suConnesso?.({ codice, mioNum, capoNum, posVecchia: eraRientro ? null : msg.posVecchia || null, stato: msg });
       cb.suLista?.(listaGiocatori());
       return;
     }
@@ -647,9 +655,30 @@ export function creaRete(cb) {
     const num = c.num;
     conns.delete(pid);
     if (chiudendo) return;
+    // è caduto il capo senza salutare: prima di eleggerne un altro si prova a rientrare
+    if (num && num === capoNum && num !== mioNum && !rientro) { tentaRientro(num); return; }
     if (num && giocatori.has(num)) {
       rimuoviGiocatore(num);
     }
+  };
+
+  let rientro = null;
+  const fermaRientro = () => { if (rientro) { clearInterval(rientro.timer); rientro = null; } };
+  const tentaRientro = (num) => {
+    const idCapo = PREFISSO + codice, fine = Date.now() + 14000;
+    cb.suStatoRete?.('riconnessione', 'Linea caduta: provo a ricollegarmi…');
+    const prova = () => {
+      if (chiudendo || !connesso) return fermaRientro();
+      if (Date.now() > fine) { fermaRientro(); rimuoviGiocatore(num); return; }
+      try { if (peer?.disconnected && !peer.destroyed) peer.reconnect(); } catch {}
+      const v = conns.get(idCapo);
+      if (v?.sicuro?.open) { inviaSicuro(idCapo, { t: 'ciao', nome: mioNome, v: versioneLocale(), fz: mioFz }); return; }
+      if (v) { try { v.sicuro?.close(); v.veloce?.close(); } catch {} conns.delete(idCapo); }
+      connettiAPeer(idCapo, num);
+      conns.get(idCapo)?.sicuro?.on('open', () => inviaSicuro(idCapo, { t: 'ciao', nome: mioNome, v: versioneLocale(), fz: mioFz }));
+    };
+    rientro = { timer: setInterval(prova, 3500) };
+    prova();
   };
 
   const eleggiNuovoCapo = async () => {
@@ -685,9 +714,10 @@ export function creaRete(cb) {
   const avviaRiconnessione = () => {
     if (chiudendo || timerRic) return;
     ricScad = Date.now() + 30000;
-    cb.suStatoRete?.('riconnessione', 'Connessione persa: riprovo per 30 secondi…');
+    if (![...conns.values()].some((c) => c.sicuro?.open)) cb.suStatoRete?.('riconnessione', 'Connessione persa: riprovo per 30 secondi…');
     timerRic = setInterval(() => {
       if (chiudendo) return fermaRiconnessione();
+      if (Date.now() > ricScad && [...conns.values()].some((c) => c.sicuro?.open)) ricScad = Date.now() + 30000; // gli amici sono ancora collegati: si continua a giocare
       if (Date.now() > ricScad) {
         fermaRiconnessione();
         cb.suStatoRete?.('caduta', 'Connessione persa: impossibile ricollegarsi dopo 30 secondi.');
@@ -725,7 +755,14 @@ export function creaRete(cb) {
           gestisciCadutaPeer(pid);
           continue;
         }
-        if (c.sicuro?.open) inviaSicuro(pid, { t: 'ping', ts });
+        if (c.sicuro?.open) {
+          inviaSicuro(pid, { t: 'ping', ts });
+          // canale delle posizioni muto da troppo (gli altri mandano almeno una volta al secondo): lo riapre chi ha il numero più alto
+          if (c.num && mioNum > c.num && ts - (c.lastV || ts) > 6000 && peer && !peer.disconnected) {
+            c.lastV = ts;
+            try { registraConn(peer.connect(pid, { label: 'v', reliable: false, serialization: 'raw' })); } catch {}
+          } else if (!c.lastV) c.lastV = ts;
+        }
       }
     }, 2500);
   };
@@ -746,6 +783,7 @@ export function creaRete(cb) {
       const p = new Peer(id, opzioniPeer());
       let aperto = false;
       p.on('open', () => {
+        if (aperto) { fermaRiconnessione(); return; } // ricollegato al server d'incontro: la partita è rimasta com'era
         aperto = true;
         peer = p;
         codice = cod;
@@ -820,6 +858,7 @@ export function creaRete(cb) {
       cb.suErrore = origErr;
 
       p.on('open', () => {
+        if (connesso) { fermaRiconnessione(); return; }
         connettiAPeer(idCapo, 1);
         const c = conns.get(idCapo);
         c?.sicuro?.on('open', () => {
@@ -845,6 +884,7 @@ export function creaRete(cb) {
 
   const chiudi = () => {
     chiudendo = true;
+    fermaRientro();
     fermaRiconnessione();
     if (timerPing) { clearInterval(timerPing); timerPing = null; }
     if (connesso && mioNum) {

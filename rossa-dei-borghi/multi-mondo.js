@@ -10,14 +10,10 @@ const ang = (a) => {
 const lerpAng = (a, b, t) => a + ang(b - a) * t;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
-// Elenco fisso dei tipi di mezzo per la codifica binaria (1 byte)
-const TIPI_MEZZI = [
-  'city', 'fam', 'suv', 'berl', 'ammi', 'sport', 'furg', 'camion', 'bus', 'tir', 'tratt', 'casso', 'scuola', 'moto',
-  'm13', 'm15', 'l6', 'l3', 'sem', 'm11', 'p40', 'ab',
-  'eli', 'elim', 'aereo', 'jet', 'motoscafo', 'offshore', 'gommone', 'motoacqua', 'yacht', 'megayacht', 'vela', 'catam', 'pesch', 'traghetto', 'aliscafo',
-  'amb', 'pompa', 'botte', 'scala', 'vf4x4', 'autoM', 'eli118', 'volante', 'gazzella',
-];
-const TIPO_IDX = new Map(TIPI_MEZZI.map((k, i) => [k, i]));
+// I tipi di mezzo sono quelli veri del gioco, nello stesso ordine per tutti (stessa versione = stesso elenco)
+let TIPI_MEZZI = [];
+const TIPO_IDX = new Map();
+const COL_NESSUNO = 0xfffffffe;
 
 const POSE = ['fermo', 'cammina', 'corre', 'mira', 'mira', 'pugno', 'calcio', 'fermo', 'moto', 'fermo'];
 const NOMI_INTERNI = ['', 'metro', 'stazione', 'aeroporto', 'locale'];
@@ -82,6 +78,13 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
   let contMezzi = 1;
   let contOmini = 1;
 
+  TIPI_MEZZI = L.mgTipi || [];
+  TIPI_MEZZI.forEach((k, i) => TIPO_IDX.set(k, i));
+  const cessati = new Map(); // mezzi passati di mano: i pacchetti in ritardo non li fanno riapparire
+  const _figure = [];
+  const _bersagli = [];
+  let tMiei = 0, giroZona = 0, giroMiei = 0, tMira = 0, firmaGuerra = '', attesaT = 0;
+
   let fuocoAmico = false;
   let capoZona = true;
   let capoZonaNum = 0;
@@ -126,6 +129,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
         buf: [], lastRx: 0, et,
         trenoMesh: null,
         hasPos: false,
+        om: { mgAmico: g.num, x: 0, y: -999, z: 0, yaw: 0, v: 0, vx: 0, vz: 0, hp: 100, giu: 0, mira: 0, pit: 0, calc: 0, pug: 0, arm: 0, fz: g.fz, ptf: g.fz, pt: ((g.num * 2) % 9) + 1, pf: 0, sc: 1, c: {} },
       };
       amici.set(g.num, a);
     } else {
@@ -176,6 +180,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
   // ---------------- PASSEGGERI ----------------
   const saliPasseggero = (m) => {
     if (!m || !m.mgRemoto || m.rott || L.io.in || L.mgPass) return false;
+    if (m.torre && m.mgPassNum && m.mgPassNum !== rete.mioNum) { suAvviso?.('Il posto al cannone è già occupato'); return false; }
     L.mgPass = { mezzo: m, pilotaNum: m.mgPilota || m.mgOwner, mgId: m.mgId };
     rete.broadcastSicuro({ t: 'pass', mgId: m.mgId, su: 1, num: rete.mioNum });
     suAvviso?.(m.torre
@@ -250,16 +255,22 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     a.hasPos = true;
     pushSnap(a.buf, {
       ts: now, x: pkt.x, y: pkt.y, z: pkt.z,
-      yaw: pkt.yaw, pit: pkt.pit, vx: pkt.vx, vz: pkt.vz,
+      yaw: pkt.yaw, pit: pkt.pit, vx: pkt.vx, vz: pkt.vz, ix: pkt.ix, iy: pkt.iy, iz: pkt.iz,
     });
   };
 
   const assicuraMezzoRem = (mgId, ownerNum, mezzoNum, tipoIdx, col, fz, x, y, z, yaw, pol, soc) => {
+    const ces = cessati.get(mgId);
+    if (ces) { if (performance.now() - ces < 5000) return null; cessati.delete(mgId); }
     let rec = mezziRem.get(mgId);
+    // un viaggio rapido o una pulizia può averlo tolto dalla scena: si ricrea
+    if (rec && !rec.m.g.parent) { eliminaMezzoRem(mgId, rec); rec = null; }
     if (!rec) {
       const k = TIPI_MEZZI[tipoIdx] || 'suv';
       if (!L.mezzo) return null;
-      const m = L.mezzo(k, x, z, yaw, { fz, col: col || undefined });
+      // l'auto parcheggiata che il mio amico ha appena preso qui non deve restare doppia
+      for (const q of L.mezzi.slice()) if (q.fermo && !q.mgRemoto && !q.guida && q.k === k && Math.hypot(q.p.x - x, q.p.z - z) < 7) L.mgTogli?.(q);
+      const m = L.mezzo(k, x, z, yaw, { fz, col: col === COL_NESSUNO ? undefined : col });
       if (!m) return null;
       m.mgId = mgId;
       m.mgOwner = ownerNum;
@@ -271,6 +282,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       m.soc = !!soc;
       m.p.set(x, y, z);
       m.g.position.set(x, y, z);
+      if (k === 'truppa' && fz === 1) m.su9 = L.uominiSu?.(10);
       rec = { m, buf: [], lastT: performance.now(), ownerNum, mezzoNum };
       mezziRem.set(mgId, rec);
     }
@@ -289,7 +301,9 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     rec.lastT = now;
     rec.m.mgPilota = pkt.pilotaNum;
     rec.m.mgPassNum = pkt.passNum;
+    if (pkt.rott && !rec.m.rott) L.mgBrucia?.(rec.m);
     rec.m.rott = pkt.rott;
+    rec.zona = false;
     rec.m.hp = (pkt.hpPct / 100) * (rec.m.hp0 || 100);
     pushSnap(rec.buf, {
       ts: now, x: pkt.x, y: pkt.y, z: pkt.z,
@@ -308,7 +322,9 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       if (!rec) continue;
       rec.lastT = now;
       rec.zona = true;
+      if (zm.rott && !rec.m.rott) L.mgBrucia?.(rec.m);
       rec.m.rott = zm.rott;
+      rec.m.mgAi = zm.ai;
       pushSnap(rec.buf, {
         ts: now, x: zm.x, y: zm.y, z: zm.z,
         yaw: zm.yaw, pitch: 0, roll: 0, v: zm.v, vy: 0, st: 0, tor: 0, alz: 0, gir: 0,
@@ -320,9 +336,8 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       let rec = ominiRem.get(key);
       if (!rec) {
         // Riusa un omino libero in L.omini se presente
-        const o = L.omini?.find(x => x !== L.io && x.via);
+        const o = L.mgMetti?.({ fz: zo.fz, arm: zo.arm ? 1 : 0, x: zo.x, y: zo.y, z: zo.z, yaw: zo.yaw, mira: 0 });
         if (!o) continue;
-        o.via = 0;
         o.mgRemoto = true;
         o.mgId = key;
         o.fz = zo.fz;
@@ -333,6 +348,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
         rec = { o, ownerNum: pkt.ownerNum, tx: zo.x, ty: zo.y, tz: zo.z, tyaw: zo.yaw, lastT: now };
         ominiRem.set(key, rec);
       }
+      {const e = Math.max(60, now - rec.lastT) / 1000, vv = Math.hypot(zo.x - rec.tx, zo.z - rec.tz) / e; rec.v = (rec.v || 0) * 0.5 + Math.min(7, vv) * 0.5;}
       rec.lastT = now;
       rec.tx = zo.x; rec.ty = zo.y; rec.tz = zo.z; rec.tyaw = zo.yaw;
       rec.o.hp = zo.hp;
@@ -357,12 +373,11 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     }
     if (t === 'guerra') {
       const on = !!msg.on;
-      if (on !== !!L.guerra) {
-        L.guerra = on ? 1 : 0;
-        if (!on) {
-          for (const n of L.omini || []) { n.tg = null; if (n.sch) n.via = 1; }
-          L.trad = 0; L.ost = [0, 0, 0];
-        }
+      // la guerra che comincia: stesso avvio di chi gioca da solo (contatori, colonne, avvisi)
+      if (on && !L.guerra) {
+        if (Array.isArray(msg.presidi) && L.presidi) for (let i = 0; i < 3; i++) L.presidi[i] = msg.presidi[i] && !msg.arresi?.[i] ? 1 : 0;
+        L.mgNoNet = true;
+        try { L.comanda?.(); } finally { L.mgNoNet = false; }
       }
       if (Array.isArray(msg.perdite) && msg.perdite.length === 3) {
         for (let i = 0; i < 3; i++) {
@@ -384,6 +399,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       if (Array.isArray(msg.presidi) && msg.presidi.length === 3 && L.presidi) {
         for (let i = 0; i < 3; i++) L.presidi[i] = msg.presidi[i] ? 1 : 0;
       }
+      if (!on && L.guerra) { L.mgNoNet = true; try { L.comanda?.(); } finally { L.mgNoNet = false; } }
       return;
     }
     if (t === 'perdita' && rete.sonoCapo) {
@@ -404,8 +420,9 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       const r = clamp(Number(msg.r) || 5, 1, 20);
       if (Number.isFinite(x + y + z) && Math.abs(x) < 30000 && Math.abs(z) < 30000) {
         // Effetto visivo/sonoro senza ricalcolare doppio danno
-        L.mgNoNet = true;
-        try { L.boom?.(x, y, z, r, 0, null); } finally { L.mgNoNet = false; }
+        const dan = clamp(Number(msg.dan) || 0, 0, 400);
+        L.mgEco = true;
+        try { L.boom?.(x, y, z, r, dan, null); } finally { L.mgEco = false; }
       }
       return;
     }
@@ -415,20 +432,18 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       if (!Number.isFinite(ox + oy + oz + dx + dy + dz)) return;
       const dist = Math.hypot(ox - C.position.x, oz - C.position.z);
       if (dist < 450) {
-        // Suono sparo remoto
-        L.mgSuono?.(msg.tipo === 'cannone' ? 'cannone' : 'colpo', dist, 1.5);
+        L.mgSparo?.(ox, oy, oz, dx, dy, dz, msg.tipo === 'cannone' ? 'cannone' : 'colpo');
       }
       return;
     }
     if (t === 'dannoGioc') {
       if (Number(msg.targetNum) !== rete.mioNum) return;
-      if (!fuocoAmico) return;
+      if (!msg.nemico && !fuocoAmico) return;
       const dan = clamp(Number(msg.dan) || 0, 0, 120);
       if (dan > 0 && L.io.hp > 0) {
         L.mgNoNet = true;
         try { L.mgFerisciIo?.(dan); } finally { L.mgNoNet = false; }
-        const chi = rete.giocatori.get(fromNum)?.nome || 'Un amico';
-        suAvviso?.(chi + ' ti ha colpito!');
+        if (!msg.nemico) suAvviso?.((rete.giocatori.get(fromNum)?.nome || 'Un amico') + ' ti ha colpito!');
       }
       return;
     }
@@ -438,20 +453,20 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       if (m.guida === L.io && L.guerra) return; // In guerra il mezzo del giocatore è indistruttibile
       const dan = clamp(Number(msg.dan) || 0, 0, 200);
       if (dan > 0) {
-        L.mgNoNet = true;
-        try { L.mgColpisciMezzo?.(m, dan); } finally { L.mgNoNet = false; }
+        L.mgColpisciMezzo?.(m, dan);
       }
       return;
     }
     if (t === 'prendi') {
       // Contesa mezzo: risponde il capozona (o il proprietario)
-      if (!capoZona && !rete.sonoCapo) return;
       const m = L.mezzi?.find(x => x.mgId === msg.mgId);
-      const libero = m && !m.guida && !m.mgPilota && !m.rott;
+      if (!m || m.mgRemoto) return; // risponde solo chi ha davvero quel mezzo
+      const libero = !m.guida && !m.mgPilota && !m.rott && !(m.fz >= 0 && m.ai);
       if (libero) {
-        m.mgPilota = fromNum;
-        m.ai = null;
         rete.broadcastSicuro({ t: 'okPrendi', mgId: msg.mgId, chi: fromNum });
+        // da adesso è suo: qui sparisce e torna subito come mezzo guidato da lui
+        cessati.set(msg.mgId, performance.now());
+        L.mgTogli?.(m);
       } else {
         rete.broadcastSicuro({ t: 'okPrendi', mgId: msg.mgId, chi: m?.mgPilota || (m?.guida === L.io ? rete.mioNum : 0) });
       }
@@ -462,13 +477,23 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
         const m = L.mgAttesaMezzo.m;
         L.mgAttesaMezzo = null;
         if (Number(msg.chi) === rete.mioNum && m && !m.rott) {
+          mezziRem.delete(msg.mgId);
+          cessati.set(msg.mgId, performance.now());
           m.mgRemoto = false;
+          m.mgPilota = 0;
+          m.mgAi = false;
           m.mgOwner = rete.mioNum;
+          m.mgNum = 0;
+          m.mgId = null;
           L.mgNoNet = true;
           try { L.entraIn?.(m); } finally { L.mgNoNet = false; }
         } else if (m && !m.rott) {
-          saliPasseggero(m);
+          if (m.mgPilota) saliPasseggero(m);
+          else suAvviso?.('Questo mezzo è occupato');
         }
+      } else {
+        const rec = mezziRem.get(msg.mgId);
+        if (rec && Number(msg.chi) && !rec.m.mgPilota) { eliminaMezzoRem(msg.mgId, rec); cessati.set(msg.mgId, performance.now()); }
       }
       return;
     }
@@ -476,10 +501,29 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       // Il passeggero sul mio carro armato comanda la torretta e il cannone
       const m = L.io.in;
       if (m && m.torre && m.mgId === msg.mgId) {
+        m.mgPassNum = fromNum;
         if (Number.isFinite(msg.tor)) m.tor = clamp(Number(msg.tor), -Math.PI, Math.PI);
         if (Number.isFinite(msg.alz)) m.alz = clamp(Number(msg.alz), -0.25, 0.65);
         if (msg.spara) L.mgSparaCarro?.(m);
       }
+      return;
+    }
+    if (t === 'pass') {
+      const m = L.mezzi?.find(x => x.mgId === msg.mgId);
+      if (m && !m.mgRemoto) m.mgPassNum = msg.su ? fromNum : 0;
+      return;
+    }
+    if (t === 'chiedeGuerra') {
+      if (rete.sonoCapo) {
+        suAvviso?.((rete.giocatori.get(fromNum)?.nome || 'Un amico') + (L.guerra ? ' chiede la pace' : ' dichiara guerra'));
+        L.comanda?.();
+      }
+      return;
+    }
+    if (t === 'dannoOmino') {
+      const n = L.omini?.find(o => o.mgNum && (rete.mioNum + ':' + o.mgNum) === msg.id && !o.via);
+      const a = amici.get(fromNum);
+      if (n && n !== L.io && !n.mgRemoto && n.hp > 0) L.mgFerisci?.(n, clamp(Number(msg.dan) || 0, 0, 400), a?.om || null, !!msg.mani);
       return;
     }
     if (t === 'colpito') {
@@ -516,7 +560,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       } else {
         // Cedo la zona: elimino traffico/omini locali non guidati così non ci sono doppioni
         for (const m of (L.mezzi || []).slice()) {
-          if (m.mgRemoto || m.guida === L.io || m.mio) continue;
+          if (m.mgRemoto || m.guida === L.io || m.mio || m.fermo || m.pol || m.soc) continue;
           const idx = L.mezzi.indexOf(m);
           if (idx >= 0) L.mezzi.splice(idx, 1);
           m.g?.parent?.remove(m.g);
@@ -594,10 +638,11 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     d.ar = io.ar || 0;
     d.fz = io.fz ?? 1;
     d.hp = io.hp ?? 100;
+    {const D9 = L.giu?.(); d.ix = D9 ? C.position.x : 0; d.iy = D9 ? C.position.y - 1.62 : 0; d.iz = D9 ? C.position.z : 0;}
     d.x = tr ? tr.x : (m ? m.p.x : p.x);
     d.y = tr ? tr.y : (m ? m.p.y : p.y);
     d.z = tr ? tr.z : (m ? m.p.z : p.z);
-    d.yaw = tr ? tr.yaw : (m ? m.yaw : io.yaw);
+    d.yaw = tr ? tr.yaw : (m ? m.yaw : (L.giu?.() ? L.cy : io.yaw));
     d.pit = io.pit || 0;
     d.vx = m ? Math.cos(m.yaw) * (m.v || 0) : Math.cos(io.dir || io.yaw) * (io.v || 0);
     d.vz = m ? -Math.sin(m.yaw) * (m.v || 0) : -Math.sin(io.dir || io.yaw) * (io.v || 0);
@@ -611,26 +656,51 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     const bufG = codificaGioc(rete.prossimoSeq(), rete.mioNum, d);
     rete.broadcastVeloce(bufG);
 
-    if (m && !m.mgRemoto) {
+    if (m && !m.mgRemoto) inviaMezzo(m, rete.mioNum);
+  };
+
+  // un mezzo mio, guidato o lasciato lì: stato completo a chi è vicino
+  const inviaMezzo = (m, pilota) => {
+    if (!m.mgNum) { m.mgOwner = rete.mioNum; m.mgNum = contMezzi++; m.mgId = rete.mioNum + ':' + m.mgNum; }
+    {
       const md = _mezzoD;
       md.rott = !!m.rott;
       md.fz = m.fz ?? -1;
       md.pol = !!m.pol;
       md.soc = !!m.soc;
-      md.col = m.col ?? 0xcccccc;
+      md.col = m.col ?? COL_NESSUNO;
       md.x = m.p.x; md.y = m.p.y; md.z = m.p.z;
       md.yaw = m.yaw || 0; md.pitch = m.pitch || 0; md.roll = m.roll || 0;
       md.v = m.v || 0; md.vy = m.vy || 0; md.st = m.st || 0;
       md.tor = m.tor || 0; md.alz = m.alz || 0; md.gir = m.gir || 0;
       md.hpPct = m.hp0 ? (m.hp / m.hp0) * 100 : 100;
-      md.pilotaNum = rete.mioNum;
+      md.pilotaNum = pilota;
       md.passNum = m.mgPassNum || 0;
-      const tipoIdx = TIPO_IDX.get(m.k) ?? 2;
+      const tipoIdx = TIPO_IDX.get(m.k) ?? 0;
       const bufM = codificaMezzo(rete.prossimoSeq(), m.mgOwner || rete.mioNum, m.mgNum || 1, tipoIdx, md);
       rete.broadcastVeloce(bufM, (destNum) => {
         const a = amici.get(destNum);
         return !a || !a.hasPos || Math.hypot(a.x - m.p.x, a.z - m.p.z) <= 500;
       });
+    }
+  };
+
+  const dVicino = (x, z) => {
+    let b = 1e9;
+    for (const a of amici.values()) if (a.hasPos) b = Math.min(b, Math.hypot(a.x - x, a.z - z));
+    return b;
+  };
+
+  // mezzi miei lasciati in giro, pattuglie e soccorsi che seguono me: li mando io, chiunque comandi la zona
+  const inviaMiei = () => {
+    giroMiei++;
+    let n = 0;
+    for (const m of L.mezzi || []) {
+      if (m.mgRemoto || m.guida === L.io || !(m.mio || m.pol || m.soc)) continue;
+      if (Math.abs(m.v || 0) < 0.2 && giroMiei % 8) continue;
+      if (dVicino(m.p.x, m.p.z) > 500) continue;
+      inviaMezzo(m, 0);
+      if (++n >= 10) break;
     }
   };
 
@@ -640,20 +710,19 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     // Verifica se c'è almeno un amico vicino entro 450 m
     let vicini = false;
     for (const a of amici.values()) {
-      if (a.hasPos && Math.hypot(a.x - mio.x, a.z - mio.z) <= 450) { vicini = true; break; }
+      if (a.hasPos && Math.hypot(a.x - mio.x, a.z - mio.z) <= 500) { vicini = true; break; }
     }
     if (!vicini) return;
 
     _zMezzi.length = 0;
     for (const m of L.mezzi || []) {
-      if (m.mgRemoto || m.guida === L.io) continue;
+      if (m.mgRemoto || m.guida === L.io || m.mio || m.fermo || m.pol || m.soc) continue;
       if (Math.hypot(m.p.x - mio.x, m.p.z - mio.z) > 420) continue;
       if (!m.mgNum) { m.mgOwner = rete.mioNum; m.mgNum = contMezzi++; m.mgId = rete.mioNum + ':' + m.mgNum; }
       _zMezzi.push({
-        id: m.mgNum, tipoIdx: TIPO_IDX.get(m.k) ?? 0, rott: !!m.rott, fz: m.fz ?? -1, pol: !!m.pol,
-        x: m.p.x, y: m.p.y, z: m.p.z, yaw: m.yaw || 0, v: m.v || 0, col: m.col ?? 0xcccccc,
+        id: m.mgNum, tipoIdx: TIPO_IDX.get(m.k) ?? 0, rott: !!m.rott, fz: m.fz ?? -1, pol: !!m.pol, ai: !!m.ai,
+        x: m.p.x, y: m.p.y, z: m.p.z, yaw: m.yaw || 0, v: m.v || 0, col: m.col ?? COL_NESSUNO, d: dVicino(m.p.x, m.p.z),
       });
-      if (_zMezzi.length >= 28) break;
     }
 
     _zOmini.length = 0;
@@ -663,16 +732,23 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       if (!o.mgNum) o.mgNum = contOmini++;
       _zOmini.push({
         id: o.mgNum, fz: o.fz ?? -1, arm: !!o.arm, giu: o.giu > 0.1, mira: o.mira > 0.5,
-        hp: o.hp || 0, x: o.x, y: o.y, z: o.z, yaw: o.yaw || 0,
+        hp: o.hp || 0, x: o.x, y: o.y, z: o.z, yaw: o.yaw || 0, d: dVicino(o.x, o.z),
       });
-      if (_zOmini.length >= 32) break;
     }
 
-    const buf = codificaZona(rete.prossimoSeq(), rete.mioNum, _zMezzi, _zOmini);
-    rete.broadcastVeloce(buf, (destNum) => {
-      const a = amici.get(destNum);
-      return a && a.hasPos && Math.hypot(a.x - mio.x, a.z - mio.z) <= 450;
-    });
+    // i più vicini agli amici a ogni giro, gli altri a turno: così passa anche una battaglia intera
+    _zMezzi.sort((a, b) => a.d - b.d);
+    _zOmini.sort((a, b) => a.d - b.d);
+    giroZona++;
+    const pezzi = Math.max(1, Math.ceil(_zMezzi.length / 28), Math.ceil(_zOmini.length / 32));
+    for (let q = 0; q < pezzi && q < 5; q++) {
+      if (q && (giroZona + q) % 2) continue;
+      const buf = codificaZona(rete.prossimoSeq(), rete.mioNum, _zMezzi.slice(q * 28, q * 28 + 28), _zOmini.slice(q * 32, q * 32 + 32));
+      rete.broadcastVeloce(buf, (destNum) => {
+        const a = amici.get(destNum);
+        return a && a.hasPos && Math.hypot(a.x - mio.x, a.z - mio.z) <= 500;
+      });
+    }
   };
 
   // ---------------- PASSO OGNI FOTOGRAMMA (obiettivo < 2 ms) ----------------
@@ -696,7 +772,12 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     if (tCapoZ >= 0.5) { tCapoZ = 0; aggiornaCapoZona(); }
 
     tInvZona += dt;
-    if (tInvZona >= 0.125) { tInvZona = 0; inviaZona(); }
+    if (tInvZona >= 0.125) { tInvZona = 0; inviaZona(); if (amici.size) inviaMiei(); }
+    if (rete.sonoCapo) {
+      const f9 = (L.guerra ? 1 : 0) + '|' + (L.arresi || []).join('') + '|' + (L.presidi || []).join('');
+      if (f9 !== firmaGuerra) { firmaGuerra = f9; inviaStatoGuerra(); }
+    }
+    if (L.mgAttesaMezzo) { attesaT += dt; if (attesaT > 2) { attesaT = 0; L.mgAttesaMezzo = null; } } else attesaT = 0;
 
     if (rete.sonoCapo && L.guerra) {
       tGuerra += dt;
@@ -721,13 +802,17 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
           m.alz = clamp(L.cp + 0.05, -0.2, 0.6);
           if (m.torre) m.torre.rotation.y = m.tor;
           if (m.canna) m.canna.rotation.z = m.alz;
+          tMira += dt;
+          if (tMira > 0.1) { tMira = 0; rete.broadcastSicuro({ t: 'cannonePass', mgId: L.mgPass.mgId, tor: m.tor, alz: m.alz }); }
         }
       }
     }
 
     // 3. Interpola e disegna gli amici (strato L.F.strati.amici + etichette <= 120 m)
     const mioInt = idInterno(L);
-    const strato = L.F?.strati ? (L.F.strati.amici = []) : null;
+    _figure.length = 0;
+    _bersagli.length = 0;
+    const mioP = L.pos ? L.pos() : L.io;
     for (const a of amici.values()) {
       const smp = campiona(a.buf, now);
       if (smp) {
@@ -738,23 +823,37 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
         a.yaw = lerpAng(s0.yaw, s1.yaw, f);
         a.pit = s0.pit + (s1.pit - s0.pit) * f;
       }
-      const stessoSpazio = a.interno === mioInt;
-      const dist = Math.hypot(a.x - C.position.x, a.z - C.position.z);
+      const vicinoP = Math.hypot(a.x - mioP.x, a.z - mioP.z);
+      const stessoSpazio = a.interno === mioInt && (!mioInt || vicinoP < 80);
+      let px = a.x, py = a.y, pz = a.z;
+      if (mioInt && stessoSpazio && smp) {
+        const { a: s0, b: s1, f } = smp;
+        px = s0.ix + (s1.ix - s0.ix) * f; py = s0.iy + (s1.iy - s0.iy) * f; pz = s0.iz + (s1.iz - s0.iz) * f;
+      }
+      const dist = Math.hypot(px - C.position.x, pz - C.position.z);
       const visibile = a.hasPos && stessoSpazio && dist < 450;
 
       // Etichetta sopra la testa fino a 120 m
       a.et.sp.visible = visibile && dist <= 120;
       if (a.et.sp.visible) {
-        a.et.aggiorna(a.nome, a.hp, a.pausa);
-        a.et.sp.position.set(a.x, a.y + (a.inMezzo ? 2.8 : 2.25), a.z);
+        a.et.aggiorna((L.capo ? '♛ ' : '') + a.nome, a.hp, a.pausa);
+        a.et.sp.position.set(px, py + (a.inMezzo || a.posa === 9 ? 3.1 : 2.25), pz);
       }
 
-      // Disegno persona a piedi o in moto tramite L.F.strati.amici
-      if (visibile && strato && !a.inMezzo && !a.inTreno && L.F?.riga) {
-        const tipoP = (a.num % 9) + 1;
-        const clip = POSE[a.posa] || 'fermo';
-        const rg = L.F.riga(tipoP, clip, a.fase || 0);
-        strato.push([tipoP, a.x, a.y, a.z, a.yaw, rg, a.col, 1, 0, 0, a, 0]);
+      // La persona passa per lo stesso disegno di tutte le altre: cammina, corre, mira, tiene l'arma, cade
+      {
+        const o = a.om, ve = smp ? Math.hypot(smp.b.vx, smp.b.vz) : 0, ds = Math.hypot(px - o.x, pz - o.z);
+        o.x = px; o.y = py; o.z = pz; o.yaw = a.yaw; o.pit = a.pit; o.hp = a.hp; o.fz = o.ptf = a.fz;
+        o.v = mioInt ? Math.min(6, ds / Math.max(dt, 0.01)) * 0.5 + (o.v || 0) * 0.5 : ve;
+        o.arm = a.ar > 0 ? 1 : 0;
+        o.mira = a.posa === 3 || a.posa === 4 ? 1 : 0;
+        o.giu = a.posa === 7 ? Math.min(1, (o.giu || 0) + dt) : 0;
+        o.calc = a.posa === 6 ? Math.max(0.05, (o.calc || 0.55) - dt) : 0;
+        o.pug = a.posa === 5 ? Math.max(0.03, (o.pug || 0.35) - dt) : 0;
+        if (visibile && !a.inMezzo && !a.inTreno && a.posa !== 9) {
+          _figure.push(o);
+          if (!mioInt && a.hp > 0 && a.posa !== 7) _bersagli.push(o);
+        }
       }
 
       // Treno guidato remoto sul binario giusto
@@ -779,9 +878,10 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       }
     }
 
+    const m0 = (r) => !!r.m.g.parent;
     // 4. Interpola mezzi remoti e pulisce quelli scaduti (> 6 s senza pacchetti)
     for (const [id, rec] of mezziRem) {
-      if (now - rec.lastT > 6000) {
+      if (now - rec.lastT > 6000 || !m0(rec)) {
         eliminaMezzoRem(id, rec);
         continue;
       }
@@ -804,7 +904,9 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
         m.alz = s0.alz + (s1.alz - s0.alz) * f;
       }
       m.gir = s0.gir + (s1.gir - s0.gir) * f;
-      m.g.position.copy(m.p);
+      // il traffico viaggia senza inclinazione: la prende dalla strada di chi guarda
+      if (rec.zona && !m.rott) { m.pitch = rec.pi || 0; m.roll = rec.ro || 0; if (((rec.gi = (rec.gi || 0) + 1) & 1) && Math.hypot(m.p.x - C.position.x, m.p.z - C.position.z) < 160) L.mgAssetto?.(m, dt * 2); rec.pi = m.pitch; rec.ro = m.roll; }
+      if (!m.rott) L.mgRuote?.(m, dt);
       m.g.rotation.set(m.roll, m.yaw, m.pitch);
       if (m.torre) m.torre.rotation.y = m.tor;
       if (m.canna) m.canna.rotation.z = m.alz;
@@ -825,6 +927,12 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       o.y += (rec.ty - o.y) * kOm;
       o.z += (rec.tz - o.z) * kOm;
       o.yaw = lerpAng(o.yaw, rec.tyaw, kOm);
+      o.v = now - rec.lastT > 700 ? 0 : (rec.v || 0) < 0.25 ? 0 : rec.v;
+      // chi spara laggiù si vede e si sente anche qui
+      if (o.mira && o.arm && o.hp > 0) {
+        rec.sp = (rec.sp ?? Math.random() * 1.2) - dt;
+        if (rec.sp <= 0) { rec.sp = 0.5 + Math.random() * 1.3; const c9 = Math.cos(o.yaw), s9 = -Math.sin(o.yaw); L.mgSparo?.(o.x + c9 * 0.95, o.y + 1.45, o.z + s9 * 0.95, c9 + (Math.random() - 0.5) * 0.06, (Math.random() - 0.5) * 0.04, s9 + (Math.random() - 0.5) * 0.06, 'colpo'); }
+      }
     }
   };
 
@@ -931,12 +1039,14 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     for (const num of [...amici.keys()]) rimuoviAmico(num);
     for (const [id, rec] of mezziRem) eliminaMezzoRem(id, rec);
     for (const [id, rec] of ominiRem) { if (rec.o) rec.o.via = 1; ominiRem.delete(id); }
-    if (L.F?.strati) L.F.strati.amici = [];
+    _figure.length = 0; _bersagli.length = 0; cessati.clear(); firmaGuerra = '';
     capoZona = true;
     L.mgCapoZona = true;
   };
 
   return {
+    figure: _figure,
+    bersagli: _bersagli,
     amici,
     mezziRem,
     ominiRem,
