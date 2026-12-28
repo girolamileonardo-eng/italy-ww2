@@ -15,7 +15,7 @@ import {MODELLI as AERO} from '../gemini/aeroporto.js';
 import {DISEGNI as INS} from './insegne.js';
 import {DISEGNI as DET} from './dettagli.js';
 
-const ATTIVI=6; // gruppi attivi (copie stage: 2, 4, 6)
+const ATTIVI=8; // gruppi attivi (copie stage: 2, 4, 6)
 const GRUPPI=[
  {id:'bar',       tipi:['BAR','GELATERIA'], w:8,  d:10, h:3.2},
  {id:'forno',     tipi:['FORNO','PIZZERIA'], w:8,  d:10, h:3.2},
