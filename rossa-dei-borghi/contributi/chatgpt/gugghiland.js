@@ -296,6 +296,29 @@ function smallShop(q,name,i){
  }
  return b.finish(name);
 }
+function arredo(q,name,i){
+ const b=new Build(q),n=[6,10,16][b.q];
+ if(i===0){
+  b.cyl(1,'#b29b93',0,.19,0,1.14,1.19,.38,n);b.cyl(0,'#615043',0,.39,0,1.04,1.04,.06,n);
+  const r=rand(425),count=[6,16,30][b.q];for(let j=0;j<count;j++){
+   const a=j*2.39996,rr=.91*Math.sqrt((j+.5)/count),x=rr*Math.sin(a),z=rr*Math.cos(a),h=.22+r()*.19;
+   b.beam(5,'#526743',[x,.4,z],[x+.035,.4+h,z],.013,.009,3);
+   b.sphere(0,['#ceaaa9','#dfc8b7','#b98d91','#d7aea2'][j%4],x+.035,.4+h,z,.10,.045,.089,0,0,0,[4,5,7][b.q],3);
+   if(b.q>0){for(const sign of [-1,1])b.tri(5,'#647951',[x,.47,z],[x+sign*.16,.58,z+.05],[x+.035,.56,z]);}
+  }
+ }else if(i===1){
+  b.cyl(1,'#a49a93',0,.07,0,.24,.31,.14,n);b.cyl(5,'#493f42',0,.45,0,.11,.14,.72,n);
+  b.cyl(5,'#403a3a',0,1.84,0,.046,.066,2.4,n);b.cyl(5,'#403a3a',0,3.11,0,.13,.06,.18,n);
+  b.cyl(4,'#e1cbb1',0,3.34,0,.20,.14,.38,6);b.cyl(5,'#494144',0,3.61,0,.05,.25,.19,6);
+  for(let j=0;j<6;j++){let a=j*TAU/6;b.beam(5,'#4d4444',[.14*Math.sin(a),3.14,.14*Math.cos(a)],[.20*Math.sin(a),3.54,.20*Math.cos(a)],.014,.014,4);}
+  b.sphere(5,'#4d4241',0,3.74,0,.055,.07,.055,0,0,0,n,4);
+ }else{
+  for(const x of [-.78,.78]){b.box(5,'#544547',x,.26,0,.14,.52,.52);b.box(5,'#544547',x,.78,-.19,.11,.70,.09,0,0,0);b.beam(5,'#544547',[x,.75,-.19],[x,.75,.22],.035,.035,n);}
+  for(let j=0;j<5;j++)b.box(2,'#9b795f',0,.53,-.25+j*.11,1.95,.07,.095);
+  for(let j=0;j<4;j++)b.box(2,'#9b795f',0,.75+j*.115,-.26-j*.018,1.95,.095,.07,0,.16);
+ }
+ return b.finish(name);
+}
 export const MODELLI={
  casa_a:entry('casa_a',(q,n)=>casa(q,n,0),13.04,11.84,11.83),
  casa_b:entry('casa_b',(q,n)=>casa(q,n,1),15.04,12.64,14.93),
@@ -306,12 +329,18 @@ export const MODELLI={
  grattacielo_a:entry('grattacielo_a',(q,n)=>grattacielo(q,n,0),20,19,58.35),
  grattacielo_b:entry('grattacielo_b',(q,n)=>grattacielo(q,n,1),24,21,74.35),
  grattacielo_c:entry('grattacielo_c',(q,n)=>grattacielo(q,n,2),18,23,82.35),
- castello:entry('castello',castello,30,25,22),
- porta_mura:entry('porta_mura',(q,n)=>mura(q,n,0),12.4,3.2,10.5),
+ castello:entry('castello',castello,29.66,25.66,21.13),
+ porta_mura:entry('porta_mura',(q,n)=>mura(q,n,0),12.39,3.19,10.31),
  tratto_mura:entry('tratto_mura',(q,n)=>mura(q,n,1),12,1.46,6.7),
  torre_mura:entry('torre_mura',(q,n)=>mura(q,n,2),4.66,4.66,9.73),
- orso_in_piedi:entry('orso_in_piedi',(q,n)=>bear(q,n,1),.9,.85,1.96),
- orso_statua:entry('orso_statua',(q,n)=>bear(q,n,2),1.84,1.62,3.38),
+ orso_in_piedi:entry('orso_in_piedi',(q,n)=>bear(q,n,1),.9,.75,1.96),
+ orso_statua:entry('orso_statua',(q,n)=>bear(q,n,2),1.84,1.56,3.38),
+ fontana_orso:entry('fontana_orso',fontana,4.84,4.84,2.6),
+ negozio_dolci:entry('negozio_dolci',(q,n)=>smallShop(q,n,0),9.04,7.8,6.06),
+ chiosco:entry('chiosco',(q,n)=>smallShop(q,n,1),5.84,5.8,4.56),
+ aiuola:entry('aiuola',(q,n)=>arredo(q,n,0),2.38,2.38,.86),
+ lampione:entry('lampione',(q,n)=>arredo(q,n,1),.62,.62,3.81),
+ panchina:entry('panchina',(q,n)=>arredo(q,n,2),1.95,.62,1.15),
  orso_seduto:entry('orso_seduto',(q,n)=>bear(q,n,0),.92,.81,1.69)
 };
 
