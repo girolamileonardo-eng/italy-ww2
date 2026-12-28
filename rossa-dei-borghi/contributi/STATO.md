@@ -1,6 +1,6 @@
 # Stato dei lavori: leggere prima di iniziare e prima di ogni consegna
 
-Aggiornato il 28 dicembre 2026, ore 10. Gioco online: versione 76.
+Aggiornato il 28 dicembre 2026, ore 10:15. Gioco online: versione 76.
 Lo aggiorna Claude, che monta tutto e pubblica. Muse e Antigravity lo leggono e basta.
 
 | Chi | Cosa | Stato |
@@ -10,8 +10,8 @@ Lo aggiorna Claude, che monta tutto e pubblica. Muse e Antigravity lo leggono e 
 | Claude | Castel Sant'Elia, Nepi, Civita Castellana, strade, luce | In corso |
 | Claude | Mare, isola, spiagge di Santoria e guida delle barche | Da fare: vedi `SANTORIA.md` |
 | Muse | Porto turistico, lungomare e ville di Santoria | Dentro `muse/santoria.js`: vedi `SANTORIA.md` |
-| Muse | Palazzi e arredi di Santoria, Gugghiland, Boniland, Oliland, Leolandia | Prima consegna vista, da rifare: vedi `CORREZIONI-MUSE.md` |
-| Antigravity | Treni, tram, autobus, furgone, camion, TIR, moto, trattore, elicotteri, aerei | Da consegnare in `gemini/mezzi.js` |
+| Muse | Palazzi e arredi di Santoria, Gugghiland, Boniland, Oliland, Leolandia | Seconda consegna (10:03) vista: più dettagli, ma ancora da cartone animato. Da rifare solo `santoria.js`: vedi `CORREZIONI-MUSE.md` |
+| Antigravity | Treni, tram, autobus, furgone, camion, TIR, moto, trattore, elicotteri, aerei | Consegnato alle 10:10. Treni, aerei, elicotteri e autobus approvati; il resto da correggere: vedi `CORREZIONI-ANTIGRAVITY.md` |
 | Antigravity | Barche di Santoria | Dopo `mezzi.js`, in `gemini/barche.js`: vedi `SANTORIA.md` |
 | Antigravity | Interni di aeroporto (check-in, controlli, imbarco) e stazione | Dopo i mezzi |
 

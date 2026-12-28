@@ -4,6 +4,18 @@
 
 **Non va:** l'insieme sembra un cartone animato. L'obiettivo sono le immagini in `riferimenti/`.
 
+## Esito della seconda consegna (ore 10:03)
+Migliorati: basi a terra, giardini, terrazze, balconi, camini, ghiaccioli. **Non approvata**, perché restano:
+- muri giallo, verde e rosso acceso senza grana né sporco; vetri ancora neri con strisce bianche in diagonale: toglierle;
+- nella torretta di `palazzo_acqua_torretta` la finestra in basso è ancora solo una cornice;
+- palle verdi al posto degli alberi: servono chiome irregolari con foglie;
+- fumo dei camini fatto di palline solide: toglierlo, lo fa il gioco;
+- pupazzi di neve, sci e regali uguali davanti a ogni casa: toglierli, sono arredi a parte;
+- `abete_innevato` è un albero di Natale con stella e palline: serve un abete del bosco;
+- cornici bianche troppo spesse e strisce azzurre luminose sui grattacieli: ridurle.
+
+Il riferimento per materiali e colori è `riferimenti/oliland.jpg`: cemento e intonaco macchiati, vetri scuri, poche tinte.
+
 ## Per tutti gli edifici
 1. Colori troppo accesi e piatti. Usare tinte da intonaco vero, meno sature, con grana, macchie, colature sotto i davanzali e zoccolo più scuro. Oggi il muro è una tinta unita.
 2. Finestre nere e piatte. Vetro arretrato di 15-20 cm nel muro, tende o interni appena visibili, riflesso del cielo nella texture, alcune persiane socchiuse.
