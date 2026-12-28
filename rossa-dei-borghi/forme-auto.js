@@ -6,6 +6,7 @@ export const FORME={
  ammi:{L:5.08,W:1.94,H:1.48,r:.38,pa:1.55,pp:-1.55,cint:.98,coda:.4,par:.05,str:.03},
  suv:{L:4.7,W:1.97,H:1.7,r:.43,pa:1.42,pp:-1.4,cint:1.14,coda:.7,par:.12,str:.02,nero:1},
  polizia:{L:4.72,W:1.88,H:1.44,r:.36,pa:1.42,pp:-1.42,cint:.95,coda:.42,par:.1,str:.03,liv:o=>livrea('ps',o)},
+ automed:{L:4.7,W:1.97,H:1.7,r:.43,pa:1.42,pp:-1.4,cint:1.14,coda:.7,par:.12,str:.02,liv:o=>livrea('am',o)},
  ps_suv:{L:4.7,W:1.97,H:1.7,r:.43,pa:1.42,pp:-1.4,cint:1.14,coda:.7,par:.12,str:.02,liv:o=>livrea('ps',o)},
  cc_berl:{L:4.72,W:1.88,H:1.44,r:.36,pa:1.42,pp:-1.42,cint:.95,coda:.42,par:.1,str:.03,liv:o=>livrea('cc',o)},
  cc_suv:{L:4.7,W:1.97,H:1.7,r:.43,pa:1.42,pp:-1.4,cint:1.14,coda:.7,par:.12,str:.02,liv:o=>livrea('cc',o)},

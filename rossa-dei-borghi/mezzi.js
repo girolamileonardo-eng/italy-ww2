@@ -5,7 +5,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {pronte,montaAuto} from './auto.js';
 import {FORME} from './forme-auto.js';
 import {monta as montaE,misure,pezzi} from './esterni.js';
-const EST={eli:'elicottero_civile',elim:'elicottero_militare',aereo:'aereo_piccolo',jet:'aereo_linea',bus:'autobus',furg:'furgone',camion:'camion',tir:'tir_motrice',moto:'moto',tratt:'trattore',scuola:'pulmino',motoscafo:'motoscafo',offshore:'motoscafo_sportivo',gommone:'gommone',motoacqua:'moto_acqua',yacht:'yacht_20m',megayacht:'yacht_45m',vela:'barca_vela',catam:'catamarano',pesch:'peschereccio',traghetto:'traghetto_auto',aliscafo:'aliscafo'};
+const EST={eli:'elicottero_civile',elim:'elicottero_militare',aereo:'aereo_piccolo',jet:'aereo_linea',bus:'autobus',furg:'furgone',camion:'camion',tir:'tir_motrice',moto:'moto',tratt:'trattore',scuola:'pulmino',motoscafo:'motoscafo',offshore:'motoscafo_sportivo',gommone:'gommone',motoacqua:'moto_acqua',yacht:'yacht_20m',megayacht:'yacht_45m',vela:'barca_vela',catam:'catamarano',pesch:'peschereccio',traghetto:'traghetto_auto',aliscafo:'aliscafo',ambu:'ambulanza',aps:'aps',autobotte:'autobotte',autoscala:'autoscala',fuorivf:'fuoristrada_vf',eliamb:'eliambulanza'};
 export const aereiFermi=()=>pezzi('aereo_linea','media');
 
 const C=h=>new THREE.Color(h);
@@ -127,6 +127,13 @@ export const LISTA={
   cc_berl:{n:'Gazzella dei Carabinieri',t:'auto',v:285,a:11.5,st:1.12,hp:130,m:1.6,col:[0x0b1428]},
   cc_suv:{n:'SUV dei Carabinieri',t:'auto',v:255,a:9.5,st:1.05,hp:150,m:1.9,col:[0x0b1428]},
   cc_city:{n:'Utilitaria dei Carabinieri',t:'auto',v:175,a:6.5,st:1.15,hp:95,m:1,col:[0x0b1428]},
+  automed:{n:'Automedica 118',t:'auto',v:240,a:9,st:1.05,hp:130,m:1.9,col:[0xf4f4f1]},
+  ambu:{n:'Ambulanza 118',t:'auto',v:165,a:6,st:.9,hp:170,m:3,col:[0xffffff]},
+  aps:{n:'Autopompa dei pompieri',t:'camion',v:125,a:4.4,st:.65,hp:300,m:12,col:[0xffffff]},
+  autobotte:{n:'Autobotte dei pompieri',t:'camion',v:110,a:3.6,st:.6,hp:300,m:14,col:[0xffffff]},
+  autoscala:{n:'Autoscala dei pompieri',t:'camion',v:110,a:3.4,st:.55,hp:300,m:13,col:[0xffffff]},
+  fuorivf:{n:'Fuoristrada dei pompieri',t:'auto',v:150,a:6,st:1,hp:170,m:2.4,col:[0xffffff]},
+  eliamb:{n:'Eliambulanza 118',t:'eli',v:270,a:12,st:1,hp:140,m:3,col:[0xffffff]},
   moto:{n:'Vespro 900, motocicletta',t:'moto',f:moto,v:260,a:13,st:1.45,hp:50,m:.3,col:[0xc4101f,0x15171a,0x1c3a66]},
   furg:{n:'Furgone',t:'auto',f:furgone,v:165,a:5,st:.85,hp:130,m:2.4,col:[0xf1f1ee,0x9aa0a6,0x1c3a66]},
   camion:{n:'Camion',t:'camion',f:camion,v:130,a:3.6,st:.6,hp:220,m:9,col:[0xd9d6cc,0x1f5fae,0xb3131f]},

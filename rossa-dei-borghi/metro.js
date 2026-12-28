@@ -153,6 +153,8 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
  };
  // luce sottoterra: emisfero basso + 4 punti nella stazione del giocatore
  G.add(new THREE.HemisphereLight(0xcfd6de,0x4a4238,.7));
+ // luce diffusa solo per la metropolitana (accesa insieme al gruppo)
+ G.add(new THREE.HemisphereLight(0xfff0dc,0xa89f90,2.5));
  const LUCI=[0,1,2,3].map(i=>{const p=new THREE.PointLight(i<3?0xffe3ba:0xeaf2ff,i<3?34:75,46,1.9);G.add(p);return p});
 
  // letto del binario in galleria: pietrisco, traversine e rotaie in texture, un solo mesh per tutta la linea
@@ -643,7 +645,7 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
   for(const o of OSTACOLI){const dx=x-o.x,dz=z-o.z,rr=o.r+.3;if(dx*dx+dz*dz<rr*rr)return false}
   return true};
  // ================= agganci col gioco =================
- const S=L.metro={su:null,via:P.filter((_,i)=>i%8==0).map(p=>[p[0],p[2]]),FE,len:n,s:FE[0].s,Y},
+ const S=L.metro={gruppo:G,su:null,via:P.filter((_,i)=>i%8==0).map(p=>[p[0],p[2]]),FE,len:n,s:FE[0].s,Y},
   vic=()=>io.in?-1:FE.findIndex(f=>Math.hypot(f.ux-io.x,f.uz-io.z)<3.2);
  S.vicino=vic;S.treno=TR;
  const tmp={x:0,y:0,z:0,tx:1,tz:0},_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_v=new THREE.Vector3(),_su=new THREE.Vector3(0,1,0),_uno=new THREE.Vector3(1,1,1),_m2=new THREE.Matrix4(),_q2=new THREE.Quaternion(),_v2=new THREE.Vector3();
