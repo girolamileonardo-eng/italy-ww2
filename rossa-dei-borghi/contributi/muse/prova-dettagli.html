@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dettagli delle strade — prova</title>
+<style>
+  body { margin: 0; padding: 28px; background: #efe7d6; color: #33302b;
+         font-family: Georgia, "Times New Roman", serif; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 22px; margin: 34px 0 14px; border-bottom: 2px solid #c9b992; padding-bottom: 6px; }
+  p.nota { margin: 0 0 8px; color: #6e6252; font-style: italic; }
+  .griglia { display: flex; flex-wrap: wrap; gap: 22px; }
+  figure { margin: 0; background: #fbf7ec; padding: 12px; border-radius: 10px;
+           box-shadow: 0 3px 14px rgba(80,64,44,.18); }
+  figcaption { text-align: center; margin-top: 9px; font-size: 16px; }
+  canvas { display: block; max-width: 100%; height: auto; border-radius: 4px; }
+  .vetrina canvas { width: 560px; }
+  .portone canvas { width: 240px; }
+  .finestra canvas { width: 300px; }
+</style>
+</head>
+<body>
+<h1>Dettagli delle strade</h1>
+<p class="nota">Grafica 2D su canvas per La Rossa dei Borghi — gruppo 1: vetrine, portoni, finestre.</p>
+
+<h2>Vetrine</h2>
+<div class="griglia" id="vetrine"></div>
+
+<h2>Portoni di paese</h2>
+<div class="griglia" id="portoni"></div>
+
+<h2>Finestre con persiane</h2>
+<div class="griglia" id="finestre"></div>
+
+<script type="module">
+import { DISEGNI, TIPI_VETRINA, VARIANTI_PORTONE, VARIANTI_FINESTRA } from './dettagli.js';
+
+function aggiungi(contenitore, classe, disegno, dati, nome) {
+  const fig = document.createElement('figure');
+  fig.className = classe;
+  const canvas = document.createElement('canvas');
+  canvas.width = disegno.larghezza;
+  canvas.height = disegno.altezza;
+  disegno.disegna(canvas.getContext('2d'), disegno.larghezza, disegno.altezza, dati);
+  const cap = document.createElement('figcaption');
+  cap.textContent = nome;
+  fig.append(canvas, cap);
+  document.getElementById(contenitore).append(fig);
+}
+
+for (const tipo of TIPI_VETRINA) {
+  aggiungi('vetrine', 'vetrina', DISEGNI.vetrina, { tipo }, 'vetrina — ' + tipo.replace('_', ' e '));
+}
+VARIANTI_PORTONE.forEach((variante, i) => {
+  aggiungi('portoni', 'portone', DISEGNI.portone, { variante: i }, 'portone — ' + variante);
+});
+VARIANTI_FINESTRA.forEach((variante, i) => {
+  aggiungi('finestre', 'finestra', DISEGNI.finestra, { variante: i }, 'finestra — persiane ' + variante);
+});
+</script>
+</body>
+</html>
