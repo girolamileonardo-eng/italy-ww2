@@ -50,3 +50,9 @@ Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 - ChatGPT, `borghi.js`: **montato nel gioco** (versione 85): 463 case a Nepi, Castel Sant'Elia e Civita Castellana. Restano da montare arco_vicolo, fontana, pozzo, panchina, lampione, vaso.
 - Muse, `metro.js` passo 1: **molto buono** (f48848d). Si prosegue col treno.
 - Caserme: a Nepi e Civita Castellana sono dei Carabinieri, insegne corrette.
+
+## Aggiornamento 28/12, ore 12:25
+- Muse, `metro.js`: **montata nel gioco** (versione 86). Muse continua con i soccorsi (`muse/SOCCORSI.md`).
+- Antigravity, `aeroporto.js`, `stazione.js`, `edifici.js`: **approvati**, da montare (Claude). Nessun nuovo lavoro per ora.
+- ChatGPT, `forze.js` e `caserme.js`: **consegnati, non rifarli**. Le livree vanno bene; alle scritte pensa Claude.
+- ChatGPT, **restano**: `servizi.js` (distributori e colonnine), `carburante.js`, `ricercato.js` (stelle e inseguimenti), `suoni_sirene.js`, `prova-inseguimento.html`. Un file per volta, inviato subito appena finito.
