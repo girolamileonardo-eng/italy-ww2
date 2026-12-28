@@ -447,12 +447,15 @@ function disegnaTabellone(g, w, h, dati = {}) {
   g.lineWidth = 5; g.beginPath(); g.moveTo(cxO, cyO); g.lineTo(cxO + 17, cyO + 9); g.stroke();
   cerchio(g, cxO, cyO, 5); g.fillStyle = '#a85a41'; g.fill();
 
-  const colOra = 52, colDest = 232, colBin = 676, colStato = 834;
+  // Colonne ridistribuite: STATO larga (testo da 706 a 976, 270 px utili),
+  // destinazione comunque ampia, binario/gate centrato a 600.
+  const colOra = 52, colDest = 210, colBinC = 590, colStato = 672;
+  const statoTestoX = colStato + 34, statoLarg = w - 48 - statoTestoX;
   const yTesta = 132;
   g.fillStyle = '#9fb0bc'; g.font = `bold 30px ${SANS}`; g.textAlign = 'left';
   g.fillText('ORA', colOra, yTesta);
   g.fillText('DESTINAZIONE', colDest, yTesta);
-  g.font = `bold 27px ${SANS}`; g.textAlign = 'center'; g.fillText('BIN./GATE', colBin + 34, yTesta); g.font = `bold 30px ${SANS}`;
+  g.font = `bold 24px ${SANS}`; g.textAlign = 'center'; g.fillText('BIN./GATE', colBinC, yTesta); g.font = `bold 30px ${SANS}`;
   g.textAlign = 'left'; g.fillText('STATO', colStato, yTesta);
   g.strokeStyle = 'rgba(214,220,226,0.4)'; g.lineWidth = 2.5;
   g.beginPath(); g.moveTo(44, yTesta + 30); g.lineTo(w - 44, yTesta + 30); g.stroke();
@@ -460,6 +463,15 @@ function disegnaTabellone(g, w, h, dati = {}) {
   const y0 = yTesta + 44, y1 = h - 34;
   const altRiga = Math.min(64, (y1 - y0) / righe.length);
   const px = Math.max(26, Math.min(44, altRiga * 0.68));
+
+  // STESSA grandezza per tutti gli stati: una misura unica, calcolata una
+  // volta sola sullo stato più lungo (quelli previsti e quelli nelle righe),
+  // così nessuno esce dal bordo e nessuno rimpicciolisce rispetto agli altri.
+  const statiPrevisti = ['In partenza', 'In ritardo', 'Cancellato', 'In orario', 'Imbarco', 'Partito'];
+  let pxStato = Math.min(34, px * 0.85);
+  for (const s of [...statiPrevisti, ...righe.map((r) => String(r.stato ?? 'In orario'))]) {
+    pxStato = Math.min(pxStato, fontCheEntra(g, s, statoLarg, pxStato, SANS, 'bold'));
+  }
 
   righe.forEach((riga, i) => {
     const y = y0 + altRiga * i, cy = y + altRiga / 2;
@@ -471,17 +483,17 @@ function disegnaTabellone(g, w, h, dati = {}) {
     g.font = `bold ${px}px ${MONO}`; g.fillStyle = '#f2d492';
     g.fillText(String(riga.ora ?? '--:--'), colOra, cy);
     const dest = String(riga.destinazione ?? '');
-    fontCheEntra(g, dest, colBin - colDest - 26, px, SANS, 'bold');
-    g.fillStyle = '#f4f1e8'; g.fillText(dest, colDest, cy);
+    fontCheEntra(g, dest, colBinC - 56 - colDest, px, SANS, 'bold');
+    g.fillStyle = '#f4f1e8'; g.textAlign = 'left'; g.fillText(dest, colDest, cy);
     const bin = String(riga.binario ?? riga.gate ?? '—');
     g.font = `bold ${px}px ${MONO}`; g.fillStyle = '#cfe0ea'; g.textAlign = 'center';
-    g.fillText(bin, colBin + 34, cy);
+    g.fillText(bin, colBinC, cy);
     const stato = String(riga.stato ?? 'In orario');
     const colore = coloreStato(stato);
-    cerchio(g, colStato + 11, cy, Math.min(11, px * 0.3)); g.fillStyle = colore; g.fill();
-    fontCheEntra(g, stato, w - colStato - 66, px * 0.92, SANS, 'bold');
+    cerchio(g, colStato + 11, cy, Math.min(11, pxStato * 0.34)); g.fillStyle = colore; g.fill();
+    g.font = `bold ${pxStato}px ${SANS}`; // misura unica per tutti gli stati
     g.fillStyle = colore; g.textAlign = 'left';
-    g.fillText(stato, colStato + 34, cy);
+    g.fillText(stato, statoTestoX, cy);
   });
 }
 
@@ -1109,6 +1121,540 @@ function disegnaIcona(g, w, h, dati = {}) {
   g.restore();
 }
 
+// ------------------------------------------- biglietti, menu, giornale
+// Aiuti comuni: etichetta+valore, codice a barre e QR stilizzati disegnati,
+// perforazione del talloncino, testo a capo mai tagliato.
+function campo(g, x, y, etichetta, valore, maxW, pxVal = 36, coloreVal = C.inchiostro) {
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.font = `bold 19px ${SANS}`; g.fillStyle = '#8a7f6e';
+  g.fillText(etichetta, x, y);
+  fontCheEntra(g, String(valore), maxW, pxVal, SANS, 'bold');
+  g.fillStyle = coloreVal;
+  g.fillText(String(valore), x, y + pxVal * 0.78);
+}
+
+function codiceBarre(g, x, y, w, h, seme = 7, colore = '#33302b') {
+  const r = rng(seme);
+  g.fillStyle = colore;
+  let cx = x;
+  while (cx < x + w - 4) {
+    const larg = 2 + r() * 7;
+    if (r() > 0.32) g.fillRect(cx, y, larg, h);
+    cx += larg + 2 + r() * 5;
+  }
+}
+
+function qrStilizzato(g, x, y, lato, seme = 13) {
+  const n = 21, cella = lato / n, r = rng(seme);
+  g.fillStyle = '#fdfaf2'; g.fillRect(x, y, lato, lato);
+  g.fillStyle = '#33302b';
+  const occhio = (ox, oy) => {
+    g.fillRect(x + ox * cella, y + oy * cella, cella * 7, cella * 7);
+    g.fillStyle = '#fdfaf2';
+    g.fillRect(x + (ox + 1) * cella, y + (oy + 1) * cella, cella * 5, cella * 5);
+    g.fillStyle = '#33302b';
+    g.fillRect(x + (ox + 2) * cella, y + (oy + 2) * cella, cella * 3, cella * 3);
+  };
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const inOcchio = (i < 8 && j < 8) || (i > n - 9 && j < 8) || (i < 8 && j > n - 9);
+    if (!inOcchio && r() > 0.52) g.fillRect(x + i * cella, y + j * cella, cella, cella);
+  }
+  occhio(0, 0); occhio(n - 7, 0); occhio(0, n - 7);
+}
+
+function perforazione(g, x, h) {
+  g.save();
+  g.strokeStyle = 'rgba(110,96,78,0.75)'; g.lineWidth = 3;
+  g.setLineDash([10, 9]);
+  g.beginPath(); g.moveTo(x, 18); g.lineTo(x, h - 18); g.stroke();
+  g.restore();
+}
+
+// Sagoma d'aereo vista dall'alto, muso verso destra.
+function aereoSagoma(g, cx, cy, s, colore) {
+  g.save(); g.translate(cx, cy); g.scale(s / 100, s / 100);
+  g.fillStyle = colore;
+  g.beginPath();
+  g.moveTo(52, 0); g.quadraticCurveTo(30, -11, -6, -10);
+  g.lineTo(-34, -46); g.lineTo(-48, -46); g.lineTo(-38, -9);
+  g.lineTo(-52, -9); g.lineTo(-62, -24); g.lineTo(-72, -24); g.lineTo(-66, 0);
+  g.lineTo(-72, 24); g.lineTo(-62, 24); g.lineTo(-52, 9);
+  g.lineTo(-38, 9); g.lineTo(-48, 46); g.lineTo(-34, 46); g.lineTo(-6, 10);
+  g.quadraticCurveTo(30, 11, 52, 0);
+  g.closePath(); g.fill();
+  g.restore();
+}
+
+// Tratta da → a con linea, pallini e mezzo al centro.
+function tratta(g, x0, x1, y, da, a, pxCitta, colore, mezzo) {
+  const cx = (x0 + x1) / 2;
+  const largCitta = (x1 - x0) / 2 - 78;
+  fontCheEntra(g, da, largCitta, pxCitta, SERIF, 'bold');
+  const largDa = g.measureText(da).width;
+  fontCheEntra(g, a, largCitta, pxCitta, SERIF, 'bold');
+  const largA = g.measureText(a).width;
+  // Linea punteggiata solo tra i nomi e il cerchio centrale, mai sui testi.
+  g.strokeStyle = colore; g.lineWidth = 4; g.lineCap = 'round';
+  g.setLineDash([2, 12]);
+  g.beginPath();
+  g.moveTo(x0 + largDa + 24, y); g.lineTo(cx - 46, y);
+  g.moveTo(cx + 46, y); g.lineTo(x1 - largA - 24, y);
+  g.stroke();
+  g.setLineDash([]);
+  cerchio(g, x0 + largDa + 24, y, 8); g.fillStyle = colore; g.fill();
+  cerchio(g, x1 - largA - 24, y, 8); g.fill();
+  cerchio(g, cx, y, 34); g.fillStyle = '#f7f1e0'; g.fill();
+  g.strokeStyle = colore; g.lineWidth = 3.5; g.stroke();
+  if (mezzo === 'aereo') aereoSagoma(g, cx, y, 46, colore);
+  else { // treno di profilo
+    g.strokeStyle = colore; g.lineWidth = 4; g.lineCap = 'round';
+    g.beginPath(); // pantografo
+    g.moveTo(cx - 12, y - 13); g.lineTo(cx, y - 25); g.lineTo(cx + 12, y - 13);
+    g.moveTo(cx - 14, y - 25); g.lineTo(cx + 14, y - 25);
+    g.stroke();
+    g.fillStyle = colore;
+    rr(g, cx - 26, y - 13, 52, 22, 8); g.fill();
+    g.fillStyle = '#f7f1e0';
+    for (let i = 0; i < 3; i++) g.fillRect(cx - 19 + i * 15, y - 8, 10, 9);
+    cerchio(g, cx - 14, y + 13, 6); g.fillStyle = colore; g.fill();
+    cerchio(g, cx + 14, y + 13, 6); g.fill();
+  }
+  fontCheEntra(g, da, largCitta, pxCitta, SERIF, 'bold');
+  g.fillStyle = C.inchiostro; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText(da, x0, y);
+  fontCheEntra(g, a, largCitta, pxCitta, SERIF, 'bold');
+  g.textAlign = 'right';
+  g.fillText(a, x1, y);
+}
+
+function sfondoBiglietto(g, w, h, banda, titoloBanda, compagnia) {
+  g.save();
+  rr(g, 4, 4, w - 8, h - 8, 26); g.clip();
+  const grad = g.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#f7f1e0'); grad.addColorStop(1, '#eee0c4');
+  g.fillStyle = grad; g.fillRect(0, 0, w, h);
+  grana(g, w, h, 149, '#b89a68', 500, 0.05, 1.8);
+  g.fillStyle = banda; g.fillRect(0, 0, w, 86);
+  g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(0, 86, w, 5);
+  fontCheEntra(g, compagnia, 430, 40, SERIF, 'bold');
+  g.fillStyle = '#f6efdc'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText(compagnia, 48, 45);
+  g.font = `bold 25px ${SANS}`; g.fillStyle = 'rgba(246,239,220,0.92)';
+  g.textAlign = 'right'; g.fillText(titoloBanda, w - 48, 45);
+  g.restore();
+  rr(g, 4, 4, w - 8, h - 8, 26);
+  g.strokeStyle = 'rgba(110,90,64,0.65)'; g.lineWidth = 3; g.stroke();
+}
+
+function disegnaCartaImbarco(g, w, h, dati = {}) {
+  const compagnia = String(dati.compagnia ?? 'Aria dei Borghi');
+  const passeggero = String(dati.passeggero ?? 'Viaggiatore dei Borghi');
+  const volo = String(dati.volo ?? 'AB 101');
+  const da = String(dati.da ?? 'Boniland'), a = String(dati.a ?? 'Santoria');
+  const data = String(dati.data ?? '28 dic 2026'), ora = String(dati.ora ?? '09:15');
+  const gate = String(dati.gate ?? 'A1'), posto = String(dati.posto ?? '7A');
+  const xTall = 716;
+
+  sfondoBiglietto(g, w, h, C.bluScuro, "CARTA D'IMBARCO", compagnia);
+  aereoSagoma(g, 520, 44, 52, 'rgba(246,239,220,0.9)');
+
+  tratta(g, 52, xTall - 44, 158, da, a, 54, C.bluPolvere, 'aereo');
+  campo(g, 52, 228, 'PASSEGGERO', passeggero, 330, 33);
+  campo(g, 410, 228, 'VOLO', volo, 120, 33);
+  campo(g, 552, 228, 'DATA', data, 130, 33);
+  campo(g, 52, 310, 'IMBARCO', ora, 150, 40, C.terracotta);
+  campo(g, 300, 310, 'GATE', gate, 110, 40, C.terracotta);
+  campo(g, 500, 310, 'POSTO', posto, 110, 40, C.terracotta);
+
+  // Talloncino perforato
+  perforazione(g, xTall, h);
+  const xt = xTall + 36, largT = w - xt - 36;
+  fontCheEntra(g, compagnia, largT, 27, SERIF, 'bold');
+  g.fillStyle = C.bluScuro; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText(compagnia, xt, 122);
+  fontCheEntra(g, `${da} → ${a}`, largT, 30, SANS, 'bold');
+  g.fillStyle = C.inchiostro; g.fillText(`${da} → ${a}`, xt, 164);
+  campo(g, xt, 200, 'VOLO', volo, 104, 30);
+  campo(g, xt + 128, 200, 'GATE', gate, 80, 30);
+  campo(g, xt, 268, 'POSTO', posto, 104, 34, C.terracotta);
+  campo(g, xt + 128, 268, 'ORA', ora, 96, 30);
+  codiceBarre(g, xt, 326, largT, 38, 151);
+}
+
+function disegnaBigliettoTreno(g, w, h, dati = {}) {
+  const compagnia = String(dati.compagnia ?? 'Ferrovie dei Borghi');
+  const da = String(dati.da ?? 'Civita Castellana'), a = String(dati.a ?? 'Santoria');
+  const data = String(dati.data ?? '28 dic 2026'), ora = String(dati.ora ?? '08:42');
+  const treno = String(dati.treno ?? 'Rossa 214');
+  const carrozza = String(dati.carrozza ?? '4'), posto = String(dati.posto ?? '18');
+  const classe = String(dati.classe ?? '2ª'), prezzo = String(dati.prezzo ?? '€ 12,50');
+  const xTall = 716;
+
+  sfondoBiglietto(g, w, h, '#7a4436', 'BIGLIETTO FERROVIARIO', compagnia);
+
+  tratta(g, 52, xTall - 44, 158, da, a, 50, C.terracotta, 'treno');
+  campo(g, 52, 228, 'DATA', data, 180, 33);
+  campo(g, 272, 228, 'PARTENZA', ora, 130, 33);
+  campo(g, 448, 228, 'TRENO', treno, 210, 33);
+  campo(g, 52, 310, 'CARROZZA', carrozza, 120, 40);
+  campo(g, 240, 310, 'POSTO', posto, 110, 40);
+  campo(g, 420, 310, 'CLASSE', classe, 100, 40);
+  campo(g, 556, 310, 'PREZZO', prezzo, 130, 36, C.terracotta);
+
+  // Talloncino con QR stilizzato
+  perforazione(g, xTall, h);
+  const xt = xTall + 36, largT = w - xt - 36;
+  fontCheEntra(g, `${da} → ${a}`, largT, 27, SANS, 'bold');
+  g.fillStyle = C.inchiostro; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText(`${da} → ${a}`, xt, 122);
+  campo(g, xt, 156, 'TRENO', treno, 140, 28);
+  campo(g, xt + 156, 156, 'ORA', ora, 84, 28);
+  qrStilizzato(g, xt + 8, 206, 128, 157);
+  campo(g, xt + 156, 226, 'POSTO', posto, 84, 34, C.terracotta);
+  campo(g, xt + 156, 296, 'PREZZO', prezzo, 96, 28);
+}
+
+function prezzoTesto(prezzo) {
+  if (typeof prezzo === 'number') return `€ ${prezzo.toFixed(2).replace('.', ',')}`;
+  const s = String(prezzo ?? '');
+  return s.includes('€') ? s : `€ ${s}`;
+}
+
+function disegnaMenu(g, w, h, dati = {}) {
+  const locale = String(dati.locale ?? 'Trattoria del Faro');
+  const citta = String(dati.citta ?? 'Santoria');
+  let sezioni = Array.isArray(dati.sezioni) && dati.sezioni.length
+    ? dati.sezioni
+    : [{ titolo: null, piatti: Array.isArray(dati.piatti) ? dati.piatti : [] }];
+  if (!sezioni.some((s) => s.piatti && s.piatti.length)) {
+    sezioni = [{ titolo: null, piatti: [{ nome: 'Piatto del giorno', prezzo: 10 }] }];
+  }
+
+  g.fillStyle = '#f5edd9'; g.fillRect(0, 0, w, h);
+  grana(g, w, h, 163, '#b89a68', 800, 0.05, 1.8);
+  const grad = g.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, h * 0.72);
+  grad.addColorStop(0, 'rgba(120,88,44,0)'); grad.addColorStop(1, 'rgba(120,88,44,0.16)');
+  g.fillStyle = grad; g.fillRect(0, 0, w, h);
+  cornice(g, w, h, 26, C.terracotta, 4, 10);
+  cornice(g, w, h, 42, 'rgba(176,106,78,0.55)', 2, 8);
+  for (const [cx, cy] of [[58, 58], [w - 58, 58], [58, h - 58], [w - 58, h - 58]]) {
+    g.save(); g.translate(cx, cy); g.rotate(Math.PI / 4);
+    g.fillStyle = C.ocra; g.fillRect(-8, -8, 16, 16); g.restore();
+  }
+
+  testoCentrato(g, 'MENU', w / 2, 104, 300, 30, SANS, C.terracotta, 'bold');
+  testoCentrato(g, locale, w / 2, 168, w - 170, 62, SERIF, '#4a3a2c');
+  // Città con filetti ai lati
+  const cittaSu = citta.toUpperCase();
+  const pCitta = fontCheEntra(g, cittaSu, w - 340, 28, SANS, 'bold');
+  const largCitta = g.measureText(cittaSu).width;
+  g.strokeStyle = C.ocra; g.lineWidth = 2.5;
+  g.beginPath(); g.moveTo(110, 228); g.lineTo(w / 2 - largCitta / 2 - 26, 228);
+  g.moveTo(w / 2 + largCitta / 2 + 26, 228); g.lineTo(w - 110, 228); g.stroke();
+  g.fillStyle = '#8a6a4a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(cittaSu, w / 2, 228);
+  void pCitta;
+  cuore(g, w / 2, 282, 44, 'rgba(176,106,78,0.8)');
+
+  // Piatti: nome, linea puntinata, prezzo allineato a destra.
+  const xNome = 92, xPrezzo = w - 92;
+  const totaleRighe = sezioni.reduce((n, s) => n + (s.titolo ? 1.25 : 0) + s.piatti.length, 0);
+  const yInizio = 348, yFine = h - 150;
+  const altRiga = Math.min(84, (yFine - yInizio) / Math.max(totaleRighe, 1));
+  const pxPiatto = Math.max(26, Math.min(37, altRiga * 0.5));
+  let y = yInizio;
+  for (const sezione of sezioni) {
+    if (sezione.titolo) {
+      testoCentrato(g, String(sezione.titolo).toUpperCase(), w / 2, y + altRiga * 0.5,
+        w - 220, 30, SANS, C.terracotta, 'bold');
+      y += altRiga * 1.25;
+    }
+    for (const piatto of sezione.piatti) {
+      const cy = y + altRiga / 2;
+      const prezzo = prezzoTesto(piatto.prezzo);
+      g.font = `bold ${pxPiatto}px ${SERIF}`;
+      const largPrezzo = g.measureText(prezzo).width;
+      const nome = String(piatto.nome ?? '');
+      fontCheEntra(g, nome, xPrezzo - largPrezzo - xNome - 56, pxPiatto, SERIF, 'normal');
+      g.fillStyle = '#40342a'; g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillText(nome, xNome, cy);
+      const fineNome = xNome + g.measureText(nome).width;
+      g.fillStyle = 'rgba(138,106,74,0.75)';
+      for (let x = fineNome + 18; x < xPrezzo - largPrezzo - 18; x += 15) {
+        cerchio(g, x, cy + pxPiatto * 0.3, 2.4); g.fill();
+      }
+      g.font = `bold ${pxPiatto}px ${SERIF}`; g.fillStyle = '#7a4a34';
+      g.textAlign = 'right'; g.fillText(prezzo, xPrezzo, cy);
+      y += altRiga;
+    }
+  }
+
+  const nota = String(dati.nota ?? 'Prodotti del territorio · Servizio incluso');
+  testoCentrato(g, nota, w / 2, h - 96, w - 190, 27, SERIF, '#8a7a5e', 'normal', 'italic');
+  g.strokeStyle = C.ocra; g.lineWidth = 2.5;
+  g.beginPath(); g.moveTo(w / 2 - 70, h - 128); g.lineTo(w / 2 + 70, h - 128); g.stroke();
+}
+
+// Testo a capo: riduce il carattere finché sta in maxRighe, mai tagliato.
+function avvolgi(g, testo, maxW) {
+  const parole = String(testo).split(/\s+/).filter(Boolean);
+  const righe = [];
+  let riga = '';
+  for (const parola of parole) {
+    const prova = riga ? `${riga} ${parola}` : parola;
+    if (g.measureText(prova).width <= maxW || !riga) riga = prova;
+    else { righe.push(riga); riga = parola; }
+  }
+  if (riga) righe.push(riga);
+  return righe;
+}
+
+function titoloAvvolto(g, testo, x, y, maxW, pxMax, maxRighe, famiglia, colore, allinea = 'left') {
+  let px = pxMax, righe = [];
+  while (px > 13) {
+    g.font = `bold ${px}px ${famiglia}`;
+    righe = avvolgi(g, testo, maxW);
+    if (righe.length <= maxRighe) break;
+    px -= 2;
+  }
+  g.fillStyle = colore; g.textAlign = allinea; g.textBaseline = 'top';
+  righe.forEach((riga, i) => {
+    g.fillText(riga, allinea === 'center' ? x + maxW / 2 : x, y + i * px * 1.14);
+  });
+  return righe.length * px * 1.14;
+}
+
+// Righe grigie di testo finto (niente lorem).
+function righeGrigie(g, x, y, maxW, quante, seme) {
+  const r = rng(seme);
+  g.fillStyle = 'rgba(96,90,80,0.5)';
+  for (let i = 0; i < quante; i++) {
+    const larg = i === quante - 1 ? maxW * (0.42 + r() * 0.3) : maxW * (0.94 + r() * 0.06);
+    rr(g, x, y + i * 17, larg, 8, 4); g.fill();
+  }
+  return quante * 17;
+}
+
+function disegnaGiornale(g, w, h, dati = {}) {
+  const testata = String(dati.testata ?? 'La Voce dei Borghi');
+  const data = String(dati.data ?? 'Lunedì 28 dicembre 2026');
+  const prezzo = String(dati.prezzo ?? '€ 1,50');
+  const titoli = (Array.isArray(dati.titoli) && dati.titoli.length ? dati.titoli : [
+    'Santoria: il faro fa l’occhiolino alle barche, i gabbiani applaudono',
+    'Tram di Boniland puntuale da un anno, passeggeri commossi',
+    'Oliland: il castello apre le porte, le rondini fanno la fila',
+    'Orsetto gigante a Gugghiland abbraccia tutta la piazza',
+    'Leolandia, prima neve: cioccolata calda per tutti in piazza',
+  ]).map(String);
+  const titolo = String(dati.titolo ?? titoli[0]);
+  const altri = titoli.filter((t) => t !== titolo);
+
+  g.fillStyle = '#f1ead9'; g.fillRect(0, 0, w, h);
+  grana(g, w, h, 167, '#a8946e', 900, 0.05, 1.7);
+  const marg = 46, largUtile = w - marg * 2;
+
+  // Testata
+  g.fillStyle = '#33302b'; g.fillRect(marg, 40, largUtile, 5);
+  g.fillRect(marg, 52, largUtile, 2);
+  testoCentrato(g, testata, w / 2, 116, largUtile - 30, 76, SERIF, '#2c2a26');
+  g.fillStyle = '#6d6252'; g.textBaseline = 'middle';
+  fontCheEntra(g, data, 252, 22, SANS, 'bold');
+  g.textAlign = 'left'; g.fillText(data, marg, 176);
+  g.font = `bold 22px ${SANS}`;
+  g.textAlign = 'center'; g.fillText('Edizione dei borghi', w / 2 + 52, 176);
+  g.textAlign = 'right'; g.fillText(prezzo, w - marg, 176);
+  g.fillStyle = '#33302b'; g.fillRect(marg, 198, largUtile, 3);
+
+  // Titolo principale
+  const altTitolo = titoloAvvolto(g, titolo, marg, 222, largUtile, 54, 3, SERIF, '#2c2a26', 'center');
+  const yColonne = 222 + altTitolo + 26;
+  g.fillStyle = 'rgba(51,48,43,0.65)'; g.fillRect(marg, yColonne - 14, largUtile, 2);
+
+  // Colonna sinistra: riquadro "foto" geometrica + didascalia + un titolo.
+  const colSx = marg, largSx = 330, colDx = marg + largSx + 34, largDx = largUtile - largSx - 34;
+  const altFoto = 216;
+  g.save();
+  rr(g, colSx, yColonne, largSx, altFoto, 6); g.clip();
+  g.fillStyle = '#c3cfdd'; g.fillRect(colSx, yColonne, largSx, altFoto);
+  soleGeometrico(g, colSx + 252, yColonne + 66, 40, '#e0aa52');
+  g.fillStyle = '#8a9a6b';
+  g.beginPath(); g.moveTo(colSx, yColonne + 146);
+  g.quadraticCurveTo(colSx + 110, yColonne + 82, colSx + 220, yColonne + 130);
+  g.quadraticCurveTo(colSx + 290, yColonne + 158, colSx + largSx, yColonne + 138);
+  g.lineTo(colSx + largSx, yColonne + altFoto); g.lineTo(colSx, yColonne + altFoto);
+  g.closePath(); g.fill();
+  castello(g, colSx + 118, yColonne + 172, 0.27, '#b8ab92', '#8a5a44');
+  g.fillStyle = '#b04a3e'; rr(g, colSx + 176, yColonne + 178, 132, 28, 10); g.fill();
+  g.fillStyle = '#e9eef0';
+  for (let i = 0; i < 3; i++) g.fillRect(colSx + 189 + i * 40, yColonne + 185, 28, 13);
+  g.restore();
+  rr(g, colSx, yColonne, largSx, altFoto, 6);
+  g.strokeStyle = 'rgba(51,48,43,0.7)'; g.lineWidth = 2.5; g.stroke();
+  const didascalia = String(dati.didascalia ?? 'Il castello e il trenino rosso, in una mattina di sole.');
+  titoloAvvolto(g, didascalia, colSx, yColonne + altFoto + 12, largSx, 22, 2, SERIF, '#6d6252');
+
+  let ySx = yColonne + altFoto + 70;
+  if (altri[0]) {
+    ySx += titoloAvvolto(g, altri[0], colSx, ySx, largSx, 31, 3, SERIF, '#2c2a26') + 10;
+    ySx += righeGrigie(g, colSx, ySx, largSx, 7, 173) + 16;
+  }
+  if (altri[1] && ySx + 168 < h - 76) {
+    g.fillStyle = 'rgba(51,48,43,0.5)'; g.fillRect(colSx, ySx - 8, largSx, 2);
+    ySx += titoloAvvolto(g, altri[1], colSx, ySx + 4, largSx, 28, 3, SERIF, '#2c2a26') + 8;
+    righeGrigie(g, colSx, ySx, largSx, 3, 179);
+  }
+
+  // Colonna destra: titoli secondari con testo finto.
+  g.fillStyle = 'rgba(51,48,43,0.45)';
+  g.fillRect(colDx - 17, yColonne, 2, h - yColonne - 84);
+  let yDx = yColonne;
+  const secondari = altri.slice(2, 6);
+  secondari.forEach((t, i) => {
+    if (yDx + 140 > h - 76) return; // mai oltre il piede di pagina
+    if (i > 0) {
+      g.fillStyle = 'rgba(51,48,43,0.5)'; g.fillRect(colDx, yDx - 10, largDx, 2);
+    }
+    yDx += titoloAvvolto(g, t, colDx, yDx + 2, largDx, 27, 3, SERIF, '#2c2a26') + 9;
+    yDx += righeGrigie(g, colDx, yDx, largDx, 3, 181 + i * 6) + 18;
+  });
+
+  // Piede di pagina
+  g.fillStyle = '#33302b'; g.fillRect(marg, h - 64, largUtile, 3);
+  g.font = `23px ${SANS}`; g.fillStyle = '#6d6252'; g.textBaseline = 'middle';
+  g.textAlign = 'left'; g.fillText(testata, marg, h - 38);
+  g.textAlign = 'right'; g.fillText('Pagina 1', w - marg, h - 38);
+}
+
+// -------------------------------------------------------- segnali stradali
+export const NOMI_SEGNALI = [
+  'stop', 'precedenza', 'limite', 'divieto',
+  'parcheggio', 'strisce', 'curva', 'cantiere',
+];
+
+const ROSSO_SEGNALE = '#b04a3e';
+const BLU_SEGNALE = '#3d6390';
+
+function triangoloPericolo(g, cx, cy, lato) {
+  const alt = lato * 0.87;
+  const punti = [[cx, cy - alt * 0.58], [cx + lato / 2, cy + alt * 0.42], [cx - lato / 2, cy + alt * 0.42]];
+  g.beginPath();
+  punti.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  g.closePath();
+  g.fillStyle = '#f8f5ec'; g.fill();
+  g.strokeStyle = ROSSO_SEGNALE; g.lineWidth = 21; g.lineJoin = 'round'; g.stroke();
+}
+
+function pedone(g, cx, cy, s, colore) {
+  g.save(); g.translate(cx, cy); g.scale(s / 100, s / 100);
+  g.strokeStyle = colore; g.fillStyle = colore;
+  g.lineWidth = 13; g.lineCap = 'round'; g.lineJoin = 'round';
+  cerchio(g, 6, -42, 13); g.fill();
+  linea(g, [[2, -26], [-4, 8]]);            // busto
+  linea(g, [[-4, 8], [18, 34], [16, 56]]);  // gamba avanti
+  linea(g, [[-4, 8], [-24, 30], [-34, 52]]);// gamba indietro
+  linea(g, [[0, -18], [24, 2]]);            // braccio avanti
+  linea(g, [[0, -18], [-26, -2]]);          // braccio indietro
+  g.restore();
+}
+
+const SEGNALI = {
+  stop(g) {
+    g.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+      const x = 128 + Math.cos(a) * 112, y = 128 + Math.sin(a) * 112;
+      i ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.closePath();
+    g.fillStyle = ROSSO_SEGNALE; g.fill();
+    g.strokeStyle = '#f8f5ec'; g.lineWidth = 9; g.lineJoin = 'round';
+    g.save(); g.translate(128, 128); g.scale(0.88, 0.88); g.translate(-128, -128);
+    g.stroke(); g.restore();
+    testoCentrato(g, 'STOP', 128, 130, 168, 66, SANS, '#f8f5ec');
+  },
+  precedenza(g) {
+    const punti = [[128, 216], [232, 44], [24, 44]];
+    g.beginPath();
+    punti.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.closePath();
+    g.fillStyle = '#f8f5ec'; g.fill();
+    g.strokeStyle = ROSSO_SEGNALE; g.lineWidth = 26; g.lineJoin = 'round'; g.stroke();
+  },
+  limite(g, dati) {
+    const numero = String(dati.limite ?? 50);
+    cerchio(g, 128, 128, 112); g.fillStyle = '#f8f5ec'; g.fill();
+    g.strokeStyle = ROSSO_SEGNALE; g.lineWidth = 27; g.stroke();
+    testoCentrato(g, numero, 128, 132, 150, 104, SANS, '#2c2a26');
+  },
+  divieto(g) { // senso vietato
+    cerchio(g, 128, 128, 112); g.fillStyle = ROSSO_SEGNALE; g.fill();
+    g.fillStyle = '#f8f5ec';
+    rr(g, 44, 106, 168, 44, 8); g.fill();
+  },
+  parcheggio(g) {
+    rr(g, 26, 26, 204, 204, 26); g.fillStyle = BLU_SEGNALE; g.fill();
+    g.strokeStyle = '#f8f5ec'; g.lineWidth = 7; g.stroke();
+    testoCentrato(g, 'P', 128, 134, 140, 158, SANS, '#f8f5ec');
+  },
+  strisce(g) {
+    rr(g, 22, 22, 212, 212, 24); g.fillStyle = BLU_SEGNALE; g.fill();
+    const punti = [[128, 44], [214, 196], [42, 196]];
+    g.beginPath();
+    punti.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.closePath(); g.fillStyle = '#f8f5ec'; g.fill();
+    // Strisce pedonali in basso nel triangolo
+    g.save();
+    g.beginPath();
+    punti.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.closePath(); g.clip();
+    g.fillStyle = '#2c2a26';
+    for (let i = 0; i < 4; i++) g.fillRect(58 + i * 38, 168, 22, 34);
+    g.restore();
+    pedone(g, 128, 116, 92, '#2c2a26');
+  },
+  curva(g) {
+    triangoloPericolo(g, 128, 128, 216);
+    g.strokeStyle = '#2c2a26'; g.lineWidth = 20; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(92, 198);
+    g.bezierCurveTo(92, 148, 94, 132, 126, 118);
+    g.stroke();
+    g.fillStyle = '#2c2a26';
+    g.beginPath();
+    g.moveTo(168, 110); g.lineTo(116, 88); g.lineTo(118, 144);
+    g.closePath(); g.fill();
+  },
+  cantiere(g) {
+    triangoloPericolo(g, 128, 128, 216);
+    // Operaio che scava: testa, busto chino, pala e mucchio di terra.
+    g.strokeStyle = '#2c2a26'; g.fillStyle = '#2c2a26';
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    cerchio(g, 92, 96, 15); g.fill();
+    g.lineWidth = 16;
+    linea(g, [[96, 110], [122, 146]]);        // busto chino
+    linea(g, [[122, 146], [108, 188]]);       // gamba
+    linea(g, [[122, 146], [144, 186]]);       // gamba
+    g.lineWidth = 13;
+    linea(g, [[106, 126], [144, 154]]);       // braccio verso la pala
+    g.lineWidth = 9;
+    linea(g, [[132, 138], [168, 184]]);       // manico della pala
+    g.beginPath();                            // lama
+    g.moveTo(168, 184); g.lineTo(188, 177); g.lineTo(181, 198); g.lineTo(161, 195);
+    g.closePath(); g.fill();
+    g.beginPath();                            // mucchio di terra
+    g.moveTo(58, 196); g.quadraticCurveTo(86, 168, 116, 196);
+    g.closePath(); g.fill();
+  },
+};
+
+function disegnaSegnale(g, w, h, dati = {}) {
+  const nome = String(dati.nome ?? dati.segnale ?? 'stop').toLowerCase();
+  g.save();
+  g.scale(w / 256, h / 256);
+  (SEGNALI[nome] || SEGNALI.stop)(g, dati);
+  g.restore();
+}
+
 // ---------------------------------------------------------------- export
 export const DISEGNI = {
   insegna_negozio: {
@@ -1126,4 +1672,11 @@ export const DISEGNI = {
     disegna: disegnaManifesto,
   },
   icone: { larghezza: 128, altezza: 128, nomi: NOMI_ICONE, disegna: disegnaIcona },
+  carta_imbarco: { larghezza: 1024, altezza: 384, disegna: disegnaCartaImbarco },
+  biglietto_treno: { larghezza: 1024, altezza: 384, disegna: disegnaBigliettoTreno },
+  menu_locale: { larghezza: 768, altezza: 1024, disegna: disegnaMenu },
+  prima_pagina_giornale: { larghezza: 768, altezza: 1024, disegna: disegnaGiornale },
+  segnali_stradali: {
+    larghezza: 256, altezza: 256, nomi: NOMI_SEGNALI, disegna: disegnaSegnale,
+  },
 };

@@ -40,6 +40,13 @@
   .icone figure { text-align: center; }
   .icone canvas { width: 88px; height: 88px; margin: 0 auto; background: transparent; box-shadow: none; border-radius: 0; }
   .icone figcaption { color: #d8d2c2; }
+  .segnali {
+    display: grid; gap: 14px; padding: 22px; border-radius: 14px;
+    background: #ddd5bf;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  }
+  .segnali figure { text-align: center; }
+  .segnali canvas { width: 118px; height: 118px; margin: 0 auto; background: transparent; box-shadow: none; border-radius: 0; }
 </style>
 </head>
 <body>
@@ -62,7 +69,7 @@
 
 <section>
   <h2>Tabellone delle partenze</h2>
-  <p class="nota">Treni e voli, stati diversi, destinazioni lunghe.</p>
+  <p class="nota">Treni e voli, stati diversi tutti della stessa grandezza — anche “In partenza” e “In ritardo” — destinazioni lunghe.</p>
   <div class="griglia" id="tabelloni"></div>
 </section>
 
@@ -76,6 +83,30 @@
   <h2>Icone</h2>
   <p class="nota">24 icone bianche a tratto spesso, su fondo scuro.</p>
   <div class="icone" id="icone"></div>
+</section>
+
+<section>
+  <h2>Carta d’imbarco e biglietto del treno</h2>
+  <p class="nota">Volo AB e città del gioco, talloncino perforato.</p>
+  <div class="griglia" id="biglietti"></div>
+</section>
+
+<section>
+  <h2>Menu dei locali</h2>
+  <p class="nota">Locali e piatti veri da testi3.json.</p>
+  <div class="griglia tre" id="menu"></div>
+</section>
+
+<section>
+  <h2>Prima pagina di giornale</h2>
+  <p class="nota">Titoli veri da testi3.json.</p>
+  <div class="griglia due" id="giornale"></div>
+</section>
+
+<section>
+  <h2>Segnali stradali</h2>
+  <p class="nota">Gli 8 segnali, colori un po’ spenti come il resto.</p>
+  <div class="segnali" id="segnali"></div>
 </section>
 
 <script type="module">
@@ -143,6 +174,86 @@ DISEGNI.manifesto.citta.forEach((citta) => {
 
 DISEGNI.icone.nomi.forEach((nome) => {
   aggiungi('icone', DISEGNI.icone, { nome }, nome);
+});
+
+aggiungi('biglietti', DISEGNI.carta_imbarco, {
+  compagnia: 'Aria dei Borghi', passeggero: 'Viaggiatore dei Borghi',
+  volo: 'AB 101', da: 'Boniland', a: 'Santoria',
+  data: '28 dic 2026', ora: '06:00', gate: 'A1', posto: '7A',
+}, 'carta d’imbarco — volo AB 101 per Santoria');
+aggiungi('biglietti', DISEGNI.biglietto_treno, {
+  compagnia: 'Ferrovie dei Borghi',
+  da: 'Civita Castellana', a: 'Santoria',
+  data: '28 dic 2026', ora: '08:42', treno: 'Rossa 214',
+  carrozza: '4', posto: '18', classe: '2ª', prezzo: '€ 12,50',
+}, 'biglietto del treno — Civita Castellana → Santoria');
+
+// Menu veri da testi3.json.
+aggiungi('menu', DISEGNI.menu_locale, {
+  locale: 'Trattoria del Faro', citta: 'Santoria',
+  piatti: [
+    { nome: 'Spaghetti alle vongole', prezzo: 14.5 },
+    { nome: 'Frittura di calamari', prezzo: 13 },
+    { nome: 'Insalata di mare', prezzo: 12.5 },
+    { nome: 'Branzino alla griglia', prezzo: 18 },
+    { nome: 'Risotto ai frutti di mare', prezzo: 15.5 },
+    { nome: 'Tiramisù della casa', prezzo: 6 },
+    { nome: 'Sorbetto al limone', prezzo: 4.5 },
+  ],
+}, 'Trattoria del Faro — Santoria');
+aggiungi('menu', DISEGNI.menu_locale, {
+  locale: 'Osteria del Castello', citta: 'Oliland',
+  piatti: [
+    { nome: 'Tagliatelle al ragù lento', prezzo: 12.5 },
+    { nome: 'Arrosto con patate al forno', prezzo: 16 },
+    { nome: 'Zuppa di ceci e rosmarino', prezzo: 8 },
+    { nome: 'Formaggi delle terrazze', prezzo: 11 },
+    { nome: 'Crostata di marmellata', prezzo: 5.5 },
+    { nome: 'Vino della casa al calice', prezzo: 4.5 },
+  ],
+}, 'Osteria del Castello — Oliland');
+aggiungi('menu', DISEGNI.menu_locale, {
+  locale: 'Pasticceria Cuore Rosa', citta: 'Gugghiland',
+  piatti: [
+    { nome: 'Torta rosa alla fragola', prezzo: 6 },
+    { nome: 'Cupcake con fiocco', prezzo: 3.5 },
+    { nome: 'Macaron assortiti', prezzo: 7 },
+    { nome: 'Cioccolata calda rosa', prezzo: 4.5 },
+    { nome: 'Biscotti a forma di cuore', prezzo: 4 },
+    { nome: 'Gelato alla rosa e lampone', prezzo: 4.5 },
+  ],
+}, 'Pasticceria Cuore Rosa — Gugghiland');
+
+// Prima pagina con titoli veri da testi3.json.
+aggiungi('giornale', DISEGNI.prima_pagina_giornale, {
+  testata: 'La Voce dei Borghi',
+  data: 'Lunedì 28 dicembre 2026', prezzo: '€ 1,50',
+  titoli: [
+    'Santoria: il faro fa l’occhiolino alle barche, i gabbiani applaudono',
+    'Record a Santoria: ombrellone più grande della piazza, ombra per tutti',
+    'Il porto di Santoria inaugura la panchina più comoda del lungomare',
+    'Tram di Boniland puntuale da un anno, passeggeri commossi',
+    'Boniland: il robot di servizio impara a fare le bolle di sapone',
+    'Oliland: il castello apre le porte, le rondini fanno la fila',
+    'Orsetto gigante a Gugghiland abbraccia tutta la piazza',
+  ],
+}, 'La Voce dei Borghi — edizione di Santoria');
+aggiungi('giornale', DISEGNI.prima_pagina_giornale, {
+  testata: 'Il Mattino dei Borghi',
+  data: 'Lunedì 28 dicembre 2026', prezzo: '€ 1,50',
+  titoli: [
+    'Gugghiland sempre più rosa: anche le nuvole si tingono un po’',
+    'Cuore luminoso sulle mura di Gugghiland, foto da tutto il mondo',
+    'Terrazze di Oliland in fiore, le api chiedono la residenza',
+    'A Boniland le panchine ricaricano telefoni e buonumore',
+    'Santoria, bagnino eroe: salva un gelato caduto in acqua',
+    'Il bus di Oliland arriva prima, autista premiato con una torta',
+  ],
+}, 'Il Mattino dei Borghi — edizione di Gugghiland');
+
+DISEGNI.segnali_stradali.nomi.forEach((nome) => {
+  aggiungi('segnali', DISEGNI.segnali_stradali,
+    nome === 'limite' ? { nome, limite: 50 } : { nome }, nome);
 });
 </script>
 </body>
