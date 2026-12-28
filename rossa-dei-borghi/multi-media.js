@@ -8,7 +8,7 @@ export function creaMedia({ rete, getAudioGioco, getMuteGioco, getDistanza, suSt
   let videoStream = null;
   let micAcceso = false;     // permesso ottenuto e traccia attiva o in attesa di spegnimento 30s
   let micTrasmette = false;  // true mentre sta effettivamente parlando (push-to-talk o sempre aperto)
-  let micSempreAperto = false;
+  let micSempreAperto = true;   // un colpo e resta acceso; false = solo mentre si tiene premuto U
   let camAccesa = false;
   let camLato = 'user';      // 'user' (davanti) o 'environment' (dietro)
   let modVoce = 'radio';     // 'radio' | 'vicinanza'

@@ -216,15 +216,15 @@ export function creaMultigiocatore(ctx) {
     const k = e.key.toLowerCase();
     if (k === 'u' && !e.repeat) {
       if (media.micSempreAperto) {
-        if (media.micTrasmette) media.spegniMic(false);
-        else media.attivaMic();
+        if (media.micTrasmette) { media.spegniMic(false); ui.toast('Microfono spento'); }
+        else media.attivaMic().then(() => { if (media.micTrasmette) ui.toast('Microfono acceso'); });
       } else {
         pttGiu = true;
         media.impostaParla(true);
       }
     } else if (k === 'i' && !e.repeat) {
-      if (media.camAccesa) media.spegniCam();
-      else media.attivaCam();
+      if (media.camAccesa) { media.spegniCam(); ui.toast('Fotocamera spenta'); }
+      else media.attivaCam().then(() => { if (media.camAccesa) ui.toast('Fotocamera accesa'); });
     }
   });
   addEventListener('keyup', (e) => {

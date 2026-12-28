@@ -128,7 +128,7 @@ export function creaUI({ mob, az }) {
     css: 'font-size:14px;opacity:.85;margin:10px 0 0',
     txt: mob
       ? 'Microfono e fotocamera partono sempre spenti: li accendi tu in partita dai due pulsanti tondi.'
-      : 'Microfono e fotocamera partono sempre spenti. Tasti liberi su PC: tieni premuto U per parlare (o imposta "Microfono sempre aperto"), I per accendere/spegnere la fotocamera.',
+      : 'Microfono e fotocamera partono sempre spenti. Tasti liberi su PC: U accende e spegne il microfono, I accende e spegne la fotocamera. Un colpo solo, senza tenere premuto.',
   });
   vistaFuori.append(
     el('div', { cls: 'mg-row' }, el('label', { txt: 'Nome:', for: 'mg-nome' }), inpNome),
@@ -397,7 +397,7 @@ export function creaUI({ mob, az }) {
     btnMicHud.classList.toggle('acceso', media.micTrasmette);
     btnCamHud.classList.toggle('acceso', media.camAccesa);
     btnMicMod.textContent = 'Voce: ' + (media.modVoce === 'vicinanza' ? 'Vicinanza' : 'Radio');
-    btnMicSempre.textContent = media.micSempreAperto ? 'Microfono sempre aperto: Sì' : 'Tieni U per parlare';
+    btnMicSempre.textContent = media.micSempreAperto ? 'Tasto U: un colpo e resta acceso' : 'Tasto U: solo mentre lo tieni';
     btnMicSempre.classList.toggle('on', media.micSempreAperto);
     btnFuoco.textContent = 'Fuoco amico: ' + (fuocoAmico ? 'acceso' : 'spento');
     btnFuoco.classList.toggle('on', fuocoAmico);
