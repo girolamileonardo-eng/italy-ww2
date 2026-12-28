@@ -1210,4 +1210,5 @@ function creaGrattC(q) {
 
 export const MODELLI = {
   castello: { crea: creaCastello, larghezza: 62, profondita: 58, altezza: 72 },
+  mura_tratto: { crea: creaMuraTratto, larghezza: 30, profondita: 3.6, altezza: 12.9 },
 };
