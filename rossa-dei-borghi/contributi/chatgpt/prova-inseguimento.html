@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>La Rossa dei Borghi — prova inseguimento</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#11171c;color:#fff;font:15px system-ui}#hud{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:12px;flex-wrap:wrap;pointer-events:none}.panel{padding:10px 16px;background:#172229e8;border:1px solid #6b797c;border-radius:12px;box-shadow:0 6px 22px #0005}#stars{color:#ffd05c;font-size:26px;letter-spacing:3px}#map{position:absolute;right:20px;bottom:20px;width:210px;height:210px;border:2px solid #879497;background:#243137;border-radius:12px}#help{position:absolute;bottom:20px;left:20px;max-width:calc(100% - 260px)}#fuel{width:120px;accent-color:#83d2a4}#msg{color:#ffd05c}#start{pointer-events:auto;background:#d9e8e2;color:#233c34;border:0;border-radius:7px;padding:8px 14px;cursor:pointer}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head>
+<body><div id="hud"><div class="panel"><div id="stars">☆☆☆☆☆</div><span id="status">Servizio normale</span></div><div class="panel">Carburante <progress id="fuel" max="1" value="1"></progress><br><span id="fuelText"></span></div><div class="panel" id="fps"></div><div class="panel"><button id="start">Attiva audio</button></div></div><canvas id="map" width="210" height="210"></canvas><div class="panel" id="help">WASD / frecce: guida · 1–5: stelle · 0: azzera · E: rifornimento (vicino alle pompe) · N: nasconditi<br><span id="msg"></span></div>
+<script type="module">
+import * as THREE from 'three';
+import {MODELLI as FORZE} from './forze.js';
+import {MODELLI as CASERME} from './caserme.js';
+import {creaRicercato} from './ricercato.js';
+import {creaCarburante} from './carburante.js';
+import {creaSirene} from './suoni_sirene.js';
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ab8c4);scene.fog=new THREE.Fog(0x9ab8c4,400,850);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(1.7,devicePixelRatio));document.body.prepend(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,1000);scene.add(new THREE.HemisphereLight(0xe4f1ff,0x809072,2));const sun=new THREE.DirectionalLight(0xffedcd,2.4);sun.position.set(80,130,45);scene.add(sun);
+const mats={road:new THREE.MeshStandardMaterial({color:0x434a4b}),grass:new THREE.MeshStandardMaterial({color:0x819175}),building:new THREE.MeshStandardMaterial({color:0xc2b59b}),white:new THREE.MeshStandardMaterial({color:0xe9e5d2}),green:new THREE.MeshStandardMaterial({color:0x16483d}),cream:new THREE.MeshStandardMaterial({color:0xeee1c5})};
+function box(x,y,z,w,h,d,m,parent=scene){const a=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);a.position.set(x,y,z);parent.add(a);return a;}
+const mapSize=600,grid=60;
+box(0,-.15,0,1200,.3,1200,mats.grass);
+for(let i=-9;i<=9;i++){box(i*grid,.01,0,13,.1,1150,mats.road);box(0,.075,i*grid,1150,.1,13,mats.road);for(let j=-9;j<9;j++){if(j===0&&i===0)continue;const x=i*grid+30,z=j*grid+30;if((x===30&&z===30)||(x===-30&&z===30))continue;box(x,6+(i*i+j*j)%5,z,35,12+2*((i*i+j*j)%5),35,mats.building);}}
+const vicinoV=(v)=>Math.round(v/grid)*grid;
+const libero=(x,z)=>Math.abs(x-vicinoV(x))<6.2||Math.abs(z-vicinoV(z))<6.2||Math.hypot(x-30,z-30)<25||Math.hypot(x+30,z-30)<25;
+function stradaVicina(x,z){const X=vicinoV(x),Z=vicinoV(z);return Math.abs(X-x)<Math.abs(Z-z)?{x:X,z,yaw:-Math.PI/2}:{x,z:Z,yaw:0};}
+const rete={libero,stradaVicina,percorso(a,b){const A=stradaVicina(a.x,a.z),B=stradaVicina(b.x,b.z),X=vicinoV(A.x),Z=vicinoV(B.z);return [A,{x:X,z:A.z},{x:X,z:Z},{x:B.x,z:Z},B];}};
+const st=CASERME.caserma_castel_santelia,cas=st.crea('media');cas.position.set(30,0,30);scene.add(cas);
+const canc=cas.getObjectByName('cancello');if(canc)canc.position.x+=4.5;
+const basi=[{nome:'Caserma dimostrativa',corpo:'carabinieri',x:30,z:30,yaw:0,posti_auto:[{x:0,z:-25},{x:-30,z:0},{x:30,z:0}],rilascio:st.rilascio??{x:0,z:16}}];
+const ric=creaRicercato({rete,caserme:basi,seme:17});
+const distributore={x:-30,z:30,tipo:'benzina',prezzo:1.75};const car=creaCarburante({distributori:[distributore]});car.registra('player','utilitaria');
+const service=new THREE.Group();service.position.set(distributore.x,0,distributore.z);scene.add(service);box(0,.06,0,37,.12,32,mats.road,service);box(0,4.6,0,25,.5,13,mats.green,service);for(const x of [-10,10])box(x,2.2,0,.4,4.4,.4,mats.cream,service);for(const x of [-4,4])box(x,.8,0,.8,1.6,.6,mats.cream,service);box(0,1.5,-11,11,3,7,mats.cream,service);
+const player=new THREE.Group();box(0,.65,0,3.8,.85,1.75,new THREE.MeshStandardMaterial({color:0xa82026}),player);box(-.3,1.15,0,2,.65,1.58,new THREE.MeshStandardMaterial({color:0x384950}),player);for(const x of [-1.25,1.25])for(const z of [-.8,.8])box(x,.33,z,.65,.65,.24,mats.road,player);scene.add(player);
+const g={x:0,z:0,yaw:0,velocita:0,mezzo:'utilitaria',nascosto:false,guerra:false,soldi:1000};let speed=0,wallet=1000,rif=false,ctx,audio,blocco=null;const keys=new Set(),units=new Map();
+$('start').onclick=async()=>{if(!ctx){ctx=new AudioContext();audio=creaSirene(ctx);}await ctx.resume();$('start').textContent='Audio attivo';};
+addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();const k=e.key.toLowerCase();keys.add(k);if(e.repeat)return;if(/^[1-5]$/.test(k)){ric.azzera();for(let i=0;i<Number(k);i++)ric.segnala('eccesso_velocita',{x:g.x,z:g.z,visto:true});}
+if(k==='0')ric.azzera();if(k==='n')g.nascosto=!g.nascosto;if(k==='e'){if(rif){car.ferma('player');rif=false;}else if(Math.hypot(g.x-distributore.x,g.z-distributore.z)<23&&Math.abs(speed)<2){rif=car.inizia('player',distributore,{soldi:wallet});}else $('msg').textContent='Fermati vicino al distributore.';}});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
+const clock=new THREE.Clock(),mctx=$('map').getContext('2d');let time=0;
+function map(us,s){const m=mctx,k=.3,px=x=>105+(x-g.x)*k,pz=z=>105+(z-g.z)*k;m.fillStyle='#283638';m.fillRect(0,0,210,210);m.strokeStyle='#657274';m.lineWidth=3;for(let i=-12;i<=12;i++){m.beginPath();m.moveTo(px(i*grid),0);m.lineTo(px(i*grid),210);m.moveTo(0,pz(i*grid));m.lineTo(210,pz(i*grid));m.stroke();}
+if(s.stelle){m.strokeStyle='#ffc45e';m.beginPath();m.arc(px(s.ultimaPosizione.x),pz(s.ultimaPosizione.z),s.raggioRicerca*k,0,7);m.stroke();}for(const u of us){m.fillStyle='#69bfff';m.fillRect(px(u.x)-2,pz(u.z)-2,5,5);}m.fillStyle='#ff6761';m.beginPath();m.arc(105,105,4,0,7);m.fill();m.fillStyle='#80dfb2';m.fillRect(px(distributore.x)-3,pz(distributore.z)-3,6,6);}
+function frame(){requestAnimationFrame(frame);const dt=Math.min(.1,clock.getDelta());time+=dt;
+const gas=keys.has('w')||keys.has('arrowup'),brake=keys.has('s')||keys.has('arrowdown');speed=THREE.MathUtils.clamp(speed+((gas?12:brake?-15:-Math.sign(speed)*3)*dt),-9,35*car.fattoreVelocita('player'));if(!gas&&!brake&&Math.abs(speed)<.3)speed=0;
+const steer=(keys.has('a')||keys.has('arrowleft')?1:0)-(keys.has('d')||keys.has('arrowright')?1:0);g.yaw+=steer*1.9*dt*Math.sign(speed||1);const nx=g.x+Math.cos(g.yaw)*speed*dt,nz=g.z-Math.sin(g.yaw)*speed*dt;if(libero(nx,nz)){g.x=nx;g.z=nz;}else speed=0;
+if(rif&&Math.abs(speed)>2){car.ferma('player');rif=false;}g.velocita=Math.abs(speed);g.soldi=wallet;player.position.set(g.x,0,g.z);player.rotation.y=g.yaw;car.consuma('player',dt,{velocita:g.velocita,gas:gas?1:0});
+for(const e of car.aggiorna(dt)){if(e.tipo==='litri')wallet=Math.max(0,wallet-e.costo);if(e.tipo==='pieno'||e.tipo==='interrotto')rif=false;}
+for(const e of ric.aggiorna(dt,g)){if(e.tipo==='arrestato'){g.x=e.rilascio.x;g.z=e.rilascio.z;wallet=Math.max(0,wallet-e.multa);speed=0;}if(e.tipo==='multa')wallet=Math.max(0,wallet-e.multa);if(['stella_su','stella_giu','arrestato','multa','perso','visto'].includes(e.tipo))$('msg').textContent=e.tipo==='multa'?'Multa: €'+e.multa:e.tipo.replaceAll('_',' ');}
+const us=ric.unita(),s=ric.stato(),ids=new Set(us.map(u=>u.id));let heliD=Infinity;
+for(const u of us){let o=units.get(u.id);if(!o){o=FORZE[u.modello].crea('media');scene.add(o);units.set(u.id,o);if(u.modello.endsWith('elicottero')){const spot=new THREE.SpotLight(0xfff1c0,90,120,.32,.5,1.2);spot.position.set(0,0,0);spot.target.position.set(0,-80,0);o.add(spot,spot.target);}}const heli=u.modello.endsWith('elicottero');o.position.set(u.x,heli?65:0,u.z);o.rotation.y=u.yaw;for(let i=1;i<=2;i++){const l=o.getObjectByName('lampeggiante_'+i);if(l)l.visible=!u.lampeggianti||Math.floor(time*6+i)%2===0;}const rotor=o.getObjectByName('rotore');if(rotor)rotor.rotation.y+=dt*28;
+const d=Math.hypot(u.x-g.x,u.z-g.z);if(heli)heliD=Math.min(heliD,d);if(audio)audio.imposta(u.id,{corpo:u.corpo,distanza:d,velocitaRelativa:u.velocita-g.velocita,attiva:u.sirena});}
+for(const [id,o] of units)if(!ids.has(id)){scene.remove(o);o.traverse(m=>m.geometry?.dispose());units.delete(id);audio?.ferma(id);}
+if(s.blocco&&!blocco){blocco=CASERME.posto_di_blocco.crea('media');scene.add(blocco);}if(s.blocco){blocco.position.set(s.blocco.x,0,s.blocco.z);blocco.rotation.y=s.blocco.yaw;}else if(blocco){scene.remove(blocco);blocco=null;}
+audio?.elicottero(heliD);audio?.pompaCarburante(rif);$('stars').textContent='★'.repeat(s.stelle)+'☆'.repeat(5-s.stelle);$('status').textContent=s.stelle?(s.visto?'Inseguimento':'Ricerca '+Math.round(s.raggioRicerca)+' m'):'Servizio normale';$('fuel').value=car.livello('player');$('fuelText').textContent=Math.round(car.livello('player')*100)+'% · €'+Math.round(wallet)+(g.nascosto?' · NASCOSTO':'')+(rif?' · Rifornimento':'');$('fps').textContent=Math.round(1/Math.max(.001,dt))+' FPS';map(us,s);
+const target=new THREE.Vector3(g.x-Math.cos(g.yaw)*15,10,g.z+Math.sin(g.yaw)*15);camera.position.lerp(target,1-Math.exp(-dt*5));camera.lookAt(g.x,1,g.z);renderer.render(scene,camera);}
+frame();
+</script></body></html>
