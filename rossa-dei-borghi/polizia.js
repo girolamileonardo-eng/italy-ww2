@@ -7,7 +7,7 @@ import {CITTA,SAN,LEO,GUG,AERO,AERO2,AERO3,AERO4,AERO5} from './geo.js';
 const MOD={cc_berlina:'cc_berl',cc_suv:'cc_suv',cc_utilitaria:'cc_city',cc_fuoristrada:'cc_suv',cc_moto:'cc_berl',cc_furgone:'cc_suv',cc_elicottero:'eli',ps_berlina:'polizia',ps_suv:'ps_suv',ps_moto:'polizia',ps_furgone:'ps_suv',ps_stradale:'polizia',ps_supersportiva:'polizia',ps_elicottero:'eli'};
 // quanto pesa ogni cosa: le stelle salgono piano, una per volta, sommando i punti
 const PESO={eccesso_velocita:.5,urto_auto:.5,urto_agente:1.2,furto_auto:.7,investimento:1.3,sparo:.6,esplosione:1.8,aggressione:.8,edificio_crollato:1.8},SOGLIA=[0,1,3.2,6.5,11,17];
-export function creaPolizia({L,W,C,io,msg,mob,grafo,suE,spingi,suolo,terra,vede,territorio,mezzo,togli,posa,giraRuote,cella,audioA,puff,store}){
+export function creaPolizia({nuovo,metti,L,W,C,io,msg,mob,grafo,suE,spingi,suolo,terra,vede,territorio,mezzo,togli,posa,giraRuote,cella,audioA,puff,store}){
  // ---------- strade: punti ogni otto metri, per trovare subito la più vicina
  const GR=new Map(),kk=(x,z)=>Math.floor(x/40)*8192+Math.floor(z/40);
  for(const e of grafo.e){if(e.sotto||e.l<4)continue;for(let s=0;s<=e.l;s+=8){const p=suE(e,s,1);let a=GR.get(kk(p.x,p.z));if(!a)GR.set(kk(p.x,p.z),a=[]);a.push({x:p.x,z:p.z,e,s,yaw:Math.atan2(-p.tz,p.tx)})}}
@@ -59,9 +59,17 @@ export function creaPolizia({L,W,C,io,msg,mob,grafo,suE,spingi,suolo,terra,vede,
  S.rubata=m=>{if(m.pol>0)R.distruggi(m.pol),UN.delete(m.pol);const i=BL.indexOf(m);if(i>=0)BL.splice(i,1);m.pol=0;m.u=null;reato('furto_auto',m.p.x,m.p.z)};
  S.via=(a,b)=>{const P=[],A=punto(a.x,a.z,14),B=punto(b.x,b.z,14);if(!A||!B)return P;const r=cerca(A,B,14000);if(Array.isArray(r))tratto(P,A.e,A.s,B.s);else{const primo=r.da===A.e.a;tratto(P,A.e,A.s,primo?0:A.e.l);for(const[e,n]of r.R)tratto(P,e,e.a===n?0:e.l,e.a===n?e.l:0);if(r.fine===B.e.a)tratto(P,B.e,0,B.s);else if(r.fine===B.e.b)tratto(P,B.e,B.e.l,B.s)}return P};S.suVia=suVia;S.punto=punto;S.sirene=sirene;
  S.reato=reato;S.R=()=>R;S.UN=UN;S.sedi=sedi;S.rete=rete;
- S.spegni=v=>{S.on=v;store?.set?.('polizia',v?1:0);if(!v){for(const[id,m]of UN){togli(m);UN.delete(id)}for(const m of BL.splice(0))togli(m);R=crea();S.st=0;mostra({stelle:0});SI?.fermaTutto?.()}msg(v?'Polizia attiva':'Polizia spenta',v?'Occhio a quello che fai.':'Puoi fare quello che vuoi: nessuno ti ferma.',3)};
+ S.spegni=v=>{S.on=v;if(!v)for(const a of AG.splice(0))a.n.via=1;store?.set?.('polizia',v?1:0);if(!v){for(const[id,m]of UN){togli(m);UN.delete(id)}for(const m of BL.splice(0))togli(m);R=crea();S.st=0;mostra({stelle:0});SI?.fermaTutto?.()}msg(v?'Polizia attiva':'Polizia spenta',v?'Occhio a quello che fai.':'Puoi fare quello che vuoi: nessuno ti ferma.',3)};
  // trucco: mai ricercato
  S.gugghi=()=>{S.trucco=!S.trucco;store?.set?.('gugghi',S.trucco?1:0);caldo=0;if(S.trucco){R.azzera();S.st=0;mostra({stelle:0})}return S.trucco};S.trucco=!!store?.get('gugghi',0);
+ // agenti a piedi: scendono dall'auto ferma, corrono da te e ti fermano; se scappi tornano a bordo
+ const AG=[],DV={polizia:{v:0x24487a,g:0x5b6672,c:0x24487a},carabinieri:{v:0x141a2b,g:0x141a2b,c:0x141a2b}},tn=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
+ const agenti=dt=>{const p=L.pos(),io9=io.in;for(const k of UN.values()){const u=k.u;if(!u||k.t=='eli'||k.ag||!S.st||!S.visto||Math.abs(k.v||0)>1.2||Math.hypot(k.p.x-p.x,k.p.z-p.z)>15||Math.abs(k.p.y-p.y)>3.5||AG.length>5)continue;k.ag=1;const sx=Math.sin(k.yaw),cz=Math.cos(k.yaw);
+   for(const l of[-1,1]){const o={x:k.p.x+sx*l*(k.W/2+.55),z:k.p.z+cz*l*(k.W/2+.55)},x0=o.x,z0=o.z;spingi(o,.35,k.p.y+.4);if(Math.hypot(o.x-x0,o.z-z0)>1.4)continue;const{x,z}=o;const d=DV[u.corpo]||DV.carabinieri,n=metti(nuovo({fz:-1,x,z,y:terra(x,z,k.p.y+1),yaw:k.yaw,c:{...d,p:0xd9a583}}));if(!n)continue;n.soc=1;n.pol=1;n.lung=false;n.pt=10;n.ptf=-1;n.pf=Math.random();n.sc=1;n.tn=tn(d.v);AG.push({n,k,l})}}
+  for(let i=AG.length-1;i>=0;i--){const{n,k,l}=AG[i],vivo=L.mezzi.includes(k)&&!k.rott&&k.u,dk=vivo?Math.hypot(k.p.x-p.x,k.p.z-p.z):99,torna=!S.st||!S.visto||dk>24||io9&&Math.abs(io9.v)>4;if(n.hp<=0||n.via||!L.omini.includes(n)){AG.splice(i,1);if(!AG.some(a=>a.k===k))k.ag=0;continue}
+   const s=Math.sin(k.yaw),c=Math.cos(k.yaw),tx=torna?k.p.x+s*l*(k.W/2+.3):p.x+l*Math.sin(L.cy||0)*1.1,tz=torna?k.p.z+c*l*(k.W/2+.3):p.z+l*Math.cos(L.cy||0)*1.1,dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz),st=torna?.9:io9?io9.W/2+1.2:1.15;
+   if(torna&&(d<st+.5||!vivo||d>60)){n.via=1;AG.splice(i,1);if(!AG.some(a=>a.k===k))k.ag=0;continue}
+   const v=d>st&&(torna||io9||Math.hypot(n.x-p.x,n.z-p.z)>1.3)?Math.min(5.6,d*2.2+1):0;n.vs=v;if(v){n.x+=dx/d*Math.min(d,v*dt);n.z+=dz/d*Math.min(d,v*dt);spingi(n,.32,n.y)}n.yaw=Math.atan2(-(v?dz:p.z-n.z),v?dx:p.x-n.x)}};S.AG=AG;
  let cr=0,vp=0,at=0;
  S.passo=dt=>{T+=dt;if(!S.on)return;const p=L.pos(),su=!!(L.giu?.()||L.tram?.su||L.volo?.su||L.citta?.su||L.leo?.giro||L.leo?.sc);S.p={x:p.x,y:p.y,z:p.z};const m=io.in,v=m?Math.abs(m.v):io.v||0;
   // guida spericolata e urti
@@ -69,7 +77,7 @@ export function creaPolizia({L,W,C,io,msg,mob,grafo,suE,spingi,suolo,terra,vede,
    if(v>31&&m.terra&&m.t!='aereo'&&m.t!='eli'&&m.t!='barca'&&!S.st)for(const u of UN.values())if(u.t!='eli'&&Math.hypot(u.p.x-p.x,u.p.z-p.z)<60){reato('eccesso_velocita',p.x,p.z);break}}
   vp=m?v:0;if((L.crolli||0)>cr){if(performance.now()-(S.colpo||-1e9)<5000)reato('edificio_crollato',p.x,p.z);cr=L.crolli}
   if(S.pace>0)S.pace-=dt;
-  at+=dt;if(at<.033)return;const h=Math.min(at,.12);at=0;
+  agenti(dt);at+=dt;if(at<.033)return;const h=Math.min(at,.12);at=0;
   eventi(R.aggiorna(h,{x:p.x,z:p.z,yaw:m?m.yaw:io.yaw||L.cy,velocita:v,mezzo:m?m.k+(m.id??=Math.random()):'piedi',nascosto:su||io.hp<=0||S.pace>0,guerra:!!L.guerra||su&&!R.stato().stelle,soldi:io.soldi}));
   const s=R.stato();if(s.stelle<S.st)caldo=Math.min(caldo,SOGLIA[s.stelle]);if(!s.stelle)caldo=Math.max(0,caldo-h*.012);S.st=s.stelle;S.visto=s.visto;mostra(s);
   const vivi=new Set();for(const u of R.unita()){vivi.add(u.id);let k=UN.get(u.id);if(k&&(k.rott||!L.mezzi.includes(k))){if(k.rott){R.distruggi(u.id);reato('urto_agente',k.p.x,k.p.z)}UN.delete(u.id);if(k.rott){k.pol=0;continue}k=null}
