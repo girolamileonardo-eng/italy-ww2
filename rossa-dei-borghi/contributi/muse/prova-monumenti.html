@@ -1,0 +1,74 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><title>Prova monumenti Gugghiland</title>
+<style>html,body{margin:0;height:100%;background:#87b5dd;color:#fff;font:15px sans-serif;overflow:hidden}canvas{display:block}
+#t,#b,#p{position:fixed;z-index:2;text-shadow:0 1px 3px #000}#t{left:12px;bottom:16px;font-size:18px}
+#b{left:12px;top:10px;right:230px}#b button{font-size:14px;margin:0 5px 6px 0;padding:4px 8px}
+#p{right:12px;top:10px;text-align:right;white-space:pre}</style>
+<div id="b"></div><div id="t">W A S D cammina · mouse trascinato gira la testa · Shift corre</div><div id="p"></div>
+<script type="importmap">{"imports":{"three":"../../lib/three/three.module.min.js","three/addons/":"../../lib/three/addons/"}}</script>
+<script type="module">
+// Prova dei monumenti di Gugghiland: prato, giorno/notte, camminata in prima persona.
+// Le mura sono montate in fila, in angolo e con la porta attraversabile a piedi.
+import * as THREE from 'three';
+import {MODELLI} from './gugghiland-monumenti.js';
+const $=i=>document.getElementById(i),R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(innerWidth,innerHeight);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;
+document.body.append(R.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x87b5dd);sc.fog=new THREE.Fog(0x87b5dd,500,1400);
+const C=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,3000);
+const emi=new THREE.HemisphereLight(0xdfeaff,0x7a9a62,1.05);sc.add(emi);
+const so=new THREE.DirectionalLight(0xfff0d8,2.1);so.position.set(220,340,160);so.castShadow=true;
+so.shadow.mapSize.set(2048,2048);so.shadow.camera.left=-260;so.shadow.camera.right=260;
+so.shadow.camera.top=260;so.shadow.camera.bottom=-260;so.shadow.camera.far=900;sc.add(so);
+const prato=new THREE.Mesh(new THREE.CircleGeometry(700,48).rotateX(-Math.PI/2),
+ new THREE.MeshLambertMaterial({color:0x79a85c}));prato.receiveShadow=true;sc.add(prato);
+const via=new THREE.Mesh(new THREE.PlaneGeometry(9,340).rotateX(-Math.PI/2),
+ new THREE.MeshLambertMaterial({color:0x9a8f86}));via.position.set(0,.02,-40);via.receiveShadow=true;sc.add(via);
+// disposizione: castello in fondo, grattacieli ai lati, mura con porta davanti
+const POS={castello:[0,-150,0],grattacielo_a:[-105,-95,.4],grattacielo_b:[105,-95,-.4],
+ grattacielo_c:[-150,-10,.2],torre:[78,42,0]};
+let qualita='alta',gruppo=null,notte=false;
+const conta=g=>{let t=0,m=0;g.traverse(o=>{if(o.isMesh){m++;const ge=o.geometry;
+ t+=(ge.index?ge.index.count:ge.attributes.position.count)/3}});return[Math.round(t),m]};
+function monta(){if(gruppo){sc.remove(gruppo);gruppo.traverse(o=>{if(o.isMesh)o.geometry.dispose()})}
+ gruppo=new THREE.Group();sc.add(gruppo);let T=0,M=0;
+ const posa=(nome,x,z,ry=0)=>{const g=MODELLI[nome].crea(qualita);g.position.set(x,0,z);g.rotation.y=ry;
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});gruppo.add(g);
+  const[t,m]=conta(g);T+=t;M+=m;return g};
+ for(const n in POS)posa(n,...POS[n]);
+ // mura: tratto + angolo a sinistra, porta al centro (attraversabile), tratto + torre a destra
+ posa('mura_tratto',-75,42);posa('mura_tratto',-45,42);posa('mura_angolo',-24,33,Math.PI);
+ posa('porta_citta',0,42);posa('mura_tratto',30,42);posa('mura_tratto',60,42);
+ $('p').textContent='qualità '+qualita+'\n'+T.toLocaleString('it')+' triangoli\n'+M+' chiamate\n'+(notte?'notte':'giorno')}
+monta();
+// camminata in prima persona con collisioni semplici (cerchi attorno ai modelli, varco porta libero)
+const io={x:0,z:95,yaw:Math.PI,pitch:-.04},SOLIDI=[[-105,-95,17],[105,-95,16],[-150,-10,15],[78,42,6],
+ [0,-150,34],[-75,42,16],[-45,42,16],[30,42,16],[60,42,16],[-24,33,8],[-9.5,42,6],[9.5,42,6]];
+const tasti={};addEventListener('keydown',e=>tasti[e.key.toLowerCase()]=1);
+addEventListener('keyup',e=>tasti[e.key.toLowerCase()]=0);
+let giu=0,lx=0,ly=0;R.domElement.onpointerdown=e=>{giu=1;lx=e.clientX;ly=e.clientY};
+addEventListener('pointerup',()=>giu=0);
+addEventListener('pointermove',e=>{if(!giu)return;io.yaw-=(e.clientX-lx)*.004;
+ io.pitch=Math.max(-1.2,Math.min(1.2,io.pitch-(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY});
+const vai=(x,z,yaw)=>{io.x=x;io.z=z;io.yaw=yaw;io.pitch=-.04};
+for(const[nome,fn]of[['Davanti alla porta',()=>vai(0,95,Math.PI)],['Castello',()=>vai(0,-92,Math.PI)],
+ ['Grattacieli',()=>vai(0,-30,Math.PI)],['Mura e angolo',()=>vai(-60,80,Math.PI)],
+ ['Notte / Giorno',()=>{notte=!notte;sc.background.set(notte?0x101a33:0x87b5dd);
+   sc.fog.color.copy(sc.background);so.intensity=notte?.25:2.1;emi.intensity=notte?.4:1.05;monta()}],
+ ['Qualità: alta',e=>{qualita=qualita=='alta'?'media':qualita=='media'?'leggera':'alta';
+   e.target.textContent='Qualità: '+qualita;monta()}]]){
+ const b=document.createElement('button');b.textContent=nome;b.onclick=fn;$('b').append(b)}
+let prima=performance.now();
+function giro(ora){requestAnimationFrame(giro);const dt=Math.min(.05,(ora-prima)/1000);prima=ora;
+ const v=(tasti.shift?16:6)*dt,s=Math.sin(io.yaw),c=Math.cos(io.yaw);let dx=0,dz=0;
+ if(tasti.w){dx-=s;dz-=c}if(tasti.s){dx+=s;dz+=c}if(tasti.a){dx-=c;dz+=s}if(tasti.d){dx+=c;dz-=s}
+ const l=Math.hypot(dx,dz);if(l){let nx=io.x+dx/l*v,nz=io.z+dz/l*v;
+  for(const[x,z,r]of SOLIDI){const d=Math.hypot(nx-x,nz-z);
+   if(d<r+.4&&d>0){nx=x+(nx-x)/d*(r+.4);nz=z+(nz-z)/d*(r+.4)}}
+  io.x=nx;io.z=nz}
+ C.position.set(io.x,1.7,io.z);C.rotation.order='YXZ';C.rotation.y=io.yaw;C.rotation.x=io.pitch;
+ R.render(sc,C)}
+requestAnimationFrame(giro);
+addEventListener('resize',()=>{C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();
+ R.setSize(innerWidth,innerHeight)});
+</script>
