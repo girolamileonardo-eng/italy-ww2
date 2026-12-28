@@ -1,7 +1,7 @@
 // Uso: creaRicercato({rete,caserme,seme,opzioni}); segnala solo reati realmente avvenuti.
 // Chiamare aggiorna(dt,giocatore) e consumare gli eventi una volta. Yaw Three.js: muso +X.
 // Caserme: posti_auto e rilascio locali; opzioni.visibile(x,z,giocatore) facoltativa.
-const DUR=[0,20,30,45,60,80], NUM=[2,1,3,5,5,6];
+const DUR=[0,15,20,28,38,50], NUM=[2,1,3,5,5,6];
 const REATI={eccesso_velocita:1,semaforo_rosso:1,urto_auto:1,urto_agente:2,furto_auto:2,investimento:3,sparo:3,esplosione:4,aggressione:2,fuga_posto_blocco:2,edificio_crollato:5};
 const finite=(v,d=0)=>Number.isFinite(v)?Math.max(-1e7,Math.min(1e7,v)):d;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -86,6 +86,6 @@ export function creaRicercato({rete,caserme=[],seme=1,opzioni={}}={}){
  function paga(euro){if(stelle!==1||!Number.isFinite(euro)||euro<0)return false;portafoglio=euro;resa=true;return true;}
  function azzera(){if(stelle)modifica(0);}
  function distruggi(id){const i=lista.findIndex(u=>u.id===id);if(i<0)return false;lista.splice(i,1);return true;}
- return {segnala,aggiorna,unita,stato,arrendi(){resa=true;},paga,azzera,distruggi};
+ return {livello(n,p={}){if(opzioni.polizia==='spenta'||guerra)return;if(n>stelle)modifica(n);ultima.x=finite(p.x,g.x);ultima.z=finite(p.z,g.z);tempoRicerca=0;raggioRicerca=0;visto=true;},segnala,aggiorna,unita,stato,arrendi(){resa=true;},paga,azzera,distruggi};
 }
 

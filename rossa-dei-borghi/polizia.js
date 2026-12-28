@@ -5,7 +5,8 @@ import {creaRicercato} from './ext/chatgpt-ricercato.js';
 import {creaSirene} from './ext/chatgpt-sirene.js';
 import {CITTA,SAN,LEO,GUG,AERO,AERO2,AERO3,AERO4,AERO5} from './geo.js';
 const MOD={cc_berlina:'cc_berl',cc_suv:'cc_suv',cc_utilitaria:'cc_city',cc_fuoristrada:'cc_suv',cc_moto:'cc_berl',cc_furgone:'cc_suv',cc_elicottero:'eli',ps_berlina:'polizia',ps_suv:'ps_suv',ps_moto:'polizia',ps_furgone:'ps_suv',ps_stradale:'polizia',ps_supersportiva:'polizia',ps_elicottero:'eli'};
-const PESO={eccesso_velocita:1,urto_auto:1,urto_agente:2,furto_auto:2,investimento:3,sparo:2,esplosione:4,aggressione:2,edificio_crollato:4};
+// quanto pesa ogni cosa: le stelle salgono piano, una per volta, sommando i punti
+const PESO={eccesso_velocita:.5,urto_auto:.5,urto_agente:1.2,furto_auto:.7,investimento:1.3,sparo:.6,esplosione:1.8,aggressione:.8,edificio_crollato:1.8},SOGLIA=[0,1,3.2,6.5,11,17];
 export function creaPolizia({L,W,C,io,msg,mob,grafo,suE,spingi,suolo,terra,vede,territorio,mezzo,togli,posa,giraRuote,cella,audioA,puff,store}){
  // ---------- strade: punti ogni otto metri, per trovare subito la più vicina
  const GR=new Map(),kk=(x,z)=>Math.floor(x/40)*8192+Math.floor(z/40);
@@ -39,7 +40,7 @@ export function creaPolizia({L,W,C,io,msg,mob,grafo,suE,spingi,suolo,terra,vede,
  const crea=()=>creaRicercato({rete,caserme:sedi,seme:Date.now()&65535,opzioni:{corpoZona,visibile,vede:vedeU,raggio:7.5}});let R=crea();const UN=new Map();
  // ---------- reati: valgono solo se qualcuno vede
  const ult={},testimone=(x,z,r)=>{for(const u of UN.values())if(Math.hypot(u.p.x-x,u.p.z-z)<r*1.6)return true;for(const n of L.omini)if(n!==io&&n.hp>0&&!n.via&&Math.hypot(n.x-x,n.z-z)<r)return true;for(const m of L.mezzi)if(m.ai&&!m.rott&&Math.hypot(m.p.x-x,m.p.z-z)<r)return true;return false};
- const reato=(t,x,z)=>{if(!S.on||L.guerra||!L.pronto||L.fine>0)return;const n=performance.now();if(n-(ult[t]||-1e9)<9000)return;if(!testimone(x,z,t=='esplosione'||t=='edificio_crollato'?260:t=='sparo'?90:45))return;if(S.st>=PESO[t]+1&&t!='esplosione')return;ult[t]=n;R.segnala(t,{x,z,visto:true})};
+ let caldo=0;const reato=(t,x,z)=>{if(!S.on||S.trucco||L.guerra||!L.pronto||L.fine>0)return;const n=performance.now();if(n-(ult[t]||-1e9)<3500)return;if(!testimone(x,z,t=='esplosione'||t=='edificio_crollato'?260:t=='sparo'?90:45))return;ult[t]=n;caldo+=PESO[t];const s=S.st;if(s<5&&caldo>=SOGLIA[s+1]){caldo=Math.min(caldo,SOGLIA[s+1]+.6);R.livello(s+1,{x,z})}else if(s)R.livello(s,{x,z});else if(n-(S.avv||-1e9)>20000){S.avv=n;msg('Ti hanno visto','Per ora lasciano correre: non esagerare.',3)}};
  // ---------- scritte e stelle sullo schermo
  const el=document.createElement('div');el.id='lst';el.innerHTML='<b></b><i></i>';document.getElementById('lib').append(el);const sty=document.createElement('style');sty.textContent='#lst{right:max(18px,env(safe-area-inset-right));top:104px;text-align:right;font-size:15px;opacity:0;transition:opacity .3s}#lst.si{opacity:1}#lst b{display:block;font-size:30px;letter-spacing:3px;line-height:1;color:#ffd34d}#lst b s{color:#ffffff40;text-decoration:none}#lst.no b{animation:lst 1s steps(2) infinite}#lst i{font-style:normal}@keyframes lst{50%{opacity:.35}}';document.head.append(sty);
  let hud='';const mostra=(s)=>{const t=s.stelle?'★'.repeat(s.stelle)+'<s>'+'★'.repeat(5-s.stelle)+'</s>|'+(s.visto?'Ti hanno visto':'Ti cercano'):'';if(t===hud)return;hud=t;const[a,b]=t.split('|');el.className=(s.stelle?'si':'')+(s.visto?'':' no');if(t){el.children[0].innerHTML=a;el.children[1].textContent=b}};
@@ -58,6 +59,8 @@ export function creaPolizia({L,W,C,io,msg,mob,grafo,suE,spingi,suolo,terra,vede,
  S.rubata=m=>{if(m.pol>0)R.distruggi(m.pol),UN.delete(m.pol);const i=BL.indexOf(m);if(i>=0)BL.splice(i,1);m.pol=0;m.u=null;reato('furto_auto',m.p.x,m.p.z)};
  S.reato=reato;S.R=()=>R;S.UN=UN;S.sedi=sedi;S.rete=rete;
  S.spegni=v=>{S.on=v;store?.set?.('polizia',v?1:0);if(!v){for(const[id,m]of UN){togli(m);UN.delete(id)}for(const m of BL.splice(0))togli(m);R=crea();S.st=0;mostra({stelle:0});SI?.fermaTutto?.()}msg(v?'Polizia attiva':'Polizia spenta',v?'Occhio a quello che fai.':'Puoi fare quello che vuoi: nessuno ti ferma.',3)};
+ // trucco: mai ricercato
+ S.gugghi=()=>{S.trucco=!S.trucco;store?.set?.('gugghi',S.trucco?1:0);caldo=0;if(S.trucco){R.azzera();S.st=0;mostra({stelle:0})}return S.trucco};S.trucco=!!store?.get('gugghi',0);
  let cr=0,vp=0,at=0;
  S.passo=dt=>{T+=dt;if(!S.on)return;const p=L.pos(),su=!!(L.metro?.su||L.tram?.su||L.volo?.su||L.citta?.su||L.leo?.giro||L.leo?.sc);S.p={x:p.x,y:p.y,z:p.z};const m=io.in,v=m?Math.abs(m.v):io.v||0;
   // guida spericolata e urti
@@ -67,7 +70,7 @@ export function creaPolizia({L,W,C,io,msg,mob,grafo,suE,spingi,suolo,terra,vede,
   if(S.pace>0)S.pace-=dt;
   at+=dt;if(at<.033)return;const h=Math.min(at,.12);at=0;
   eventi(R.aggiorna(h,{x:p.x,z:p.z,yaw:m?m.yaw:io.yaw||L.cy,velocita:v,mezzo:m?m.k+(m.id??=Math.random()):'piedi',nascosto:su||io.hp<=0||S.pace>0,guerra:!!L.guerra||su&&!R.stato().stelle,soldi:io.soldi}));
-  const s=R.stato();S.st=s.stelle;S.visto=s.visto;mostra(s);
+  const s=R.stato();if(s.stelle<S.st)caldo=Math.min(caldo,SOGLIA[s.stelle]);if(!s.stelle)caldo=Math.max(0,caldo-h*.012);S.st=s.stelle;S.visto=s.visto;mostra(s);
   const vivi=new Set();for(const u of R.unita()){vivi.add(u.id);let k=UN.get(u.id);if(k&&(k.rott||!L.mezzi.includes(k))){if(k.rott){R.distruggi(u.id);reato('urto_agente',k.p.x,k.p.z)}UN.delete(u.id);if(k.rott){k.pol=0;continue}k=null}
    if(!k){k=mezzo(MOD[u.modello]||'cc_berl',u.x,u.z,u.yaw,{col:/elicottero/.test(u.modello)?(u.corpo=='polizia'?0x3f86c9:0x0b1428):undefined});k.pol=u.id;if(k.t=='eli'){k.p.y=suolo(u.x,u.z)+60}UN.set(u.id,k)}k.u=u}
   for(const[id,k]of UN)if(!vivi.has(id)){if(L.mezzi.includes(k)&&!k.rott)togli(k);UN.delete(id)}
