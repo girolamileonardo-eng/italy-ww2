@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Peer leggero di collaudo — Multigiocatore</title>
+<script>window.VERSIONE = 116;</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../lib/three/three.module.min.js",
+    "three/addons/": "../../lib/three/addons/"
+  }
+}
+</script>
+</head>
+<body style="margin:0;background:#1a0d10;color:#fff6e6;font:14px sans-serif">
+<div id="st">Carico…</div>
+<script type="module">
+import * as THREE from 'three';
+import { creaMultigiocatore } from '../../multigiocatore.js';
+
+const S = new THREE.Scene();
+const C = new THREE.PerspectiveCamera(60, 1.5, 0.1, 1000);
+const W = { grp: new THREE.Group(), ora: 'giorno', tempo: 'sereno', setOra(o){ this.ora = o; }, setTempo(t){ this.tempo = t; } };
+S.add(W.grp);
+const G = { mode: 'libero', mute: false };
+const LB = {
+  pronto: 1,
+  io: { x: -571, y: 0, z: 1944, yaw: Math.PI, v: 0, vy: 0, hp: 100, ar: 0, fz: 1, in: null, ph: 0, mira: 0, pit: 0, giu: 0 },
+  mezzi: [],
+  omini: [],
+  perdite: [0, 0, 0],
+  arresi: [0, 0, 0],
+  presidi: [0, 0, 0],
+  guerra: 0,
+  gu: { resa(i){ LB.arresi[i] = 1; LB.presidi[i] = 1; } },
+  pos(){ return this.io.in ? this.io.in.p : this.io; },
+  giu(){ return null; },
+  terra(){ return 0; },
+  spingi(){ return false; },
+  vai(f){ this.io.x = f.x; this.io.z = f.z; this.io.yaw = f.a || 0; },
+  cambia(a){ this.io.ar = a; },
+  comanda(){ this.guerra = this.guerra ? 0 : 1; this.mg?.suGuerra?.(); },
+  mezzo(k, x, z, yaw, o = {}) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    S.add(g);
+    const t = k === 'm13' ? 'carro' : k === 'moto' ? 'moto' : k === 'eli' ? 'eli' : k === 'motoscafo' ? 'barca' : 'auto';
+    const m = { k, t, p: new THREE.Vector3(x, 0, z), yaw, pitch: 0, roll: 0, v: 0, vy: 0, st: 0, tor: 0, alz: 0, gir: 0, hp: 100, hp0: 100, guida: null, ai: null, fz: o.fz ?? -1, rott: 0, g, L: 4.5, W: 2.0, H: 1.6, torre: t === 'carro' ? new THREE.Group() : null, canna: t === 'carro' ? new THREE.Group() : null };
+    this.mezzi.push(m);
+    return m;
+  },
+  entraIn(m){ m.guida = this.io; this.io.in = m; },
+  F: { strati: {}, riga: () => 0 },
+};
+LB.omini.push(LB.io);
+const store = { get: () => '', set: () => {} };
+const MG = creaMultigiocatore({ S, C, W, G, LB, mob: false, store, msg: () => {}, gira: async () => {}, getA: () => null, getTrenoInfo: () => null });
+window.__t = { G, LB, W, S, C };
+window.__mg = MG;
+window.READY = 1;
+document.getElementById('st').textContent = 'Pronto';
+setInterval(() => MG.passo(0.05), 50);
+</script>
+</body>
+</html>

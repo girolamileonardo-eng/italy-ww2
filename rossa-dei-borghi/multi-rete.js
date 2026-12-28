@@ -447,6 +447,7 @@ export function creaRete(cb) {
       return;
     }
     if (t === 'pong') {
+      c.lastSeen = performance.now();
       const rtt = Math.max(1, Math.min(9999, Math.round(performance.now() - (Number(msg.ts) || 0))));
       const g = giocatori.get(c.num);
       if (g) { g.ping = rtt; cb.suLista?.(listaGiocatori()); }
@@ -717,10 +718,16 @@ export function creaRete(cb) {
     if (timerPing) clearInterval(timerPing);
     timerPing = setInterval(() => {
       const ts = performance.now();
-      for (const [pid, c] of conns) {
+      for (const [pid, c] of [...conns.entries()]) {
+        if (!c.lastSeen) c.lastSeen = ts;
+        const pcSt = c.sicuro?.peerConnection?.iceConnectionState;
+        if (pcSt === 'failed' || pcSt === 'closed' || (ts - c.lastSeen > 8000)) {
+          gestisciCadutaPeer(pid);
+          continue;
+        }
         if (c.sicuro?.open) inviaSicuro(pid, { t: 'ping', ts });
       }
-    }, 3000);
+    }, 2500);
   };
 
   const listaGiocatori = () => [...giocatori.values()].sort((a, b) => a.num - b.num);

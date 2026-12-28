@@ -45,7 +45,7 @@ export function creaUI({ mob, az }) {
 /* HUD in partita: mai sopra minimappa (basso-sx), armi (alto-dx), stelle polizia (#lst), o pulsanti touch */
 #mg-hud{position:fixed;inset:0;pointer-events:none;z-index:18;font:600 15px "Barlow Condensed",sans-serif;color:#fff6e6}
 #mg-hud[hidden]{display:none!important}
-#mg-roster{position:fixed;left:18px;top:96px;display:grid;gap:4px;max-width:210px;pointer-events:auto}
+#mg-roster{position:fixed;left:18px;top:146px;display:grid;gap:4px;max-width:210px;pointer-events:auto}
 .mg-chip{display:flex;align-items:center;gap:6px;background:rgba(24,10,12,.76);padding:4px 9px;border-radius:6px;border-left:4px solid #57c06a;font-size:16px;text-shadow:0 1px 3px #000}
 .mg-chip.parla{outline:2px solid #ffd34d;background:rgba(52,20,24,.92)}
 .mg-mic-dot{width:10px;height:10px;border-radius:50%;background:#666;flex:none}

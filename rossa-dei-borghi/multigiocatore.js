@@ -236,10 +236,9 @@ export function creaMultigiocatore(ctx) {
   });
 
   // Alla chiusura della pagina ferma subito microfono, fotocamera e connessioni
-  addEventListener('pagehide', () => {
-    media.chiudiTutto();
-    rete.chiudi();
-  });
+  const chiudiUscita = () => { media.chiudiTutto(); rete.chiudi(); };
+  addEventListener('pagehide', chiudiUscita);
+  addEventListener('beforeunload', chiudiUscita);
 
   istanza = {
     rete,

@@ -14,7 +14,7 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const TIPI_MEZZI = [
   'city', 'fam', 'suv', 'berl', 'ammi', 'sport', 'furg', 'camion', 'bus', 'tir', 'tratt', 'casso', 'scuola', 'moto',
   'm13', 'm15', 'l6', 'l3', 'sem', 'm11', 'p40', 'ab',
-  'eli', 'elim', 'aereo', 'jet', 'barca', 'motoscafo', 'motoacqua', 'traghetto', 'yacht', 'peschereccio', 'gommone',
+  'eli', 'elim', 'aereo', 'jet', 'motoscafo', 'offshore', 'gommone', 'motoacqua', 'yacht', 'megayacht', 'vela', 'catam', 'pesch', 'traghetto', 'aliscafo',
   'amb', 'pompa', 'botte', 'scala', 'vf4x4', 'autoM', 'eli118', 'volante', 'gazzella',
 ];
 const TIPO_IDX = new Map(TIPI_MEZZI.map((k, i) => [k, i]));
@@ -91,7 +91,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
   let tInvZona = 0;
   let tCapoZ = 0;
   let tGuerra = 0;
-  let ulPos = { x: 0, y: 0, z: 0, yaw: 0 };
+  let ulPos = { x: 0, y: 0, z: 0, yaw: 0, inM: null };
 
   // Oggetti riutilizzati per zero allocazioni nel ciclo
   const _giocD = {
@@ -680,14 +680,15 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     if (!rete.connesso) return;
     const now = performance.now();
 
-    // 1. Invii periodici
+    // 1. Invii periodici (invio immediato se cambia il mezzo guidato!)
     const p = L.pos ? L.pos() : L.io;
-    const fermo = Math.hypot((p.x || 0) - ulPos.x, (p.z || 0) - ulPos.z) < 0.05 && Math.abs((L.io?.yaw || 0) - ulPos.yaw) < 0.03;
-    const periodoG = fermo ? 1.0 : (1 / 15);
+    const cambioMezzo = (L.io?.in || null) !== ulPos.inM;
+    const fermo = !cambioMezzo && Math.hypot((p.x || 0) - ulPos.x, (p.z || 0) - ulPos.z) < 0.05 && Math.abs((L.io?.yaw || 0) - ulPos.yaw) < 0.03;
+    const periodoG = cambioMezzo ? 0 : (fermo ? 1.0 : (1 / 15));
     tInvGioc += dt;
     if (tInvGioc >= periodoG) {
       tInvGioc = 0;
-      ulPos.x = p.x || 0; ulPos.y = p.y || 0; ulPos.z = p.z || 0; ulPos.yaw = L.io?.yaw || 0;
+      ulPos.x = p.x || 0; ulPos.y = p.y || 0; ulPos.z = p.z || 0; ulPos.yaw = L.io?.yaw || 0; ulPos.inM = L.io?.in || null;
       inviaMioStato();
     }
 
@@ -754,6 +755,27 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
         const clip = POSE[a.posa] || 'fermo';
         const rg = L.F.riga(tipoP, clip, a.fase || 0);
         strato.push([tipoP, a.x, a.y, a.z, a.yaw, rg, a.col, 1, 0, 0, a, 0]);
+      }
+
+      // Treno guidato remoto sul binario giusto
+      if (a.hasPos && a.inTreno && stessoSpazio) {
+        if (!a.trenoMesh) {
+          const tg = new THREE.Group();
+          const matR = new THREE.MeshStandardMaterial({ color: 0xc4101f, roughness: 0.35, metalness: 0.3 });
+          const matV = new THREE.MeshStandardMaterial({ color: 0x1a2632, roughness: 0.15, metalness: 0.6 });
+          const cassa = new THREE.Mesh(new THREE.BoxGeometry(36, 3.6, 3.0), matR);
+          cassa.position.y = 2.2;
+          const fascia = new THREE.Mesh(new THREE.BoxGeometry(34, 1.1, 3.06), matV);
+          fascia.position.y = 2.6;
+          tg.add(cassa, fascia);
+          grpMulti.add(tg);
+          a.trenoMesh = tg;
+        }
+        a.trenoMesh.visible = true;
+        a.trenoMesh.position.set(a.x, a.y, a.z);
+        a.trenoMesh.rotation.y = a.yaw;
+      } else if (a.trenoMesh) {
+        a.trenoMesh.visible = false;
       }
     }
 
