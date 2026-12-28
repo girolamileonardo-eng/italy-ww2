@@ -160,7 +160,7 @@ function patch(b,f,x,y,rx,ry,r,stone,holes){
  for(let i=0;i<n;i++){const a=i*TAU/n,k=.60+r()*.40;edge.push([x+Math.cos(a)*rx*k,Math.max(.03,y+Math.sin(a)*ry*k)]);}
  for(let i=0;i<n;i++)wallTri(b,f,1,stone,[[x,y],edge[i],edge[(i+1)%n]],.006);
 }
-function roofTuscia(b,w,d,H,rise,k,c,variant){
+function roofTuscia(b,w,d,H,rise,k,c,variant,chimney=true){
  // Eave sul prolungamento esatto della falda: timpani coincidono con la superficie del tetto.
  const frontGable=variant%3===2,X=w/2,Z=d/2,ox=.035,oz=.23;
  const roofC=['#9d5a40','#a46d4b','#8c513d','#a66b52'][variant%4];
@@ -179,8 +179,8 @@ function roofTuscia(b,w,d,H,rise,k,c,variant){
  }
  if(b.q>0){const F=faces(w,d)[0];b.fb(1,'#a3947d',F,0,H-.09,.055,w,.16,.14);b.beam(4,COPPER,[X-.17,H-.03,Z+.10],[X-.17,.27,Z+.10],.038,.038,[4,6,8][b.q]);}
  const cx=-w*.26,cz=-d*.19,cy=H+rise*.78;
- b.box(1,'#aa8e6e',cx,cy+.28,cz,.48,1.0,.48,0,0,0,.4,.7);
- b.box(2,roofC,cx,cy+.84,cz,.68,.12,.65);
+ if(chimney)b.box(1,'#aa8e6e',cx,cy+.28,cz,.48,1.0,.48,0,0,0,.4,.7);
+ if(chimney)b.box(2,roofC,cx,cy+.84,cz,.68,.12,.65);
 }
 const CASE=[
  // w,d,piani,tipo,tinta,tufo,persiana,altezza falda
@@ -276,7 +276,119 @@ function nobile(b,w,d,H){
  }
 }
 
+
+function arcoVicolo(q,name){
+ const b=new Build(q),R=1.75,S=2.27,H=4.75,w=5.45,d=4.8,X=w/2,Z=d/2,n=[8,14,24][b.q],c='#ac8860';
+ // Le due spalle e la volta, larghezza interna 3,50 m: nessuna faccia chiude il varco.
+ b.box(1,c,-(R+X)/2,H/2,0,X-R,H,d,0,0,0,.7,2);
+ b.box(1,c,(R+X)/2,H/2,0,X-R,H,d,0,0,0,.7,2);
+ for(const sign of [-1,1]){
+  const z=sign*Z,point=(x,y)=>[sign*x,y,z];
+  for(let j=0;j<n;j++){
+   const A=Math.PI-j*Math.PI/n,B=Math.PI-(j+1)*Math.PI/n,xa=R*Math.cos(A),xb=R*Math.cos(B),ya=S+R*Math.sin(A),yb=S+R*Math.sin(B);
+   qp(b,1,c,[point(xa,ya),point(xb,yb),point(xb,H),point(xa,H)],[stoneUV(xa,ya),stoneUV(xb,yb),stoneUV(xb,H),stoneUV(xa,H)],true);
+  }
+  const a=(t,r)=>[sign*Math.cos(t)*r,S+Math.sin(t)*r,z+sign*.055];
+  for(let j=0;j<n;j++){const A=j*Math.PI/n,B=(j+1)*Math.PI/n;b.quad(4,j===Math.floor(n/2)?'#a69b88':PEP,a(A,R+.27),a(B,R+.27),a(B,R),a(A,R));}
+  for(const s of [-1,1])b.box(4,PEP,s*(R+.135),S/2,z+sign*.025,.27,S,.13);
+ }
+ // Intradosso a botte: normali orientate verso il passaggio.
+ for(let j=0;j<n;j++){const A=j*Math.PI/n,B=(j+1)*Math.PI/n,p=(t,z)=>[R*Math.cos(t),S+R*Math.sin(t),z];
+  qp(b,1,'#94826c',[p(A,Z),p(B,Z),p(B,-Z),p(A,-Z)],[[j/n*2,0],[(j+1)/n*2,0],[(j+1)/n*2,d/2.5],[j/n*2,d/2.5]]);
+ }
+ b.box(1,'#ad987f',0,H+.05,0,w,.10,d);
+ // Manto superiore poco spiovente, nessuna fessura sul timpano.
+ roofTuscia(b,w,d,H+.10,.85,1,c,1,false);
+ return b.finish(name);
+}
+function anello(b,k,c,ri,ro,y0,y1,n){
+ const p=(r,y,a)=>[r*Math.sin(a),y,r*Math.cos(a)];
+ for(let j=0;j<n;j++){const A=j*TAU/n,B=(j+1)*TAU/n;
+  b.quad(k,c,p(ro,y0,A),p(ro,y0,B),p(ro,y1,B),p(ro,y1,A),ro*.7,(y1-y0)*2);
+  b.quad(k,c,p(ri,y0,B),p(ri,y0,A),p(ri,y1,A),p(ri,y1,B),ri*.7,(y1-y0)*2);
+  b.quad(k,c,p(ro,y1,A),p(ro,y1,B),p(ri,y1,B),p(ri,y1,A)); // superficie superiore
+ }
+}
+function fontana(q,name){
+ const b=new Build(q),n=[6,12,16][b.q];
+ b.cyl(4,'#817a6e',0,.12,0,1.76,1.90,.24,n);b.cyl(4,'#a09a8b',0,.26,0,1.65,1.73,.18,n);
+ anello(b,4,'#92897b',1.40,1.63,.32,.78,n);
+ anello(b,4,'#9b9485',1.37,1.68,.78,.91,n);
+ b.cyl(4,'#829b93',0,.61,0,1.39,1.39,.025,n);
+ // Pilastro ottagonale modanato e una tazza superiore.
+ b.cyl(4,'#878073',0,.85,0,.43,.63,.36,8);
+ b.cyl(4,'#a69b89',0,1.30,0,.27,.39,.66,8);
+ b.cyl(4,'#a39a86',0,1.66,0,.48,.30,.15,8);
+ b.cyl(4,'#8e887a',0,1.81,0,.67,.40,.19,n);
+ anello(b,4,'#a59b8c',.56,.68,1.87,2.01,n);
+ b.cyl(4,'#819c94',0,1.91,0,.55,.55,.025,n);
+ b.cyl(4,'#938879',0,2.08,0,.09,.19,.32,8);
+ b.sphere(4,'#9b9180',0,2.28,0,.12,.13,.12,0,0,0,[6,8,12][b.q],4);
+ // Getti statici sottili, discreti; l'animazione compete al gioco.
+ if(b.q>0)for(let j=0;j<4;j++){const a=j*Math.PI/2,A=[Math.sin(a)*.56,1.90,Math.cos(a)*.56],B=[Math.sin(a)*.89,.63,Math.cos(a)*.89];b.beam(4,'#9fb5ac',A,B,.018,.012,[5,6,8][b.q]);}
+ return b.finish(name);
+}
+function pozzo(q,name){
+ const b=new Build(q),n=[8,14,24][b.q];
+ b.cyl(1,'#998c79',0,.11,0,1.0,1.10,.22,n);
+ anello(b,1,'#a48c6c',.66,.94,.22,1.02,n);anello(b,4,'#a39887',.61,1.0,1.02,1.18,n);
+ b.cyl(4,'#44483e',0,.26,0,.65,.65,.02,n);
+ for(const s of [-1,1]){b.beam(4,IRON,[s*.83,1.17,0],[s*.88,2.48,0],.04,.035,[5,6,8][b.q]);b.beam(4,IRON,[s*.88,2.48,0],[0,2.88,0],.045,.04,[5,6,8][b.q]);}
+ b.beam(4,IRON,[-.84,2.45,0],[.84,2.45,0],.045,.045,[5,6,8][b.q]);
+ b.cyl(3,'#816c53',0,2.45,0,.17,.17,.39,8,0,0,Math.PI/2);
+ if(b.q>0){b.beam(4,'#86795f',[0,2.31,.04],[0,1.28,.04],.012,.012,4);b.cyl(3,'#8c7355',0,1.14,.04,.16,.12,.29,8);}
+ return b.finish(name);
+}
+function panchina(q,name){
+ const b=new Build(q);
+ for(const x of [-.69,.69]){
+  b.box(4,'#8c8375',x,.115,0,.40,.23,.55);
+  b.box(4,'#9f9380',x,.32,0,.26,.26,.38);
+  b.box(4,'#968c7a',x,.47,0,.39,.13,.47);
+ }
+ b.box(4,'#a79c8a',0,.59,0,1.98,.17,.52);
+ if(b.q>0){b.box(4,'#b0a490',0,.68,0,1.92,.025,.48);for(const x of [-.69,.69])b.box(4,'#817a6c',x,.25,.19,.27,.11,.022);}
+ return b.finish(name);
+}
+function lampione(q,name){
+ const b=new Build(q),n=[6,10,16][b.q],dark='#494b46';
+ b.cyl(4,'#888171',0,.08,0,.25,.28,.16,n);
+ b.cyl(4,dark,0,.40,0,.105,.17,.53,n);b.cyl(4,'#626057',0,.68,0,.10,.135,.12,n);
+ b.cyl(4,dark,0,1.88,0,b.q===0?.065:.036,b.q===0?.095:.065,2.35,n);
+ b.cyl(4,'#626057',0,3.06,0,.11,.04,.15,n);
+ b.cyl(4,'#4e4e45',0,3.17,0,.16,.11,.12,6);
+ b.cyl(4,'#b6b09b',0,3.39,0,.22,.14,.36,6);
+ b.cyl(4,dark,0,3.65,0,.055,.285,.20,6);
+ b.sphere(4,'#55564d',0,3.80,0,.055,.075,.055,0,0,0,6,4);
+ if(b.q>0)for(let j=0;j<6;j++){const a=j*TAU/6;b.beam(4,dark,[.14*Math.sin(a),3.21,.14*Math.cos(a)],[.22*Math.sin(a),3.57,.22*Math.cos(a)],.016,.016,5);}
+ return b.finish(name);
+}
+function gerani(q,name){
+ const b=new Build(q),n=[8,12,18][b.q],r=rand(5521);
+ b.cyl(0,'#9f674d',0,.23,0,.31,.205,.46,n);
+ anello(b,0,'#b17b60',.263,.335,.39,.48,n);
+ b.cyl(4,'#625442',0,.42,0,.26,.26,.025,n);
+ const count=[5,12,22][b.q];
+ for(let i=0;i<count;i++){
+  const a=i*2.39996,rr=.26*Math.sqrt((i+.5)/count),x=rr*Math.sin(a),z=rr*Math.cos(a),y=.52+r()*.22;
+  const X=x*1.35,Z=z*1.35;
+  b.beam(4,'#586747',[x,.44,z],[X,y,Z],.009,.007,3);
+  const leaf=['#637151','#526648','#697452'][i%3];
+  // Foglie lobate, gruppi piccoli, gerani di tonalita' polverosa.
+  b.sphere(4,leaf,X,y-.04,Z,.09,.024,.075,0,a,.13,[4,6,8][b.q],3);
+  if(i%2===0){const color=['#a76159','#b77b74','#985e56'][i%3];b.sphere(4,color,X,y+.055,Z,.079,.049,.079,0,0,0,[5,7,9][b.q],3);
+   if(b.q===2)for(let j=0;j<3;j++){const t=j*TAU/3;b.sphere(4,color,X+Math.sin(t)*.052,y+.075,Z+Math.cos(t)*.052,.035,.021,.036,0,0,0,5,3);}}
+ }
+ return b.finish(name);
+}
+
 export const MODELLI={
+ arco_vicolo:entry('arco_vicolo',arcoVicolo,5.52,5.40,5.80),
+ fontana_peperino:entry('fontana_peperino',fontana,3.8,3.8,2.41),
+ pozzo:entry('pozzo',pozzo,2.2,2.2,2.92),
+ panchina_peperino:entry('panchina_peperino',panchina,1.98,.55,.69),
+ lampione_ghisa:entry('lampione_ghisa',lampione,.56,.57,3.88),
+ vaso_gerani:entry('vaso_gerani',gerani,.75,.79,.83),
  casa_mista_a:entry('casa_mista_a',(q,n)=>casa(q,n,7,[7.8,8.8,2,1,'#c7b38f','#b1875b','#57634d',1.45],'mista'),7.87,9.40,8.03),
  casa_mista_b:entry('casa_mista_b',(q,n)=>casa(q,n,8,[10.4,9.6,3,1,'#c4a59a','#a98159','#64513c',1.74],'mista'),10.59,10.07,11.26),
  casa_profferlo:entry('casa_profferlo',(q,n)=>casa(q,n,9,[9.2,8.6,2,1,'#ab865a','#b28e62','#59614d',1.6],'profferlo'),9.28,10.34,8.15),
