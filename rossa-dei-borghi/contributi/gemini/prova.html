@@ -4,7 +4,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 // CAMBIA QUI: i tuoi file e il limite di triangoli in alta, media, leggera
-const FILE=[['./mezzi.js',[25000,8000,1500]]];
+const FILE=[['./barche.js',[25000,8000,1500]]];
 import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const R=new THREE.WebGLRenderer({antialias:true});R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0xcfe0ee);const C=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,2000);C.position.set(0,18,60);const O=new OrbitControls(C,R.domElement);
