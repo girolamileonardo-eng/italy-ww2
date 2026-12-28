@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova soccorsi — La Rossa dei Borghi</title>
+<style>
+  :root{--bg:#14171c;--pannello:#1e232c;--bordo:#39424f;--testo:#eef1f5;--mutato:#a7b0bd;
+        --rosso:#c8102e;--arancio:#e8762c;--giallo:#f2c230;--blu:#2b6fd4;--verde:#3d9e63}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--testo);
+            font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--pannello);
+         border-bottom:3px solid var(--rosso);flex-wrap:wrap}
+  header h1{font-size:19px;margin:0;letter-spacing:.02em}
+  header h1 .r{color:#ff5a6e} header h1 .g{color:var(--giallo)}
+  .schede{display:flex;gap:8px;margin-left:auto}
+  button{background:#2a313d;color:var(--testo);border:1px solid var(--bordo);border-radius:8px;
+         padding:7px 13px;font:inherit;cursor:pointer}
+  button:hover{background:#343d4c}
+  button.attivo{background:var(--rosso);border-color:#e0455c;font-weight:600}
+  button.blu.attivo{background:var(--blu);border-color:#5b93e6}
+  main{height:calc(100% - 58px)}
+  .scheda{display:none;height:100%}
+  .scheda.attiva{display:flex}
+  /* ---- scheda 1: modelli ---- */
+  #lato{width:300px;min-width:260px;background:var(--pannello);border-right:1px solid var(--bordo);
+        padding:12px;overflow-y:auto}
+  #lato h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--mutato);margin:14px 0 7px}
+  #lato h2:first-child{margin-top:0}
+  #elenco{display:flex;flex-direction:column;gap:5px}
+  #elenco button{text-align:left;text-transform:capitalize}
+  .riga{display:flex;gap:6px;flex-wrap:wrap}
+  .riga button{flex:1}
+  #pezzi{display:flex;flex-direction:column;gap:5px}
+  #pezzi button{text-align:left;font-size:13.5px}
+  #pezzi button.aperto{border-color:var(--verde);color:#9fe3bb}
+  #info{background:#171b21;border:1px solid var(--bordo);border-radius:8px;padding:9px 11px;
+        font-size:13.5px;white-space:pre-line}
+  #vista{flex:1;position:relative;min-width:0}
+  #vista canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  #vista canvas:active{cursor:grabbing}
+  #aiuto{position:absolute;left:12px;bottom:10px;background:rgba(10,12,16,.72);padding:6px 10px;
+         border-radius:8px;font-size:13px;color:var(--mutato);pointer-events:none}
+  #nomeModello{position:absolute;left:12px;top:10px;font-size:22px;font-weight:700;
+               text-transform:capitalize;text-shadow:0 2px 6px #000;pointer-events:none}
+  /* ---- scheda 2: mappa ---- */
+  #mappaWrap{flex:1;position:relative;min-width:0;background:#20261e}
+  #mappa{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+  #lato2{width:320px;min-width:280px;background:var(--pannello);border-left:1px solid var(--bordo);
+         padding:12px;overflow-y:auto}
+  #lato2 h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--mutato);margin:14px 0 7px}
+  #lato2 h2:first-child{margin-top:0}
+  select{background:#2a313d;color:var(--testo);border:1px solid var(--bordo);border-radius:8px;
+         padding:7px;width:100%;font:inherit}
+  #radio{background:#101216;border:1px solid var(--bordo);border-radius:8px;padding:9px 11px;
+         height:230px;overflow-y:auto;font-size:13px}
+  #radio div{margin:0 0 6px}
+  #radio .ora{color:var(--giallo);font-variant-numeric:tabular-nums}
+  #radio .vf{color:#ff8b99} #radio .san{color:#8fc3ff}
+  #stato{font-size:13px;white-space:pre-line;background:#171b21;border:1px solid var(--bordo);
+         border-radius:8px;padding:9px 11px}
+  .nota{color:var(--mutato);font-size:13px}
+  @media (max-width:760px){
+    .scheda.attiva{flex-direction:column}
+    #lato,#lato2{width:100%;max-height:42%}
+    main{height:calc(100% - 96px)}
+  }
+</style>
+
+<header>
+  <h1><span class="r">SOCCORSI</span> <span class="g">118 · 115</span> — prova</h1>
+  <div class="schede">
+    <button id="tab1" class="attivo">1 · Modelli 3D</button>
+    <button id="tab2">2 · Mappa incidenti</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ SCHEDA 1 ============ -->
+  <section id="scheda1" class="scheda attiva">
+    <aside id="lato">
+      <h2>Modello</h2>
+      <div id="elenco"></div>
+      <h2>Qualità</h2>
+      <div class="riga" id="qualita">
+        <button data-q="alta" class="attivo">Alta</button>
+        <button data-q="media">Media</button>
+        <button data-q="leggera">Leggera</button>
+      </div>
+      <h2>Apri / chiudi</h2>
+      <div class="riga">
+        <button id="apriTutto">Apri tutto</button>
+        <button id="chiudiTutto">Chiudi tutto</button>
+      </div>
+      <div id="pezzi" style="margin-top:6px"></div>
+      <h2>Dati</h2>
+      <div id="info">Caricamento…</div>
+      <p class="nota">Accanto al modello c'è una persona alta <b>1,75 m</b> per la scala.
+         I lampeggianti si accendono dal loro pulsante.</p>
+    </aside>
+    <div id="vista">
+      <div id="nomeModello"></div>
+      <div id="aiuto">Trascina: gira · rotella / pizzica: zoom · tasto destro: sposta</div>
+    </div>
+  </section>
+
+  <!-- ============ SCHEDA 2 ============ -->
+  <section id="scheda2" class="scheda">
+    <div id="mappaWrap"><canvas id="mappa"></canvas></div>
+    <aside id="lato2">
+      <h2>Gravità incidente (tasti 1–4)</h2>
+      <div class="riga" id="gravita">
+        <button data-g="1">1 · ferito</button>
+        <button data-g="2" class="attivo">2 · grave</button>
+        <button data-g="3">3 · fuoco</button>
+        <button data-g="4">4 · disastro</button>
+      </div>
+      <h2>Tipo</h2>
+      <select id="tipo">
+        <option value="scontro">Scontro</option>
+        <option value="ribaltamento">Ribaltamento</option>
+        <option value="investimento">Investimento</option>
+        <option value="incendio">Incendio</option>
+        <option value="esplosione">Esplosione</option>
+        <option value="crollo">Crollo</option>
+        <option value="aereo">Aereo</option>
+        <option value="treno">Treno</option>
+        <option value="annegamento">Annegamento</option>
+        <option value="sparatoria">Sparatoria</option>
+      </select>
+      <h2>Velocità simulazione</h2>
+      <div class="riga" id="velocita">
+        <button data-v="1" class="blu attivo">1×</button>
+        <button data-v="4" class="blu">4×</button>
+        <button data-v="12" class="blu">12×</button>
+      </div>
+      <p class="nota"><b>Clicca sulla mappa</b> per creare un incidente nel punto scelto.
+         I mezzi partono da ospedale, postazione 118 e caserma, arrivano sulle strade,
+         lavorano e rientrano nei loro posti. I suoni partono al primo clic.</p>
+      <h2>Radio</h2>
+      <div id="radio"></div>
+      <h2>Mezzi</h2>
+      <div id="stato">—</div>
+    </aside>
+  </section>
+</main>
+
+<script type="importmap">
+{"imports":{"three":"../../lib/three/three.module.min.js","three/addons/":"../../lib/three/addons/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { creaSoccorsi } from './soccorsi.js';
+import { creaSuoniSoccorsi } from './soccorsi-suoni.js';
+
+/* Modelli: import dinamico, elenco sempre da Object.keys(MODELLI) così la
+   pagina include da sola ogni modello nuovo. ?modelli=<file> per provare
+   una copia di lavoro (es. ?modelli=soccorsi-modelli.tmp3.js). */
+const Q = new URLSearchParams(location.search);
+let MODELLI = {};
+try {
+  ({ MODELLI } = await import('./' + (Q.get('modelli') || 'soccorsi-modelli.js')));
+} catch (e) {
+  document.getElementById('info').textContent = 'Modelli non caricati: ' + e.message;
+}
+const $ = id => document.getElementById(id);
+const nomi = Object.keys(MODELLI);
+
+/* ================= SCHEDA 1: modelli 3D ================= */
+const vista = $('vista');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+vista.append(renderer.domElement);
+
+const scena = new THREE.Scene();
+scena.background = new THREE.Color(0x9db8d6);
+scena.fog = new THREE.Fog(0x9db8d6, 90, 320);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 600);
+scena.add(new THREE.HemisphereLight(0xdfeaff, 0x6d6250, 1.15));
+const sole = new THREE.DirectionalLight(0xfff1da, 2.6);
+sole.position.set(28, 42, 20);
+sole.castShadow = true;
+sole.shadow.mapSize.set(2048, 2048);
+sole.shadow.camera.left = sole.shadow.camera.bottom = -45;
+sole.shadow.camera.right = sole.shadow.camera.top = 45;
+sole.shadow.camera.far = 140;
+sole.shadow.bias = -0.0004;
+scena.add(sole);
+const suolo = new THREE.Mesh(
+  new THREE.CircleGeometry(160, 48).rotateX(-Math.PI / 2),
+  new THREE.MeshStandardMaterial({ color: 0x8b8f8a, roughness: 0.95 }));
+suolo.receiveShadow = true;
+scena.add(suolo);
+const griglia = new THREE.GridHelper(120, 120, 0x666c66, 0x7c827c);
+griglia.position.y = 0.01;
+griglia.material.transparent = true; griglia.material.opacity = 0.35;
+scena.add(griglia);
+
+/* Persona di scala: 1,75 m esatti, con tacche ogni 25 cm */
+function personaScala() {
+  const g = new THREE.Group();
+  const pelle = new THREE.MeshStandardMaterial({ color: 0xd9a37e, roughness: 0.8 });
+  const maglia = new THREE.MeshStandardMaterial({ color: 0x31517d, roughness: 0.85 });
+  const pantaloni = new THREE.MeshStandardMaterial({ color: 0x3a3f47, roughness: 0.9 });
+  const aggiungi = (geo, mat, x, y, z) => {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+    m.castShadow = true; g.add(m); return m;
+  };
+  aggiungi(new THREE.CapsuleGeometry(0.075, 0.62, 4, 10), pantaloni, -0.10, 0.45, 0); // gamba sx
+  aggiungi(new THREE.CapsuleGeometry(0.075, 0.62, 4, 10), pantaloni,  0.10, 0.45, 0); // gamba dx
+  aggiungi(new THREE.CapsuleGeometry(0.17, 0.42, 6, 14), maglia, 0, 1.12, 0);          // busto
+  aggiungi(new THREE.CapsuleGeometry(0.055, 0.52, 4, 10), maglia, -0.27, 1.08, 0)
+    .rotation.z = 0.10;                                                                // braccio sx
+  aggiungi(new THREE.CapsuleGeometry(0.055, 0.52, 4, 10), maglia,  0.27, 1.08, 0)
+    .rotation.z = -0.10;                                                               // braccio dx
+  aggiungi(new THREE.SphereGeometry(0.115, 20, 16), pelle, 0, 1.635, 0);               // testa: cima a 1,75
+  const asta = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.75, 8),
+    new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.5 }));
+  asta.position.set(0.48, 0.875, 0); g.add(asta);
+  for (let i = 0; i <= 7; i++) {
+    const tacca = new THREE.Mesh(new THREE.BoxGeometry(i % 2 ? 0.09 : 0.16, 0.014, 0.014),
+      asta.material);
+    tacca.position.set(0.48, i * 0.25, 0); g.add(tacca);
+  }
+  return g;
+}
+const persona = personaScala();
+scena.add(persona);
+
+/* Orbita propria: trascina gira, rotella/pizzica zoom, destro sposta */
+const orb = { theta: 0.75, phi: 1.12, dist: 14, cx: 0, cy: 1.2, cz: 0 };
+function aggiornaCamera() {
+  const sp = Math.sin(orb.phi);
+  camera.position.set(
+    orb.cx + orb.dist * sp * Math.sin(orb.theta),
+    orb.cy + orb.dist * Math.cos(orb.phi),
+    orb.cz + orb.dist * sp * Math.cos(orb.theta));
+  camera.lookAt(orb.cx, orb.cy, orb.cz);
+}
+{
+  const el = renderer.domElement, punti = new Map();
+  let ultimo = null, pinch = 0;
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('pointerdown', e => {
+    el.setPointerCapture(e.pointerId);
+    punti.set(e.pointerId, [e.clientX, e.clientY]);
+    ultimo = { x: e.clientX, y: e.clientY, tasto: e.button };
+  });
+  el.addEventListener('pointermove', e => {
+    if (!punti.has(e.pointerId)) return;
+    punti.set(e.pointerId, [e.clientX, e.clientY]);
+    if (punti.size === 2) {
+      const [a, b] = [...punti.values()];
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) orb.dist = THREE.MathUtils.clamp(orb.dist * pinch / d, 1.2, 220);
+      pinch = d; return;
+    }
+    if (!ultimo) return;
+    const dx = e.clientX - ultimo.x, dy = e.clientY - ultimo.y;
+    ultimo.x = e.clientX; ultimo.y = e.clientY;
+    if (ultimo.tasto === 2 || e.shiftKey) {
+      const s = orb.dist * 0.0016, c = Math.cos(orb.theta), sn = Math.sin(orb.theta);
+      orb.cx -= (dx * c) * s; orb.cz += (dx * sn) * s;
+      orb.cy = Math.max(0.1, orb.cy + dy * s);
+    } else {
+      orb.theta -= dx * 0.006;
+      orb.phi = THREE.MathUtils.clamp(orb.phi - dy * 0.006, 0.08, 1.52);
+    }
+  });
+  const fine = e => { punti.delete(e.pointerId); pinch = 0; if (!punti.size) ultimo = null; };
+  el.addEventListener('pointerup', fine);
+  el.addEventListener('pointercancel', fine);
+  el.addEventListener('wheel', e => {
+    e.preventDefault();
+    orb.dist = THREE.MathUtils.clamp(orb.dist * Math.exp(e.deltaY * 0.0012), 1.2, 220);
+  }, { passive: false });
+}
+
+/* Pezzi apribili: userData.apri(t) se c'è, altrimenti animazione dal nome */
+const RE_PEZzi = /^(porta|battente|serranda|portone|sbarra|ralla|scala|cestello|cannone|rotore|lampeggiante)/;
+let modelloCorrente = null, nomeCorrente = '', qualitaCorrente = 'alta';
+let animati = [];   // {obj, nome, tipo, t, target, pos0, rot0, materiali}
+let lampeggiantiAccesi = false;
+
+function classificaPezzo(obj) {
+  const n = obj.name;
+  if (typeof obj.userData?.apri === 'function') return 'apri';
+  if (n.startsWith('lampeggiante')) return 'lampeggiante';
+  if (n.startsWith('rotore')) return 'rotore';
+  if (n === 'porta_scorrevole' || n === 'porta_ps') return 'scorrevole';
+  if (n.startsWith('porta') || n.startsWith('battente')) return 'cerniera';
+  if (n === 'ralla' || n === 'cannone') return 'ruotaY';
+  if (n.startsWith('scala')) return 'scala';
+  if (n === 'cestello') return 'cestello';
+  if (n === 'sbarra') return 'sbarra';
+  return null;
+}
+function raccogliPezzi(gruppo) {
+  const trovati = [];
+  gruppo.traverse(o => {
+    if (o !== gruppo && o.name && RE_PEZzi.test(o.name) && classificaPezzo(o))
+      trovati.push(o);
+  });
+  // niente doppioni annidati: tieni solo il più esterno per nome
+  return trovati.filter(o => !trovati.some(a => a !== o && a.name === o.name &&
+    (() => { let p = o.parent; while (p) { if (p === a) return true; p = p.parent; } return false; })()));
+}
+function preparaAnimazione(obj) {
+  const tipo = classificaPezzo(obj);
+  const materiali = [];
+  if (tipo === 'lampeggiante') obj.traverse(m => {
+    if (m.isMesh) (Array.isArray(m.material) ? m.material : [m.material]).forEach(mat => {
+      if (mat && 'emissive' in mat && !materiali.includes(mat)) {
+        materiali.push({ mat, emissive: mat.emissive.getHex(), intensita: mat.emissiveIntensity ?? 1 });
+      }
+    });
+  });
+  return { obj, nome: obj.name, tipo, t: 0, target: 0,
+           pos0: obj.position.clone(), rot0: obj.rotation.clone(), materiali };
+}
+function applicaAnimazione(a) {
+  const { obj, tipo, t } = a, e = t * t * (3 - 2 * t); // dolce
+  if (tipo === 'apri') { try { obj.userData.apri(e); } catch (_) {} }
+  else if (tipo === 'cerniera') {
+    const lato = /(_sx|_as|_ps|_sinistro)/.test(a.nome) ? -1 : 1;
+    const angolo = a.nome.startsWith('battente') ? 2.0 : 1.15;
+    obj.rotation.y = a.rot0.y + lato * angolo * e;
+  }
+  else if (tipo === 'scorrevole') {
+    obj.position.set(a.pos0.x - 1.12 * e, a.pos0.y, a.pos0.z + Math.sign(a.pos0.z || 1) * 0.07 * e);
+  }
+  else if (tipo === 'ruotaY') obj.rotation.y = a.rot0.y + 0.85 * e;
+  else if (tipo === 'scala') {
+    const n = +(a.nome.split('_')[1] || 1);
+    obj.position.set(a.pos0.x - 0.55 * n * e, a.pos0.y + 0.34 * n * e, a.pos0.z);
+    obj.rotation.z = a.rot0.z + 0.16 * e;
+  }
+  else if (tipo === 'cestello') obj.position.y = a.pos0.y + 2.2 * e;
+  else if (tipo === 'sbarra') obj.rotation.z = a.rot0.z + 1.35 * e;
+  // rotore e lampeggiante: gestiti nel giro di rendering
+}
+function contaTriangoli(gruppo) {
+  let tri = 0, mesh = 0;
+  gruppo.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    mesh++;
+    const g = o.geometry;
+    tri += (g.index ? g.index.count : (g.attributes.position?.count || 0)) / 3;
+    if (o.isInstancedMesh) tri += 0; // conteggio per istanza già incluso una volta
+  });
+  return { tri: Math.round(tri), mesh };
+}
+
+function mostraModello(nome) {
+  nomeCorrente = nome;
+  if (modelloCorrente) {
+    scena.remove(modelloCorrente);
+    modelloCorrente.traverse(o => { if (o.isMesh) o.geometry?.dispose?.(); });
+  }
+  animati = []; lampeggiantiAccesi = false;
+  const def = MODELLI[nome];
+  let gruppo;
+  try { gruppo = def.crea(qualitaCorrente); }
+  catch (e) { $('info').textContent = 'Errore creando ' + nome + ': ' + e.message; return; }
+  gruppo.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  modelloCorrente = gruppo;
+  scena.add(gruppo);
+
+  const bb = new THREE.Box3().setFromObject(gruppo);
+  const dim = bb.getSize(new THREE.Vector3()), centro = bb.getCenter(new THREE.Vector3());
+  persona.position.set(bb.max.x + 0.9, 0, bb.max.z - 0.4);
+  orb.cx = centro.x; orb.cz = centro.z;
+  orb.cy = Math.max(0.7, dim.y * 0.42);
+  orb.dist = THREE.MathUtils.clamp(Math.max(dim.x, dim.y, dim.z) * 1.55, 3.2, 190);
+  orb.theta = 0.75; orb.phi = dim.y > 8 ? 1.18 : 1.08;
+
+  const { tri, mesh } = contaTriangoli(gruppo);
+  const righe = [
+    `Misure vere: ${dim.x.toFixed(2)} × ${dim.z.toFixed(2)} m, alto ${dim.y.toFixed(2)} m`,
+    def.lunghezza || def.profondita
+      ? `Dichiarate: ${def.lunghezza ?? def.profondita} m × ${def.larghezza} m, alto ${def.altezza} m` : '',
+    `Triangoli (${qualitaCorrente}): ${tri.toLocaleString('it')} · mesh: ${mesh}`,
+    def.posti ? `Posti mezzi: ${def.posti.length} · uscita (${def.uscita.x}, ${def.uscita.z})` +
+                (def.risveglio ? ` · risveglio (${def.risveglio.x}, ${def.risveglio.z})` : '') : '',
+  ].filter(Boolean);
+  $('info').textContent = righe.join('\n');
+  $('nomeModello').textContent = nome.replaceAll('_', ' ');
+
+  /* pulsanti pezzi */
+  const box = $('pezzi'); box.innerHTML = '';
+  animati = raccogliPezzi(gruppo).map(preparaAnimazione);
+  if (!animati.length) box.innerHTML = '<p class="nota">Nessun pezzo apribile in questo modello.</p>';
+  for (const a of animati) {
+    const b = document.createElement('button');
+    const etichetta = a.tipo === 'lampeggiante' ? 'Accendi ' : a.tipo === 'rotore' ? 'Gira ' : 'Apri ';
+    b.textContent = etichetta + a.nome.replaceAll('_', ' ');
+    b.onclick = () => {
+      a.target = a.target ? 0 : 1;
+      b.classList.toggle('aperto', !!a.target);
+      b.textContent = (a.target
+        ? (a.tipo === 'lampeggiante' ? 'Spegni ' : a.tipo === 'rotore' ? 'Ferma ' : 'Chiudi ')
+        : etichetta) + a.nome.replaceAll('_', ' ');
+    };
+    a.bottone = b;
+    box.append(b);
+  }
+  document.querySelectorAll('#elenco button').forEach(b =>
+    b.classList.toggle('attivo', b.dataset.nome === nome));
+}
+for (const nome of nomi) {
+  const b = document.createElement('button');
+  b.textContent = nome.replaceAll('_', ' ');
+  b.dataset.nome = nome;
+  b.onclick = () => mostraModello(nome);
+  $('elenco').append(b);
+}
+if (!nomi.length) $('elenco').innerHTML = '<p class="nota">Nessun modello esportato.</p>';
+document.querySelectorAll('#qualita button').forEach(b => b.onclick = () => {
+  qualitaCorrente = b.dataset.q;
+  document.querySelectorAll('#qualita button').forEach(x =>
+    x.classList.toggle('attivo', x === b));
+  if (nomeCorrente) mostraModello(nomeCorrente);
+});
+const impostaTutti = v => animati.forEach(a => {
+  if (a.tipo === 'lampeggiante' || a.tipo === 'rotore') return;
+  a.target = v; a.bottone?.classList.toggle('aperto', !!v);
+});
+$('apriTutto').onclick = () => impostaTutti(1);
+$('chiudiTutto').onclick = () => impostaTutti(0);
+if (nomi.length) mostraModello(nomi[0]);
+
+function ridimensionaVista() {
+  const w = vista.clientWidth || 2, h = vista.clientHeight || 2;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+
+/* ================= SCHEDA 2: mappa incidenti ================= */
+const MONDO = 420;                       // mondo da -420 a +420 m
+const PASSO = 100;                       // strade ogni 100 m
+const snap = v => Math.round(v / PASSO) * PASSO;
+const rete = {
+  percorso(x0, z0, x1, z1) {
+    const gx = snap(x0), gz = snap(z1);
+    const punti = [[x0, z0], [gx, z0], [gx, gz], [x1, gz], [x1, z1]];
+    return punti.filter((p, i) => !i || p[0] !== punti[i - 1][0] || p[1] !== punti[i - 1][1]);
+  },
+  libero: () => true,
+};
+const postiFila = (x, z, n, dx, yaw) =>
+  Array.from({ length: n }, (_, i) => ({ x: x + i * dx, z, yaw }));
+const sedi = [
+  { tipo: 'ospedale', nome: 'Ospedale', paese: 'Civita Castellana', x: -300, z: -200,
+    posti: postiFila(-322, -182, 4, 15, Math.PI / 2), uscita: { x: -300, z: -168, yaw: Math.PI / 2 } },
+  { tipo: '118', nome: 'Postazione 118', paese: 'Nepi', x: 0, z: 300,
+    posti: postiFila(-16, 282, 3, 16, -Math.PI / 2), uscita: { x: 0, z: 268, yaw: -Math.PI / 2 } },
+  { tipo: 'vf', nome: 'Caserma VF', paese: 'Castel Sant’Elia', x: 300, z: -200,
+    posti: postiFila(252, -182, 7, 16, Math.PI / 2), uscita: { x: 300, z: -168, yaw: Math.PI / 2 } },
+];
+const soccorsi = creaSoccorsi({ rete, sedi, seme: 20261228, paese: 'Civita Castellana' });
+const suoni = creaSuoniSoccorsi();
+suoni.collegaGesto();
+suoni.setListener(0, 0, 0);
+
+const VF = new Set(['aps', 'autobotte', 'autoscala', 'fuoristrada_vf', 'gruppo_faro']);
+const radio = $('radio');
+function logRadio(testo, classe = '') {
+  const t = Math.floor(soccorsi.tempo);
+  const ora = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+  const d = document.createElement('div');
+  d.innerHTML = `<span class="ora">${ora}</span> <span class="${classe}"></span>`;
+  d.lastChild.textContent = testo;
+  radio.append(d);
+  while (radio.children.length > 80) radio.firstChild.remove();
+  radio.scrollTop = radio.scrollHeight;
+}
+const unitaDi = id => soccorsi.unita().find(u => u.id === id);
+soccorsi.on('*', e => {
+  const u = e.unita != null ? unitaDi(e.unita) : null;
+  const classe = u && VF.has(u.tipo) ? 'vf' : 'san';
+  if (e.frase) logRadio(e.frase, classe);
+  else if (e.nome === 'chiamata') logRadio('📞 Chiamata al 112: incidente segnalato.', '');
+  else if (e.nome === 'spento') logRadio('🔥 Incendio spento, resta il fumo.', 'vf');
+  else if (e.nome === 'soccorso') logRadio('🩺 Ferito soccorso e caricato.', 'san');
+  if (!u) return;
+  if (e.nome === 'partenza') {
+    if (e.campana) { suoni.campana(u.x, u.z); suoni.portone(u.x, u.z); }
+    if (u.tipo === 'eliambulanza') suoni.elicottero(u.id, u.x, u.z);
+    else if (VF.has(u.tipo)) suoni.sirenaPompieri(u.id, u.x, u.z);
+    else suoni.sirenaAmbulanza(u.id, u.x, u.z);
+  }
+  if (e.nome === 'arrivo') {
+    suoni.fermaSirena(u.id);
+    if (VF.has(u.tipo)) { suoni.serranda(u.x, u.z); suoni.pompa(u.id, u.x, u.z); suoni.getto(u.id + 1000, u.x, u.z); }
+    else suoni.monitor(u.id, u.x, u.z);
+  }
+  if (e.nome === 'spento') { suoni.fermaGetto(u.id + 1000); }
+  if (e.nome === 'rientro') {
+    suoni.fermaSirena(u.id); suoni.fermaPompa(u.id); suoni.fermaGetto(u.id + 1000);
+    suoni.fermaMonitor(u.id); suoni.fermaElicottero(u.id);
+  }
+});
+
+let gravita = 2, velocitaSim = 1;
+const segnaAttivo = (contenitore, bottone) =>
+  contenitore.querySelectorAll('button').forEach(b => b.classList.toggle('attivo', b === bottone));
+document.querySelectorAll('#gravita button').forEach(b => b.onclick = () => {
+  gravita = +b.dataset.g; segnaAttivo($('gravita'), b);
+});
+document.querySelectorAll('#velocita button').forEach(b => b.onclick = () => {
+  velocitaSim = +b.dataset.v; segnaAttivo($('velocita'), b);
+});
+addEventListener('keydown', e => {
+  if (!$('scheda2').classList.contains('attiva')) return;
+  const g = ['1', '2', '3', '4'].indexOf(e.key);
+  if (g >= 0) document.querySelectorAll('#gravita button')[g].click();
+});
+
+const mappa = $('mappa'), ctx = mappa.getContext('2d');
+function mondoDaPixel(px, py) {
+  const r = mappa.getBoundingClientRect();
+  const s = Math.min(r.width, r.height) / (MONDO * 2);
+  return {
+    x: (px - r.left - r.width / 2) / s,
+    z: (py - r.top - r.height / 2) / s,
+  };
+}
+mappa.addEventListener('pointerdown', e => {
+  const { x, z } = mondoDaPixel(e.clientX, e.clientY);
+  if (Math.abs(x) > MONDO || Math.abs(z) > MONDO) return;
+  const tipo = $('tipo').value;
+  const base = { tipo, x, z, forza: gravita };
+  if (gravita === 1) Object.assign(base, { feriti: 1 });
+  if (gravita === 2) Object.assign(base, { feriti: 3, incastrati: tipo === 'scontro' ? 1 : 0 });
+  if (gravita === 3) Object.assign(base, { feriti: 3, fuoco: 1, tipo: tipo === 'scontro' ? 'incendio' : tipo });
+  if (gravita === 4) Object.assign(base, { feriti: 6, fuoco: 1, morti: 1,
+                                           tipo: ['aereo', 'treno', 'crollo', 'esplosione'].includes(tipo) ? tipo : 'aereo' });
+  if (tipo === 'sparatoria') Object.assign(base, { feriti: 2, fuoco: 0 });
+  soccorsi.evento(base);
+  logRadio(`⚠ Incidente gravità ${gravita} (${base.tipo}) a (${Math.round(x)}, ${Math.round(z)})`, '');
+});
+
+const COLORI_MEZZO = {
+  ambulanza: '#f4f6f8', automedica: '#ffd94d', eliambulanza: '#ffb03a',
+  aps: '#d7263d', autobotte: '#b3122a', autoscala: '#e0455c',
+  fuoristrada_vf: '#8f1020', gruppo_faro: '#f2c230',
+};
+function disegnaMappa(tempoMs) {
+  const dpr = Math.min(devicePixelRatio, 2);
+  const w = mappa.clientWidth, h = mappa.clientHeight;
+  if (!w || !h) return;
+  if (mappa.width !== w * dpr || mappa.height !== h * dpr) {
+    mappa.width = w * dpr; mappa.height = h * dpr;
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const s = Math.min(w, h) / (MONDO * 2);
+  const X = x => w / 2 + x * s, Z = z => h / 2 + z * s;
+  ctx.fillStyle = '#2a3324'; ctx.fillRect(0, 0, w, h);
+  /* isolati */
+  ctx.fillStyle = '#39412f';
+  for (let gx = -MONDO; gx < MONDO; gx += PASSO)
+    for (let gz = -MONDO; gz < MONDO; gz += PASSO)
+      ctx.fillRect(X(gx + 9), Z(gz + 9), (PASSO - 18) * s, (PASSO - 18) * s);
+  /* strade */
+  ctx.strokeStyle = '#4a4f55'; ctx.lineCap = 'round';
+  for (let g = -MONDO; g <= MONDO; g += PASSO) {
+    ctx.lineWidth = Math.max(5, 13 * s);
+    ctx.beginPath(); ctx.moveTo(X(g), Z(-MONDO)); ctx.lineTo(X(g), Z(MONDO)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(-MONDO), Z(g)); ctx.lineTo(X(MONDO), Z(g)); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(240,240,220,.55)'; ctx.lineWidth = 1; ctx.setLineDash([6, 7]);
+  for (let g = -MONDO; g <= MONDO; g += PASSO) {
+    ctx.beginPath(); ctx.moveTo(X(g), Z(-MONDO)); ctx.lineTo(X(g), Z(MONDO)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(-MONDO), Z(g)); ctx.lineTo(X(MONDO), Z(g)); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  /* sedi */
+  for (const sede of sedi) {
+    const col = sede.tipo === 'vf' ? '#c8102e' : sede.tipo === '118' ? '#e8762c' : '#2b6fd4';
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.roundRect(X(sede.x - 42), Z(sede.z - 26), 84 * s, 52 * s, 6); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.max(11, 17 * s)}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.fillText(sede.tipo === 'vf' ? '115' : sede.tipo === '118' ? '118' : '✚',
+                 X(sede.x), Z(sede.z) + 5);
+    ctx.font = `600 ${Math.max(10, 14 * s)}px system-ui`;
+    ctx.shadowColor = '#000'; ctx.shadowBlur = 4;
+    ctx.fillText(sede.nome, X(sede.x), Z(sede.z - 34));
+    ctx.shadowBlur = 0;
+  }
+  /* scene: fuoco, fumo, coni, manichette */
+  for (const sc of soccorsi.scene()) {
+    if (sc.fuoco > 0.02) {
+      const r = (16 + 26 * sc.fuoco) * s * (1 + 0.12 * Math.sin(tempoMs / 90));
+      const grad = ctx.createRadialGradient(X(sc.x), Z(sc.z), 1, X(sc.x), Z(sc.z), r);
+      grad.addColorStop(0, 'rgba(255,214,90,.95)');
+      grad.addColorStop(0.55, 'rgba(240,110,30,.8)');
+      grad.addColorStop(1, 'rgba(200,40,20,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(X(sc.x), Z(sc.z), r, 0, 7); ctx.fill();
+    } else if (sc.fumo && !sc.risolto) {
+      ctx.fillStyle = 'rgba(160,165,170,.5)';
+      ctx.beginPath(); ctx.arc(X(sc.x), Z(sc.z), 20 * s, 0, 7); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(90,160,255,.85)'; ctx.lineWidth = Math.max(1.5, 3 * s);
+    for (const m of sc.manichette || []) {
+      ctx.beginPath();
+      (m.punti || m).forEach?.((p, i) => i ? ctx.lineTo(X(p[0]), Z(p[1])) : ctx.moveTo(X(p[0]), Z(p[1])));
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#ff7a1a';
+    for (const c of sc.coni || []) {
+      ctx.beginPath(); ctx.arc(X(c.x ?? c[0]), Z(c.z ?? c[1]), Math.max(2, 3.4 * s), 0, 7); ctx.fill();
+    }
+    if (!sc.risolto) {
+      ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.max(11, 16 * s)}px system-ui`;
+      ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4;
+      ctx.fillText('⚠ G' + sc.gravita, X(sc.x), Z(sc.z - 24));
+      ctx.shadowBlur = 0;
+    }
+  }
+  /* persone */
+  for (const p of soccorsi.persone()) {
+    ctx.fillStyle = p.ruolo && p.ruolo.includes('vigil') ? '#ffd94d' : '#9fd0ff';
+    ctx.beginPath(); ctx.arc(X(p.x), Z(p.z), Math.max(2, 3 * s), 0, 7); ctx.fill();
+  }
+  /* mezzi */
+  const lampeggia = Math.floor(tempoMs / 260) % 2 === 0;
+  for (const u of soccorsi.unita()) {
+    ctx.save();
+    ctx.translate(X(u.x), Z(u.z));
+    ctx.rotate(-(u.yaw || 0));
+    const L = Math.max(11, 17 * s), W = Math.max(6, 8 * s);
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    ctx.beginPath(); ctx.roundRect(-L / 2 + 1.5, -W / 2 + 2, L, W, 2.5); ctx.fill();
+    ctx.fillStyle = COLORI_MEZZO[u.tipo] || '#ccc';
+    ctx.beginPath(); ctx.roundRect(-L / 2, -W / 2, L, W, 2.5); ctx.fill();
+    ctx.fillStyle = 'rgba(20,30,45,.85)';
+    ctx.fillRect(L * 0.18, -W / 2 + 1, L * 0.2, W - 2);       // parabrezza
+    if (u.luci && lampeggia) {
+      ctx.fillStyle = '#3d8bff';
+      ctx.shadowColor = '#3d8bff'; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(0, -W / 2, 3, 0, 7); ctx.arc(0, W / 2, 3, 0, 7); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+    ctx.restore();
+  }
+  /* bussola + scala */
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '700 13px system-ui'; ctx.textAlign = 'left';
+  ctx.fillText('N ↑', 12, 22);
+  ctx.fillRect(12, h - 18, 100 * s, 4);
+  ctx.fillText('100 m', 12, h - 24);
+}
+let ultimoStato = 0;
+function aggiornaStato(ora) {
+  if (ora - ultimoStato < 400) return;
+  ultimoStato = ora;
+  const righe = soccorsi.unita().map(u =>
+    `${u.tipo.replaceAll('_', ' ')} #${u.id} — ${u.stato}` +
+    (u.v > 0.5 ? ` · ${Math.round(u.v * 3.6)} km/h` : '') +
+    (u.sirena ? ' · 🚨' : ''));
+  $('stato').textContent = righe.join('\n') || 'Nessun mezzo.';
+}
+
+/* ================= schede + giro principale ================= */
+function mostraScheda(n) {
+  $('scheda1').classList.toggle('attiva', n === 1);
+  $('scheda2').classList.toggle('attiva', n === 2);
+  $('tab1').classList.toggle('attivo', n === 1);
+  $('tab2').classList.toggle('attivo', n === 2);
+  if (n === 1) ridimensionaVista();
+}
+$('tab1').onclick = () => mostraScheda(1);
+$('tab2').onclick = () => mostraScheda(2);
+addEventListener('resize', ridimensionaVista);
+ridimensionaVista();
+logRadio('Centrale operativa pronta. Clicca sulla mappa per un incidente.', '');
+
+let precedente = performance.now();
+function giro(ora) {
+  requestAnimationFrame(giro);
+  const dt = Math.min(0.05, (ora - precedente) / 1000);
+  precedente = ora;
+  if ($('scheda1').classList.contains('attiva')) {
+    for (const a of animati) {
+      if (a.tipo === 'rotore' && a.target) a.obj.rotation.y += dt * 22;
+      else if (a.tipo === 'lampeggiante') {
+        const acceso = a.target && Math.floor(ora / 240) % 2 === 0;
+        for (const m of a.materiali) {
+          m.mat.emissive.setHex(acceso ? 0x2266ff : m.emissive);
+          m.mat.emissiveIntensity = acceso ? 3.2 : m.intensita;
+        }
+      } else if (a.t !== a.target) {
+        a.t = THREE.MathUtils.clamp(a.t + Math.sign(a.target - a.t) * dt * 0.85, 0, 1);
+        applicaAnimazione(a);
+      }
+    }
+    aggiornaCamera();
+    renderer.render(scena, camera);
+  } else {
+    const passi = Math.max(1, Math.round(velocitaSim));
+    for (let i = 0; i < passi; i++)
+      soccorsi.aggiorna(dt * velocitaSim / passi, { giocatore: null, spari: false });
+    const posizioni = {};
+    for (const u of soccorsi.unita()) posizioni[u.id] = { x: u.x, z: u.z };
+    suoni.aggiorna(posizioni);
+    disegnaMappa(ora);
+    aggiornaStato(ora);
+  }
+}
+requestAnimationFrame(giro);
+</script>
+</html>
