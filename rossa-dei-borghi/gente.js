@@ -1,0 +1,8 @@
+// Passanti nelle città nuove: compaiono intorno al giocatore, camminano fra punti liberi, si fermano, parlano a coppie.
+export function gente({L,io,nome,dentro,libero,quota,n=26,raggio=95}){const G=[],ra=Math.random,pr=[];
+ const posto=(x,z,a,b)=>{for(let i=0;i<14;i++){const t=ra()*6.283,d=a+ra()*(b-a),u=x+Math.cos(t)*d,v=z+Math.sin(t)*d;if(libero(u,v))return[u,v]}return null};
+ const vai=g=>{for(let i=0;i<8;i++){const p=posto(g.x,g.z,8,38);if(!p)return;let ok=1;for(let k=1;k<6;k++)if(!libero(g.x+(p[0]-g.x)*k/6,g.z+(p[1]-g.z)*k/6)){ok=0;break}if(ok){g.m=p;return}}g.att=3+ra()*6};
+ return dt=>{const F=L.F;if(!F)return;const o=F.strati[nome]=[];if(!dentro(io.x,io.z)){G.length=0;return}
+  for(let i=G.length-1;i>=0;i--)if((G[i].x-io.x)**2+(G[i].z-io.z)**2>(raggio+25)**2)G.splice(i,1);
+  for(let k=0;k<2&&G.length<n;k++){const p=posto(io.x,io.z,G.length<n*.6?12:raggio*.6,raggio);if(p){const g={x:p[0],z:p[1],t:1+(ra()*9|0),f:ra(),att:ra()*8,ya:ra()*6.28,v:1+ra()*.5,s:.95+ra()*.09};G.push(g);if(ra()<.25&&G.length<n){const a=g.ya;g.par=1;g.att=14+ra()*22;G.push({...g,x:g.x+Math.cos(a)*.85,z:g.z-Math.sin(a)*.85,ya:a+Math.PI,t:1+(ra()*9|0),f:ra()})}}}
+  for(const g of G){let k=g.par?'parla':'fermo';if(g.att>0){g.att-=dt;g.f+=dt/F.durata(g.t,k);if(g.att<=0){g.par=0;g.m=null;vai(g)}}else if(!g.m)vai(g);else{const dx=g.m[0]-g.x,dz=g.m[1]-g.z,d=Math.hypot(dx,dz);if(d<.3){g.m=null;if(ra()<.35)g.att=2+ra()*9;else vai(g)}else{const v=Math.min(d,g.v*dt),w=Math.atan2(-dz,dx)-g.ya;g.x+=dx/d*v;g.z+=dz/d*v;g.f+=v/F.passo(g.t);g.ya+=Math.atan2(Math.sin(w),Math.cos(w))*Math.min(1,dt*6);k='cammina'}}o.push([g.t,g.x,quota(g.x,g.z)+.04,g.z,g.ya,F.riga(g.t,k,g.f),null,g.s,0])}}}
