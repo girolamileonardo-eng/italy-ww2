@@ -1214,4 +1214,5 @@ export const MODELLI = {
   mura_angolo: { crea: creaMuraAngolo, larghezza: 18, profondita: 18, altezza: 12.9 },
   porta_citta: { crea: creaPorta, larghezza: 30, profondita: 12, altezza: 34 },
   torre: { crea: creaTorre, larghezza: 9.6, profondita: 9.6, altezza: 30 },
+  grattacielo_a: { crea: creaGrattA, larghezza: 26, profondita: 26, altezza: 98 },
 };
