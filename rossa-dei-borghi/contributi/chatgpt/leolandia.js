@@ -284,6 +284,42 @@ function bottega(q,name,i){
  else{b.box(2,DARK,0,3.0,d/2+.5,w*.8,.18,1.0);for(const x of [-w*.37,w*.37])b.box(2,DARK,x,1.48,d/2+.85,.15,2.96,.15);}
  return b.finish(name);
 }
+function arredi(q,name,i){
+ const b=new Build(q),n=nSeg(b),r=rand(7057+i*19);
+ if(i===0){
+  // Catasta: tronchi reali, disposizione sfalsata e facce di taglio.
+  const rows=b.q===0?3:b.q===1?4:5,cols=b.q===0?4:b.q===1?6:8,rad=b.q===0?.27:b.q===1?.19:.14,ln=[5,7,8][b.q];
+  for(let j=0;j<rows;j++)for(let k=0;k<cols-j;k++){
+   const x=(k-(cols-j-1)/2)*rad*1.95,y=rad+j*rad*1.73,z=(r()-.5)*.10,L=.9+r()*.24;
+   b.cyl(2,['#6d5140','#8c6950','#795943'][k%3],x,y,z,rad*.96,rad,L,ln,Math.PI/2);
+   if(b.q>0){for(const sign of [-1,1]){b.cyl(5,'#c1a17a',x,y,z+sign*(L/2+.009),rad*.83,rad*.83,.015,ln,Math.PI/2);if(b.q===2)b.cyl(5,'#987454',x,y,z+sign*(L/2+.018),rad*.33,rad*.33,.006,ln,Math.PI/2);}}
+  }
+ }else if(i===1){
+  // Larghezza di modulo esattamente quattro metri, senza estremi eccedenti.
+  for(const x of [-1.91,0,1.91]){b.box(2,'#76543d',x,.58,0,.18,1.16,.19);b.box(0,SNOW,x,1.17,0,.18,.035,.19);}
+  for(const y of [.44,.94]){b.box(2,'#926d4e',0,y,0,4,.13,.13);b.box(0,SNOW,0,y+.078,0,4,.026,.13);}
+ }else if(i===2){
+  // Fontana a vasca rettangolare scavata in legno, acqua e beccuccio.
+  b.box(2,'#775942',0,.22,0,2.7,.22,.93);
+  for(const x of [-1.0,1.0])b.box(2,'#594333',x,.14,0,.22,.28,.84);
+  b.box(2,'#947352',0,.53,.42,2.7,.46,.15);b.box(2,'#947352',0,.53,-.42,2.7,.46,.15);
+  for(const x of [-1.28,1.28])b.box(2,'#886748',x,.53,0,.15,.46,.74);
+  b.box(4,'#92aeb3',0,.49,0,2.39,.05,.67);
+  b.box(2,'#745338',-.92,1.12,-.55,.28,2.24,.28);
+  b.beam(5,'#858983',[-.92,1.39,-.55],[-.92,1.39,-.16],.037,.037,n);
+  b.beam(5,'#858983',[-.92,1.39,-.16],[-.92,1.30,-.16],.036,.036,n);
+  b.beam(4,'#abc7c8',[-.92,1.29,-.16],[-.92,.52,-.16],.015,.009,[4,6,8][b.q]);
+  for(const x of [-.92])b.box(0,SNOW,x,2.26,-.55,.32,.045,.30);
+ }else{
+  b.box(1,'#a4a39c',0,.085,0,.47,.17,.47);
+  b.cyl(2,'#6e5038',0,1.55,0,.09,.13,2.9,n);
+  b.beam(5,STEELD,[0,2.57,0],[0,2.94,.39],.035,.035,n);
+  b.cyl(5,STEELD,0,2.81,.39,.17,.15,.10,6);b.cyl(4,'#ddd3b5',0,2.63,.39,.14,.10,.27,6);
+  b.cyl(5,STEELD,0,2.98,.39,.02,.25,.23,6);b.cyl(0,SNOW,0,3.01,.39,.015,.25,.23,6);
+  for(let j=0;j<6;j++){const a=j*TAU/6;b.beam(5,STEELD,[.10*Math.sin(a),2.49,.39+.10*Math.cos(a)],[.14*Math.sin(a),2.76,.39+.14*Math.cos(a)],.016,.016,4);}
+ }
+ return b.finish(name);
+}
 export const MODELLI={
  chalet_a:entry('chalet_a',(q,n)=>chalet(q,n,0),12.61,11.49,10.57),
  chalet_b:entry('chalet_b',(q,n)=>chalet(q,n,1),16.36,14.16,13.73),
@@ -302,6 +338,11 @@ export const MODELLI={
  pilone_funivia:entry('pilone_funivia',(q,n)=>funivia(q,n,2),6.4,2.8,13.25),
  seggiolino:entry('seggiolino',(q,n)=>funivia(q,n,3),2.2,.9,2.89),
  noleggio_sci:entry('noleggio_sci',(q,n)=>bottega(q,n,0),10.19,7.9,6.42),
+ baita_ristoro:entry('baita_ristoro',(q,n)=>bottega(q,n,1),11.19,8.95,6.42),
+ catasta_legna:entry('catasta_legna',(q,n)=>arredi(q,n,0),2.19,1.23,1.25),
+ staccionata:entry('staccionata',(q,n)=>arredi(q,n,1),4,.19,1.19),
+ fontana_legno:entry('fontana_legno',(q,n)=>arredi(q,n,2),2.71,1.19,2.28),
+ lampione_montagna:entry('lampione_montagna',(q,n)=>arredi(q,n,3),.47,.88,3.13),
  abete_a:entry('abete_a',(q,n)=>conifer(q,n,0),4.68,4.89,9.4)
 };
 
