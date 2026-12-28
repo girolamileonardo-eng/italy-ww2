@@ -1,5 +1,6 @@
 // Persone vere: modelli con scheletro (Microsoft Rocketbox, licenza MIT) alleggeriti a tre livelli e animati dalla scheda video,
 // così centinaia di persone camminano con poche chiamate di disegno.
+import {mosse} from './mosse.js';
 import {immagine} from './immagini.js';
 import * as THREE from 'three';
 import {macchia} from './auto.js';
@@ -18,7 +19,7 @@ export async function caricaPersone(q){
  const[J,B]=await Promise.all([fetch(new URL('./persone.json',DIR)).then(r=>r.json()),fetch(new URL('./persone.bin',DIR)).then(r=>r.arrayBuffer())]);
  const gr=new THREE.Group();gr.name='persone';const LIM=q.lite?(q.shadow?[7,26,1]:[0,16,1]):[13,42,1],CAPI=[24,90,320];
  const tipi=J.persone.map((p,t)=>{
-  const A=new THREE.DataTexture(new Uint16Array(B,p.a,p.H*p.B*12),p.B*3,p.H,THREE.RGBAFormat,THREE.HalfFloatType);A.minFilter=A.magFilter=THREE.LinearFilter;A.needsUpdate=true;
+  let D9;try{D9=mosse(p,B)}catch(e){console.error('mosse',e);D9=new Uint16Array(B,p.a,p.H*p.B*12)}const A=new THREE.DataTexture(D9,p.B*3,p.H,THREE.RGBAFormat,THREE.HalfFloatType);A.minFilter=A.magFilter=THREE.LinearFilter;A.needsUpdate=true;
   const map=immagine(new URL('./pers-'+t+'.webp',DIR).href,'#7d6a5c');map.flipY=false;map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=q.lite?1:4;
   const tocca=(m,fine,ombra)=>{m.defines={...(m.defines||{}),...(fine?{FINE:1}:{})};m.onBeforeCompile=s=>{s.uniforms.uA={value:A};s.uniforms.uD={value:new THREE.Vector2(p.B*3,p.H)};
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+COM).replace('#include <beginnormal_vertex>','pelle();vec3 nn=normal;vec3 objectNormal=normalize(vec3(dot(r0.xyz,nn),dot(r1.xyz,nn),dot(r2.xyz,nn)));').replace('#include <begin_vertex>',(ombra?'pelle();':'')+'vec4 pp=vec4(position/16000.,1.);vec3 transformed=vec3(dot(r0,pp),dot(r1,pp),dot(r2,pp));vT=aF.yzw;');
@@ -43,10 +44,13 @@ if(vT.x>=0.&&!(vMapUv.x>.5&&vMapUv.y<.5)){float l=dot(diffuseColor.rgb,vec3(.3,.
   // una voce: [tipo, x, y, z, direzione, riga, tinta|null, scala, caduta]
   // colpire chi non è un personaggio completo: viaggiatori, passanti, gente dentro stazioni, metro, aeroporti e negozi
   sparo(ox,oy,oz,dx,dy,dz,max,largo=.36){let b=null,bt=max;for(const s in strati){if(s=='omini')continue;for(const v of strati[s]){const K=v[10]||v;if(K.giu)continue;const ux=v[1]-ox,uz=v[3]-oz,h2=dx*dx+dz*dz||1e-6,t=(ux*dx+uz*dz)/h2;if(t<.15||t>bt)continue;const e=Math.hypot(ux-dx*t,uz-dz*t),y=oy+dy*t;if(e<largo&&y>v[2]-.05&&y<v[2]+1.95){bt=t;b=v}}}if(b)F.cade(b);return b&&{t:bt,x:b[1],y:b[2],z:b[3]}},
+  // pugni e calci: chi è a portata davanti a te vola indietro, dopo qualche secondo si rialza, al quarto colpo resta giù
+  mena(ox,oy,oz,dx,dz,r,f){let b=null,bd=r;const l=Math.hypot(dx,dz)||1;for(const s in strati){if(s=='omini')continue;for(const v of strati[s]){if((v[10]||v).giu||Math.abs(v[2]-oy)>1.6)continue;const ux=v[1]-ox,uz=v[3]-oz,d=Math.hypot(ux,uz);if(d<bd&&(ux*dx+uz*dz)/(l*Math.max(d,.01))>.45){bd=d;b=v}}}
+   if(b){const K=b[10]||b;K.botte=(K.botte||0)+f;F.cade(b,K.botte>=4?0:3.6+Math.random()*2,dx/l*f*.75,dz/l*f*.75)}return b},
   scoppio(x,y,z,r){let n=0;for(const s in strati)if(s!='omini')for(const v of strati[s])if(!(v[10]||v).giu&&Math.hypot(v[1]-x,v[2]+.9-y,v[3]-z)<r){F.cade(v);n++}return n},
-  cade(v){(v[10]||v).giu={t:performance.now(),x:v[1],y:v[2],z:v[3],a:v[4],r:F.riga(v[0],'fermo',.3)}},
+  cade(v,dura=0,px=0,pz=0){(v[10]||v).giu={t:performance.now(),dura,px,pz,x:v[1],y:v[2],z:v[3],a:px||pz?Math.atan2(pz,-px):v[4],r:F.riga(v[0],'fermo',.3)}},
   disegna(C){PM.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);FU.setFromProjectionMatrix(PM);for(const T of tipi)for(const l of T.liv)l.c=0;const zo=(C.fov||60)/60;let no=0;
-   for(const s in strati)for(const v of strati[s]){const K9=v[10]||v;if(K9.giu){const G9=K9.giu,e=(performance.now()-G9.t)/1000;if(e>150)K9.giu=null;else{const c9=Math.min(1,e*2.6);v[1]=G9.x;v[2]=G9.y+c9*.14;v[3]=G9.z;v[4]=G9.a;v[5]=G9.r;v[8]=c9*1.5}}else if(v[8]&&s!='omini')v[8]=0;const dx=v[1]-C.position.x,dy=v[2]-C.position.y,dz=v[3]-C.position.z,d=Math.sqrt(dx*dx+dy*dy+dz*dz)*zo;SF.center.set(v[1],v[2]+.9,v[3]);if(d>30&&!FU.intersectsSphere(SF))continue;let k=d<LIM[0]?0:d<LIM[1]?1:2;const T=tipi[v[0]];while(k<2&&T.liv[k].c>=T.liv[k].n)k++;const l=T.liv[k];if(l.c>=l.n)continue;const i=l.c++;
+   for(const s in strati)for(const v of strati[s]){const K9=v[10]||v;if(K9.giu){const G9=K9.giu,e=(performance.now()-G9.t)/1000;const D9=G9.dura||150;if(e>D9)K9.giu=null;else{const c9=Math.min(1,e*2.6,(D9-e)*1.6),s9=Math.min(1,e*2.4),u9=1-(1-s9)**2;v[1]=G9.x+(G9.px||0)*u9;v[2]=G9.y+c9*.14;v[3]=G9.z+(G9.pz||0)*u9;v[4]=G9.a;v[5]=G9.r;v[8]=c9*1.5}}else if(v[8]&&s!='omini')v[8]=0;const dx=v[1]-C.position.x,dy=v[2]-C.position.y,dz=v[3]-C.position.z,d=Math.sqrt(dx*dx+dy*dy+dz*dz)*zo;SF.center.set(v[1],v[2]+.9,v[3]);if(d>30&&!FU.intersectsSphere(SF))continue;let k=d<LIM[0]?0:d<LIM[1]?1:2;const T=tipi[v[0]];while(k<2&&T.liv[k].c>=T.liv[k].n)k++;const l=T.liv[k];if(l.c>=l.n)continue;const i=l.c++;
     if(d<34&&!v[8]&&no<OMB.instanceMatrix.count)OMB.setMatrixAt(no++,M2.makeScale(.95,1,.95).setPosition(v[1],v[2]+.035,v[3]));E.set(0,v[4],v[8]||0,'YZX');M.compose(P3.set(v[1],v[2],v[3]),Qn.setFromEuler(E),S3.setScalar(v[7]||1));if(v[9])M.scale(S3.set(v[9],1,v[9]*.94));M.toArray(l.m.instanceMatrix.array,i*16);const a=l.f.array,c=v[6];a[i*4]=v[5];a[i*4+1]=c?c[0]:-1;a[i*4+2]=c?c[1]:0;a[i*4+3]=c?c[2]:0}
    OMB.count=no;OMB.instanceMatrix.needsUpdate=true;for(const T of tipi)for(const l of T.liv){l.m.count=l.c;l.m.visible=l.c>0;if(l.c){l.m.instanceMatrix.needsUpdate=true;l.f.needsUpdate=true}}}};
  return F}
