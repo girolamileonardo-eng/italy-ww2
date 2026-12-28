@@ -63,7 +63,7 @@ export function creaPolizia({L,W,C,io,msg,mob,grafo,suE,spingi,suolo,terra,vede,
  // trucco: mai ricercato
  S.gugghi=()=>{S.trucco=!S.trucco;store?.set?.('gugghi',S.trucco?1:0);caldo=0;if(S.trucco){R.azzera();S.st=0;mostra({stelle:0})}return S.trucco};S.trucco=!!store?.get('gugghi',0);
  let cr=0,vp=0,at=0;
- S.passo=dt=>{T+=dt;if(!S.on)return;const p=L.pos(),su=!!(L.metro?.su||L.tram?.su||L.volo?.su||L.citta?.su||L.leo?.giro||L.leo?.sc);S.p={x:p.x,y:p.y,z:p.z};const m=io.in,v=m?Math.abs(m.v):io.v||0;
+ S.passo=dt=>{T+=dt;if(!S.on)return;const p=L.pos(),su=!!(L.giu?.()||L.tram?.su||L.volo?.su||L.citta?.su||L.leo?.giro||L.leo?.sc);S.p={x:p.x,y:p.y,z:p.z};const m=io.in,v=m?Math.abs(m.v):io.v||0;
   // guida spericolata e urti
   if(m&&!L.guerra){if(vp-v>5&&m.p)for(const o of L.mezzi)if(o!==m&&!o.rott&&Math.hypot(o.p.x-m.p.x,o.p.z-m.p.z)<(o.L+m.L)/2+1.2){reato(o.pol?'urto_agente':'urto_auto',m.p.x,m.p.z);break}
    if(v>31&&m.terra&&m.t!='aereo'&&m.t!='eli'&&m.t!='barca'&&!S.st)for(const u of UN.values())if(u.t!='eli'&&Math.hypot(u.p.x-p.x,u.p.z-p.z)<60){reato('eccesso_velocita',p.x,p.z);break}}
