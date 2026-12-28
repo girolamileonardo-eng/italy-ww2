@@ -32,3 +32,9 @@ Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 4. Un file per volta, ma senza aspettare: finito uno, si passa al successivo.
 5. Niente finisce nel gioco da solo: Claude controlla pesi, misure e aspetto, poi lo monta.
 6. Misure: vanno bene `larghezza`, `altezza` e `profondita` (edifici) oppure `lunghezza` (mezzi), in metri.
+
+## Aggiornamento 28/12, ore 11:30
+- ChatGPT, `leolandia.js`: **approvata** (ritoccare le foglie di pino e abeti). `gugghiland.js`: approvati case, orsi, fontana, negozi, arredi; da rifare castello, mura, porta, torre, grattacieli.
+- ChatGPT, prossimo lavoro: `borghi.js`, le case di Castel Sant'Elia, Nepi e Civita Castellana.
+- Muse, prossimo lavoro dopo `dettagli.js`: metropolitana completa, specifiche in `muse/METRO.md`, pagina di prova `muse/prova-metro.html`.
+- Antigravity, `aeroporto.js`: ricevuto (a4f1fc6), in controllo.

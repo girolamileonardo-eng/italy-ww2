@@ -1,0 +1,30 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><title>Prova metropolitana</title>
+<style>html,body{margin:0;height:100%;background:#111;color:#fff;font:16px sans-serif;overflow:hidden}canvas{display:block}#t,#m,#b{position:fixed;left:12px;z-index:2;text-shadow:0 1px 3px #000}#t{bottom:20px;font-size:22px}#m{top:60px;font-size:20px;white-space:pre}#b{top:12px}#b button{font-size:16px;margin-right:6px}#p{position:fixed;right:12px;top:12px;text-align:right;white-space:pre}</style>
+<div id="b"></div><div id="m"></div><div id="t"></div><div id="p"></div>
+<script type="importmap">{"imports":{"three":"../../lib/three/three.module.min.js","three/addons/":"../../lib/three/addons/","../../geo.js":"./geo-prova.js"}}</script>
+<script type="module">
+// Pagina di prova della metropolitana: stessi agganci del gioco vero, terreno piatto. Non modificare.
+// Tasti: W A S D cammina, mouse trascinato gira la testa, E usa. Parametro ?file=... per provare un altro modulo.
+import * as THREE from 'three';
+const Q=new URLSearchParams(location.search),{costruisciMetro}=await import(Q.get('file')||'./metro.js');
+const $=i=>document.getElementById(i),R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(innerWidth,innerHeight);R.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(R.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xa9c6e4);const C=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,4000),grp=new THREE.Group();sc.add(grp);
+sc.add(new THREE.HemisphereLight(0xdfeaff,0x8a7a62,1.2));const so=new THREE.DirectionalLight(0xfff0d8,2.2);so.position.set(300,500,200);sc.add(so);
+const terra=new THREE.Mesh(new THREE.PlaneGeometry(20000,20000).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x7f8c66}));terra.position.y=-.02;grp.add(terra);
+const K={},J={x:0,y:0},io={x:0,y:0,z:0,yaw:0,v:0,vy:0,hp:100,in:null},LU=[],L={cy:0,cp:-.08,dist:null,zoom:0,LU,F:{strati:{}},spingi:()=>null};
+const quad=(ax,az,bx,bz,w)=>{const l=Math.hypot(bx-ax,bz-az)||1,nx=-(bz-az)/l*w,nz=(bx-ax)/l*w;return[[ax+nx,az+nz],[bx+nx,bz+nz],[bx-nx,bz-nz],[ax-nx,az-nz]]};
+let tm;const msg=(a,b='',s=3)=>{$('m').textContent=a+'\n'+b;clearTimeout(tm);tm=setTimeout(()=>$('m').textContent='',s*1000)};
+costruisciMetro({W:{grp,mats:{},gr:[]},addSol:()=>({}),quad,LU,L,io,msg,mob:false,K,J});
+const S=L.metro,vai=i=>{const f=S.FE[i];io.x=f.ux;io.z=f.uz;io.y=0;L.cy=f.a};vai(0);
+S.FE.forEach((f,i)=>{const b=document.createElement('button');b.textContent='Ingresso: '+f.n;b.onclick=()=>{if(!S.su)vai(i)};$('b').append(b)});
+const usa=()=>{if(S.su)return S.usa?.();const f=S.vicino();if(f>=0)S.entra?S.entra(f):S.parti(f,(f+1)%3)};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k=='e'&&!e.repeat)usa();K[k]=1});addEventListener('keyup',e=>{K[e.key.toLowerCase()]=0});
+let tr=0;addEventListener('pointerdown',()=>tr=1);addEventListener('pointerup',()=>tr=0);addEventListener('pointermove',e=>{if(tr){L.cy-=e.movementX*.005;L.cp=Math.max(-1.1,Math.min(1.1,L.cp-e.movementY*.005))}});
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()});
+const passo=dt=>{const mx=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),my=(K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0);
+ if(!S.passo(dt,mx,my)){const c=Math.cos(L.cy),s=Math.sin(L.cy);io.x+=(c*my+s*mx)*4*dt;io.z+=(-s*my+c*mx)*4*dt;io.y=0}
+ terra.visible=!S.su;if(S.su)S.camera(C);else{const k=Math.cos(L.cp);C.position.set(io.x,io.y+1.65,io.z);C.lookAt(io.x+Math.cos(L.cy)*k,C.position.y+Math.sin(L.cp),io.z-Math.sin(L.cy)*k)}
+ $('t').textContent=S.su?S.testo():S.testo()};
+let u=performance.now(),n=0,t0=u,fps=0,ferma=0;const giro=()=>{if(ferma)return;requestAnimationFrame(giro);const o=performance.now(),dt=Math.min(.045,(o-u)/1000);u=o;passo(dt);R.render(sc,C);n++;if(o-t0>1000){fps=n;n=0;t0=o}$('p').textContent=fps+' fps\n'+R.info.render.triangles.toLocaleString('it')+' triangoli\n'+R.info.render.calls+' chiamate\nfase: '+(S.su?JSON.stringify(S.su).slice(0,80):'strada')};giro();
+window.PROVA={S,L,io,K,passo,usa,vai,C,R,sc,ferma:()=>{ferma=1},disegna:()=>R.render(sc,C)};window.READY=1;
+</script></html>
