@@ -5,6 +5,7 @@ import * as TX from './tex.js';
 import {buildMonuments,LANDMARKS,boxG,roofG} from './monuments.js';
 import {R as REAL,obb,areaS,inPoly} from './real.js';
 import {buildTowns} from './towns.js';
+import {monta as montaCase} from './case.js';
 const {X,Z,S,CELL,NX,NZ,X0,Z0,H,at,track,hAt,natAt,tdAt,carveAt,rng,noise,fbm,clamp,lerp,smooth,STATIONS}=G;
 export const TIME={value:0};
 export const SKIES={
@@ -197,4 +198,5 @@ export async function makeWorld(scene,renderer,q,dire=async()=>{}){
  // ---- si disegna solo ciò che da qui si può vedere davvero: piccole cose vicino, case più lontano
  {let V=null,ux=1e9,uz=0,uy=0,tutto=1;const alb=new Set();W.registra=()=>{if(V)for(const v of V)v.o.visible=v.v0;V=[];grp.updateMatrixWorld(true);grp.traverse(o=>{if(!o.isMesh&&!o.isLine)return;if(o.material===mats.ter||W.alberi?.has(o)||W.gr?.includes(o)||o.userData.fermo===0)return;if(o.isInstancedMesh){if(!o.boundingSphere)o.computeBoundingSphere()}else if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const s=(o.isInstancedMesh?o.boundingSphere:o.geometry.boundingSphere).clone().applyMatrix4(o.matrixWorld),R=s.radius,lot=W.lottiS?.has(o),d=o.userData.vd??(lot?2300:R<4?120:R<10?210:R<30?400:R<130?720:R<700?1700:0);if(d&&isFinite(R))V.push({o,x:s.center.x,y:s.center.y,z:s.center.z,m:R+d,v0:o.visible})});ux=1e9};
   const f0=q.lite?(q.shadow?1:.72):1.5;W.vista=(c,modo)=>{if(!V)return;if(!modo){if(!tutto){tutto=1;ux=1e9;for(const v of V)if(!v.o.userData.off)v.o.visible=v.v0}return}if(!tutto&&(c.x-ux)**2+(c.y-uy)**2+(c.z-uz)**2<90)return;tutto=0;ux=c.x;uy=c.y;uz=c.z;const f=f0*(W.taglio||1)*(1+Math.max(0,c.y-hAt(c.x,c.z)-12)/140);for(const v of V){const dx=v.x-c.x,dy=v.y-c.y,dz=v.z-c.z,m=v.m*f;if(!v.o.userData.off)v.o.visible=v.v0&&dx*dx+dy*dy+dz*dz<m*m}}}
+ W.mats=mats;W.std=std;W.grp=grp;montaCase(W,q);
  W.tick=t=>{TIME.value=t;for(const f of tick)f(t)};W.drop=drop;W.mats=mats;W.std=std;W.grp=grp;W.TX=TX;W.natAt=natAt;W.at=at;return W}

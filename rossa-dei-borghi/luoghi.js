@@ -9,7 +9,7 @@ const BENZ=[[-2765,2787],[2542,-3699],[-3551,3201],[-541,-1358],[3307,-2306],[-2
 const RIST=[[-1774,-466,'RISTORANTE SAN LORENZO'],[1500,-1300,'RISTORANTE DELLA CHIUSA'],[1240,986,'RISTORANTE PERAZZETO'],[3110,-3809,'PIZZERIA'],[-2481,2753,'OSTERIA'],[-2694,2717,'RISTORANTE'],[-2587,2884,'ENOTECA'],[-2314,2791,'BISTROT'],[-2329,2912,'TRATTORIA'],[3172,-2463,'RISTORANTE'],[3199,-2323,'TRATTORIA'],[3222,-2429,'PIZZERIA'],[-2510,2769,'PIZZERIA'],[2775,-2337,'OSTERIA'],[2876,-2420,'RISTORANTE']];
 const FONT=[[-468,1898],[-2292,2780],[-672,1961],[-2684,2840],[2703,-2279],[-2500,2778],[-2548,2894]];
 const PORTE=[[-2631,2844,'Porta Romana'],[-2549,2907,'Porta di Nepi']];
-const UFF=[[-3077,3261,'POLIZIA'],[-724,1706,'CARABINIERI'],[3113,-3290,'POLIZIA'],[3627,-2566,'OSPEDALE']];
+const UFF=[[-3077,3261,'CARABINIERI'],[-724,1706,'CARABINIERI'],[3113,-3290,'CARABINIERI'],[3627,-2566,'OSPEDALE']];
 const MON=[[-958,2146],[2645,-3291]];
 export function costruisciLuoghi(o){const{L,W,terra,suolo,addSol,quad,grafo,suE,spingi,cella,FZ,aer,territorio,solidi,rng}=o,m=W.mats,LU=[],r=rng(77),std=W.std,TAU=Math.PI*2;
  const V=(x,y,z)=>new THREE.Vector3(x,y,z),put=(b,no)=>{const g=b.build();if(no)g.traverse(q=>q.userData.no=1);W.grp.add(g);return g};

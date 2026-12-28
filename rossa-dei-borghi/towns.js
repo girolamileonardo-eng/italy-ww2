@@ -1,6 +1,7 @@
 // Case vere: pianta da OpenStreetMap, alzate con facciate, tetti e mura.
 import * as THREE from 'three';
 import {hAt,vicSt,nearestS,rng,clamp,STATIONS,BORGO,inBorgo,inAccesso,STAZ} from './geo.js';
+import {azzera,scegli} from './case.js';
 import {R,obb,areaS,inPoly} from './real.js';
 import {roofG} from './monuments.js';
 // centri antichi: x, z, raggio x, raggio z, quota di case in tufo a vista
@@ -13,7 +14,7 @@ class Fila{constructor(){this.a=new Float32Array(3072);this.length=0}
  att(k){return new THREE.BufferAttribute(this.a.slice(0,this.length),k)}}
 const CU=new THREE.BoxGeometry(1,1,1).toNonIndexed(),CP=CU.attributes.position.array,CN=CU.attributes.normal.array,CV=CU.attributes.uv.array,TP9=new Float32Array(108),TN9=new Float32Array(108);
 export async function buildTowns({std,grp,W,TX,dire=async()=>{}}){
- const r=rng(5),B={},rot={basilica:0,duomo:0},F={},pick=a=>a[r()*a.length|0];
+ azzera();const r=rng(5),B={},rot={basilica:0,duomo:0},F={},pick=a=>a[r()*a.length|0];
  for(const f of[1,2,3,4])for(const s of[0,1]){const t=TX.facade(f,s,f*2+s+3);const m=F[f+'|'+s]=std({map:t.map,emissiveMap:t.em,emissive:0xffffff,emissiveIntensity:.05,vertexColors:true});W.wins.push(m)}
  F.ind=std({map:TX.concrete(),vertexColors:true});F.roof=std({map:TX.tiles(),vertexColors:true});F.piatto=std({map:TX.concrete(),vertexColors:true,color:0xc9a58c});F.ch=std({map:TX.plaster(),vertexColors:true});F.mura=std({map:TX.tufa([134,110,86],37),vertexColors:true,side:2});
  let cur=null;W.edifici=[];W.fissi=[];W.lotti={};
@@ -27,6 +28,7 @@ export async function buildTowns({std,grp,W,TX,dire=async()=>{}}){
  {const seg=(x,z,W)=>R.roads.some(q=>{for(let i=1;i<q.p.length;i++){const a=q.p[i-1],b=q.p[i];if(Math.min(a[0],b[0])>x+12||Math.max(a[0],b[0])<x-12||Math.min(a[1],b[1])>z+12||Math.max(a[1],b[1])<z-12)continue;const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<W+Math.min(q.w,5)/2)return true}return false}),have=R.b.filter(b=>b.x>-620&&b.x<-300&&b.z>1820&&b.z<2010);
   BORGO.forEach((P,n)=>{const an=n?.05:.09,c=Math.cos(an),s=Math.sin(an),cx=n?-440:-480,cz=n?1880:1946,W=8.6,D=9.4;for(let j=-9;j<9;j++)for(let i=-20;i<21;i++){const alley=n?(j%2?1.5:0):0,u=i*W+(Math.floor(i/3))*2.4+(j%2?3:0),v=j*D+Math.floor(j/2)*3.4+alley,x=cx+u*c-v*s,z=cz+u*s+v*c;if(!inPoly(P,x,z)||r()<.05||W2(x,z))continue;const w=W*(.92+r()*.12),d=D*(.92+r()*.16),Q=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,b])=>[x+a*c-b*s,z+a*s+b*c]);if(seg(x,z,3.7)||have.some(b=>Math.hypot(b.x-x,b.z-z)<7||inPoly(b.p,x,z)||Q.some(q=>inPoly(b.p,q[0],q[1]))))continue;const tr=r()<.5;SRC.push({p:Q,n:'',k:'yes',f:n?(r()<.5?2:3):(r()<.35?2:r()<.8?3:4),x,z,ax:tr?[c,s]:[-s,c],bg:1})}})}
  function W2(x,z){return Math.hypot(x+528,z-1965)<17||x<-549&&z>1905}
+ const GR={};for(const b of SRC){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const v of b.p){x0=Math.min(x0,v[0]);x1=Math.max(x1,v[0]);z0=Math.min(z0,v[1]);z1=Math.max(z1,v[1])}for(let i=Math.floor(x0/16);i<=Math.floor(x1/16);i++)for(let j=Math.floor(z0/16);j<=Math.floor(z1/16);j++)(GR[i+'|'+j]??=[]).push(b.p)}const pieno=(x,z)=>(GR[Math.floor(x/16)+'|'+Math.floor(z/16)]||[]).some(p=>inPoly(p,x,z));
  let nq=0;for(const b of SRC){if(++nq%120==0)await dire('Costruisco i paesi, casa per casa… '+Math.round(nq/SRC.length*100)+'%');cur=null;const A=Math.abs(areaS(b.p));if(A<14)continue;const o=obb(b.p);if(b.ax&&Math.abs(o.c*b.ax[0]+o.s*b.ax[1])<.7){[o.L,o.W]=[o.W,o.L];[o.c,o.s]=[-o.s,o.c]}
   if(/Basilica di Sant'Elia/.test(b.n)){rot.basilica=face(o,[-345,1968]);W.fissi.push(b.p);continue}
   if(/Santa Maria Maggiore/.test(b.n)){rot.duomo=face(o,[2860,-2300]);W.fissi.push(b.p);continue}
@@ -41,6 +43,8 @@ export async function buildTowns({std,grp,W,TX,dire=async()=>{}}){
   const base=lo-1.5,top=Math.min(hi,lo+3)+H,k=ch?'ch':ind?'ind':f+'|'+tuf,c=new THREE.Color(ind?0xe4e0d8:tuf?pick([0xffffff,0xe9d2b4,0xd8c0a0]):ch?pick([0xf6ead0,0xf2dcb0,0xffffff]):ol>=0?pick(PAL[ol]):pick(NEW));
   cur={n:b.n,p:b.p,x:b.x,z:b.z,top:top+(ind?0:.6),lo,H,A,ch,ind,ol,parti:[],hp:Math.min(480,45+A*.75)};W.edifici.push(cur);
   if(/Santa Maria Assunta/.test(b.n)&&b.x<-2300)c.set(0xd8ad86);
+  // nei centri antichi: modello completo adattato alla pianta, con zoccolo in tufo dove il terreno scende
+  if(ol>=0&&!ch&&!ind&&f>=2&&A>=36&&A<205&&A/o.A>.84&&o.W>4.6){const v=scegli(o,f,tuf,hAt,lo,pieno);if(v){cur.nuova=v.id;cur.top=v.top;const e=.97,Pz=[],Nz=[],Uz=[],Qz=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[o.x+i*o.L/2*e*o.c-j*o.W/2*e*o.s,o.z+i*o.L/2*e*o.s+j*o.W/2*e*o.c]);if(v.y>lo+.06)for(let i=0;i<4;i++){const a=Qz[i],d=Qz[(i+1)%4],l=Math.hypot(d[0]-a[0],d[1]-a[1])||1,nx=(d[1]-a[1])/l,nz=-(d[0]-a[0])/l,y0=lo-1.5,y1=v.y+.05,h=y1-y0;Pz.push(a[0],y0,a[1],a[0],y1,a[1],d[0],y1,d[1],a[0],y0,a[1],d[0],y1,d[1],d[0],y0,d[1]);for(let j=0;j<6;j++)Nz.push(nx,0,nz);Uz.push(0,0,0,h/3,l/3,h/3,0,0,l/3,h/3,l/3,0)}if(Pz.length)add('mura',b.x,b.z,Pz,Nz,Uz,new THREE.Color(0xd8c4a4));n++;continue}}
   const p=areaS(b.p)>0?b.p:b.p.slice().reverse(),P=[],N=[],U=[];
   for(let i=0;i<p.length;i++){const a=p[i],d=p[(i+1)%p.length],dx=d[0]-a[0],dz=d[1]-a[1],l=Math.hypot(dx,dz);if(l<.05)continue;const nx=dz/l,nz=-dx/l;let u0=0,u1=l,v1=top-base;const plain=ch||ind;if(!plain){const m=Math.round(l/2.6);if(m){u0=(r()*4|0)*.25;u1=u0+m*.25}else{u0=.002;u1=.02}v1=1}
    const q=(ya,yb,va,vb)=>{P.push(a[0],ya,a[1],a[0],yb,a[1],d[0],yb,d[1],a[0],ya,a[1],d[0],yb,d[1],d[0],ya,d[1]);for(let j=0;j<6;j++)N.push(nx,0,nz);U.push(u0,va,u0,vb,u1,vb,u0,va,u1,vb,u1,va)},y0=plain?base:top-H;q(y0,top,0,v1);if(y0>base+.05)q(base,y0,.004,.012)}

@@ -76,6 +76,7 @@ export function libero(X){
   const cadenti=[];
   const crolla=s=>{const b=s.b;s.giu=true;L.crolli=(L.crolli||0)+1;const cx=(s.x0+s.x1)/2,cz=(s.z0+s.z1)/2,g=new THREE.Group();
     for(const[key,st,n]of b.parti){const m=W.lotti[key];if(!m)continue;const A=m.geometry.attributes,N=new THREE.BufferGeometry();for(const k of['position','normal','uv','color']){const a=A[k],w=a.itemSize;N.setAttribute(k,new THREE.BufferAttribute(a.array.slice(st*w,(st+n)*w),w))}const o=new THREE.Mesh(N,m.material);o.castShadow=true;g.add(o);const P=A.position;for(let i=st;i<st+n;i++)P.array[i*3+1]=-900;P.addUpdateRange(st*3,n*3);P.needsUpdate=true}
+    if(b.nuova!==undefined){const m=W.casaVia?.(b.nuova);if(m)g.add(m)}
     grp.add(g);cadenti.push({g,t:0,H:b.top-b.lo+2,rx:ran(-.07,.07),rz:ran(-.07,.07),cx,cz,y:b.lo});
     const w=Math.max(s.x1-s.x0,s.z1-s.z0);for(let i=0;i<Math.min(34,8+w);i++)puff(ran(s.x0,s.x1),b.lo+ran(0,4),ran(s.z0,s.z1),{vx:ran(-4,4),vy:ran(.5,4),vz:ran(-4,4),T:ran(2.5,5),s:3,s2:ran(8,14),c:[.62,.55,.45],a:.6,d:.97});
     for(let i=0;i<Math.min(46,b.A/4);i++){const x=ran(s.x0,s.x1),z=ran(s.z0,s.z1);if(inPoly(s.p,x,z)){detrito(x,ran(b.lo+1,b.top),z,3.5,ran(.4,1.1))}}

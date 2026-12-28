@@ -45,3 +45,8 @@ Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 
 ## Aggiornamento 28/12, ore 11:50
 - ChatGPT, `borghi.js`: **approvati** tutti i 19 modelli. Prossimo lavoro: `servizi.js`, `carburante.js`, `ricercato.js`, `prova-inseguimento.html`. Il castello e i grattacieli di Gugghiland per ora restano come sono.
+
+## Aggiornamento 28/12, ore 12:10
+- ChatGPT, `borghi.js`: **montato nel gioco** (versione 85): 463 case a Nepi, Castel Sant'Elia e Civita Castellana. Restano da montare arco_vicolo, fontana, pozzo, panchina, lampione, vaso.
+- Muse, `metro.js` passo 1: **molto buono** (f48848d). Si prosegue col treno.
+- Caserme: a Nepi e Civita Castellana sono dei Carabinieri, insegne corrette.
