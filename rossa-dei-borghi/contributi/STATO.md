@@ -38,3 +38,7 @@ Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 - ChatGPT, prossimo lavoro: `borghi.js`, le case di Castel Sant'Elia, Nepi e Civita Castellana.
 - Muse, prossimo lavoro dopo `dettagli.js`: metropolitana completa, specifiche in `muse/METRO.md`, pagina di prova `muse/prova-metro.html`.
 - Antigravity, `aeroporto.js`: ricevuto (a4f1fc6), in controllo.
+
+## Aggiornamento 28/12, ore 11:35
+- Muse, `dettagli.js`: **approvati** vetrine, portoni, finestre, targhe, numeri civici, tombini, griglie, tende, ruggine, intonaco scrostato, colature, manifesto strappato. **Non usati**: crepe, muschio, umidità, toppa. Nessun ritocco richiesto: passa alla metropolitana.
+- Antigravity, `aeroporto.js` e `stazione.js`: misure e pianta **vanno bene**, dettaglio **da rifare** (100-1.000 triangoli per pezzo, edifici come scatole lisce). Foto: `gemini/controllo-aeroporto-stazione.jpg`.
