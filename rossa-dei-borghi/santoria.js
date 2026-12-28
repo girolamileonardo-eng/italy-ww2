@@ -1,7 +1,10 @@
 // Santoria: città sul mare in onore di Santoro. Porto, faro, spiaggia, isola con fortezza, idroscalo.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SAN,suolo,rng,clamp,lerp} from './geo.js';
+import {palazzi} from './palazzi.js';
+import {mare as mare0} from './mare.js';
+import {pianta} from './verde.js';
+import {nearestS,SAN,suolo,rng,clamp,lerp} from './geo.js';
 
 export function costruisciSantoria({W,addSol,LU,L,io,q}){
  const C=SAN,y=C.y,r=rng(2027),TAU=Math.PI*2,no=g=>g.index?g.toNonIndexed():g;
@@ -31,39 +34,29 @@ export function costruisciSantoria({W,addSol,LU,L,io,q}){
  const solido=(x,z,l,p,top,ry=0)=>addSol(quad(x,z,ry,l,p),top);
 
  // ---------- mare ----------
- const mareMt=new THREE.MeshLambertMaterial({color:0x1b7fa8,transparent:true,opacity:.965});
+ const MA=mare0(C.mare,suolo,[-8900,2500,-5900,4950],q),mareMt=MA.m;
  // un mare solo, fino all'orizzonte: dove il terreno è più alto lo copre la terra
  const mare=met(new THREE.PlaneGeometry(27000,28000).rotateX(-Math.PI/2),mareMt,-18500,C.mare,16100,0,0,false);
  mare.userData.no=1;mare.userData.fermo=0;mare.receiveShadow=false;mare.castShadow=false;
 
  // ---------- edifici del lungomare e del centro ----------
- const facc=(base,vetro)=>{const f=on=>cv(256,256,(g,w,h)=>{const rr=rng(base.length*31+base.charCodeAt(1));
-   g.fillStyle=on?'#000':base;g.fillRect(0,0,w,h);
-   for(let j=0;j<6;j++)for(let i=0;i<6;i++){const acc=rr()<.3;
-    g.fillStyle=on?(acc?'#ffe2a8':'#000'):(acc?'#cfe4e2':vetro);
-    if(!on||acc)g.fillRect(i*w/6+5,j*h/6+7,w/6-10,h/6-16)}
-   if(!on){g.fillStyle='rgba(255,255,255,.55)';for(let j=0;j<6;j++)g.fillRect(0,j*h/6,w,3)}});
-  const a=f(0),e=f(1);for(const t of[a,e])t.wrapS=t.wrapT=THREE.RepeatWrapping;
-  const mt=new THREE.MeshLambertMaterial({map:a,emissiveMap:e,emissive:0xffffff,emissiveIntensity:.05});
-  mt.userData.k=1.6;(W.wins??=[]).push(mt);return mt};
- const FA=['#f2e3c2','#f6c9a0','#e8a7a0','#bcd8c8','#f4f0e2','#a8c8dc'].map(c=>facc(c,'#33505e'));
- const fondi=FA.map(()=>[]),tetti=B(),base=B();
- const uvS=g=>{g=no(g);const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;
-  for(let i=0;i<p.count;i++){const x=p.getX(i),yy=p.getY(i),z=p.getZ(i);
-   if(Math.abs(n.getY(i))>.7)u.setXY(i,.002,.004);else u.setXY(i,(Math.abs(n.getX(i))>Math.abs(n.getZ(i))?z:x)/24,yy/24)}return g};
- const palazzo=(x,z,l,p,h)=>{const mt=(r()*FA.length)|0;
-  fondi[mt].push(uvS(new THREE.BoxGeometry(l,h,p).translate(x,y+h/2,z)));
-  tetti.box(0xb4552f,l+1.2,1.6,p+1.2,x,y+h,z).box(0x9c4526,l*.55,2.2,p*.55,x,y+h+1.4,z);
-  base.box(0xe8e2d2,l+1,.9,p+1,x,y-.2,z);solido(x,z,l,p,y+h)};
- const libero=(x,z)=>Math.hypot(x-C.x,z-C.z)>105&&Math.abs(z-3700)>26&&Math.abs(z-3400)>22&&Math.abs(z-3885)>24
-  &&Math.abs(x+7110)>30&&Math.abs(x+6850)>24&&Math.abs(x+6600)>24&&Math.abs(x+6400)>22
-  &&Math.hypot(x+6400,z-3885)>58&&x<-6355&&z<4020&&z>3345;
- for(let x=-7040;x<=-6320;x+=52)for(let z=3300;z<=4000;z+=58){
-  const bx=x+(r()-.5)*14,bz=z+(r()-.5)*16;if(!libero(bx,bz)||r()<.16)continue;
-  const vicinoMare=clamp((bx+7120)/500,0,1);
-  palazzo(bx,bz,24+r()*14,22+r()*12,15+r()*22+vicinoMare*16)}
- fondi.forEach((G,i)=>{if(G.length)met(mergeGeometries(G),FA[i],0,0,0,0,2600)});
- met(tetti.fine(),vc,0,0,0,0,2200);met(base.fine(),vc,0,0,0,0,1200,false);
+ const LI=[],solidi0=[];
+ const libero=(x,z,l=30,p=24)=>{const a=l/2+3,b=p/2+3;if(Math.hypot(x-C.x,z-C.z)<62+Math.max(l,p)/2||Math.hypot(x+6400,z-3885)<34+l/2+3||x+a>-6345||z+b>4056||z-b<3240)return false;
+  for(const[w,P]of C.vie)for(let i=1;i<P.length;i++){const[x0,z0]=P[i-1],[x1,z1]=P[i],n=Math.ceil(Math.hypot(x1-x0,z1-z0)/6);for(let k=0;k<=n;k++){const u=x0+(x1-x0)*k/n,v=z0+(z1-z0)*k/n;if(Math.abs(u-x)<a+w/2+1.5&&Math.abs(v-z)<b+w/2+1.5)return false}}
+  for(const u of[-l/2,0,l/2])for(const v of[-p/2,p/2])if(nearestS(x+u,z+v).d<9)return false;
+  return Math.abs(suolo(x-a,z-b)-y)<1.2&&Math.abs(suolo(x+a,z+b)-y)<1.2&&!solidi0.some(e=>Math.abs(e.x-x)<(e.l+l)/2+7&&Math.abs(e.z-z)<(e.p+p)/2+9)};
+ const casa=(x,z,l,p,h,o={})=>{const e={x,z,l,p,h,y:y-.05,...o};LI.push(o.giro?{...e,l:p,p:l,ry:-Math.PI/2}:e);solidi0.push(e);solido(x,z,l,p,y+h)};
+ // alberghi sul lungomare, case accostate in centro
+ for(let z=3262;z<4040;z+=6){const p=30+r()*16;if(libero(-7082,z,18,p)){casa(-7082,z,18,p,18+r()*9,{intero:1,giro:1});z+=p}}
+ for(let z=3262;z<=4040;z+=8)for(let x=-7050;x<=-6350;x+=7){const l=20+r()*22,p=13+r()*4;if(libero(x,z,l,p)&&r()>.05)casa(x,z,l,p,10+r()*10)}
+ {const P=palazzi(LI,{q,seme:27});W.grp.add(P.gr);for(const o of P.gr.children)o.userData.vd=2600;(W.wins??=[]).push(P.mat)}
+ // viali: palme sul lungomare, alberi e lampioni lungo le strade
+ {const PA=[],AL=[],LA=[],PC=[],occ=(x,z)=>solidi0.some(e=>Math.abs(e.x-x)<e.l/2+1.6&&Math.abs(e.z-z)<e.p/2+1.6)||C.vie.some(([w,P])=>P.some((p,i)=>{if(!i)return 0;const q0=P[i-1],dx=p[0]-q0[0],dz=p[1]-q0[1],L2=dx*dx+dz*dz,t=clamp(((x-q0[0])*dx+(z-q0[1])*dz)/L2,0,1);return Math.hypot(q0[0]+dx*t-x,q0[1]+dz*t-z)<w/2+1.1}));
+  for(const[w,P]of C.vie)for(let i=1;i<P.length;i++){const[x0,z0]=P[i-1],[x1,z1]=P[i],L0=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L0,uz=(z1-z0)/L0,co=x0==x1&&x0==-7110;for(let d=7,k=0;d<L0-5;d+=co?9:12,k++)for(const s of[-1,1]){const o=w/2+2.1,x=x0+ux*d-uz*o*s,z=z0+uz*d+ux*o*s;if(occ(x,z))continue;const yy=suolo(x,z);if(k%3==2)LA.push([x,yy,z,Math.atan2(-ux,-uz)+Math.PI/2]);else(co?PA:AL).push([x,yy-.05,z,r()*6.28,.85+r()*.4]);if(co&&k%3==0&&s>0)PC.push([x-1.6,yy,z+3,-Math.PI/2])}}
+  for(let i=0;i<26;i++){const a=i/26*TAU;PA.push([C.x+Math.cos(a)*48,y+.4,C.z+Math.sin(a)*48,a,1.1])}
+  for(let i=0;i<220&&AL.length<(q.lite?230:420);i++){const x=-7060+r()*700,z=3260+r()*780;if(!occ(x,z)&&Math.hypot(x-C.x,z-C.z)>56&&Math.hypot(x+6400,z-3885)>32)AL.push([x,suolo(x,z)-.05,z,r()*6.28,.8+r()*.6])}
+  for(let i=0;i<34;i++){const a=r()*TAU,d=176+r()*60,x=C.isola[0]+Math.cos(a)*d,z=C.isola[1]+Math.sin(a)*d,g=suolo(x,z);if(g>C.mare+1.5)PA.push([x,g-.05,z,a,.9+r()*.5])}
+  for(const[t,l,v]of[['palma',PA,900],['albero',AL,700],['lampione',LA,420],['panchina',PC,220]])if(l.length){const o=pianta(t,l);o.userData.vd=v+700;W.grp.add(o)}}
 
  // ---------- piazza con la statua di Santoro ----------
  const pz=B();
@@ -164,27 +157,12 @@ export function costruisciSantoria({W,addSol,LU,L,io,q}){
  met(iso.fine(),vc,0,0,0,0,4200);solido(ixx,izz,90,90,iy2+76);
  LU.push({c:'mon',n:'Fortezza di Santoria',x:ixx+150,z:izz,a:Math.PI});
 
- // ---------- personaggi: tutti grandi e ciccioni ----------
- const ge=B();
- const ciccione=(x,z,ry,vestito,pelle=0xe6bd9c,cappello)=>{
-  const cs=Math.cos(ry),sn=Math.sin(ry),P=(u,v)=>[x+u*cs+v*sn,z-u*sn+v*cs],yy=suolo(x,z);
-  let[a,b]=P(-.34,0);ge.cil(0x33505e,.3,.36,1.05,a,yy,b,8);
-  [a,b]=P(.34,0);ge.cil(0x33505e,.3,.36,1.05,a,yy,b,8);
-  ge.palla(vestito,.92,x,yy+1.72,z,1.08,1.14,.94);                 // pancia grande
-  ge.palla(vestito,.72,x,yy+2.55,z,1.18,.78,.92);                  // petto largo
-  ge.palla(pelle,.47,x,yy+3.42,z,1,1.1,.95);                       // testa
-  [a,b]=P(-1.02,.1);ge.cil(pelle,.24,.3,1.55,a,yy+1.55,b,8);       // braccia grosse
-  [a,b]=P(1.02,.1);ge.cil(pelle,.24,.3,1.55,a,yy+1.55,b,8);
-  if(cappello!==undefined)ge.cil(cappello,.62,.68,.34,x,yy+3.78,z,12).cil(cappello,.42,.5,.42,x,yy+4.05,z,12)};
- const vestiti=[0x1f6fb4,0xc23b2e,0xf2b90f,0x2e8b57,0xf27ab0,0xf4f0e2,0xe08a1a];
- const pelli=[0xd9a583,0xe6bd9c,0xc68f6d,0xa9764f];
- const metti=(x,z,ry,cappello)=>ciccione(x,z,ry,vestiti[(r()*vestiti.length)|0],pelli[(r()*pelli.length)|0],cappello);
- for(let i=0;i<16;i++){const a=r()*TAU,rr2=24+r()*34;metti(C.x+Math.cos(a)*rr2,C.z+Math.sin(a)*rr2,r()*TAU,r()<.6?0xf4f0e2:undefined)}
- for(let i=0;i<14;i++)metti(-7040+r()*520,4068+(r()-.5)*16,r()*TAU,0x1f6fb4);            // marinai al porto
- for(let i=0;i<16;i++)metti(-7195+r()*40,3260+r()*560,-Math.PI/2+(r()-.5),r()<.7?0xf2b90f:undefined); // bagnanti
- for(let i=0;i<12;i++)metti(-7095+(r()-.5)*8,3260+r()*720,r()*TAU,r()<.5?0xf4f0e2:undefined);        // lungomare
- for(let i=0;i<8;i++)metti(-6350+r()*18,3570+r()*110,r()*TAU,0x33505e);              // stazione
- met(ge.fine(),vc,0,0,0,0,900);
+ // ---------- gente vera, bella grossa: passeggia sul lungomare, in piazza, al porto e in spiaggia ----------
+ const gente=[],GI=[[C.x,C.z,20,50,18],[-6780,4066,4,60,12],[-7180,3500,4,120,12],[-7180,3760,4,90,8],[-7101,3420,2,60,10],[-7101,3800,2,60,10],[-6352,3640,3,30,8]];
+ for(const[cx,cz,a0,a1,n]of GI)for(let i=0;i<n;i++)gente.push({cx,cz,a0,a1,t:1+(r()*9|0),f:r(),att:r()*9,x:0,z:0,ya:r()*6,k:'fermo'});
+ const mira=g=>{const a=r()*TAU,d=g.a0+r()*(g.a1-g.a0);if(g.a0<10)return[g.cx+(r()-.5)*g.a0*2,g.cz+(r()-.5)*g.a1*2];return[g.cx+Math.cos(a)*d,g.cz+Math.sin(a)*d]};
+ for(const g of gente){[g.x,g.z]=mira(g);g.m=[g.x,g.z]}
+ const passeggio=dt=>{const F=L.F;if(!F)return;const o=F.strati.santoria=[];for(const g of gente){if((g.x-io.x)**2+(g.z-io.z)**2>200*200)continue;let k='fermo';if(g.att>0){g.att-=dt;g.f+=dt/F.durata(g.t,'fermo');if(g.att<=0)g.m=mira(g)}else{const dx=g.m[0]-g.x,dz=g.m[1]-g.z,d=Math.hypot(dx,dz);if(d<.3)g.att=2+r()*12;else{const v=Math.min(d,1.1*dt),w=Math.atan2(-dz,dx)-g.ya;g.x+=dx/d*v;g.z+=dz/d*v;g.f+=v/F.passo(g.t);g.ya+=Math.atan2(Math.sin(w),Math.cos(w))*Math.min(1,dt*6);k='cammina'}}o.push([g.t,g.x,Math.max(suolo(g.x,g.z),Math.hypot(g.x-C.x,g.z-C.z)<54?y+.5:-1e9)+.04,g.z,g.ya,F.riga(g.t,k,g.f),null,1.04,0,1.42])}};
 
  // ---------- insegne e luoghi ----------
  pann(['SANTORIA'],26,4.2,-7120,y+13,3700,-Math.PI/2,'#0d4a63','#ffd98a');
@@ -192,13 +170,13 @@ export function costruisciSantoria({W,addSol,LU,L,io,q}){
  LU.push({c:'citta',n:'Santoria, lungomare',x:-7100,z:3700,a:-Math.PI/2});
  LU.push({c:'citta',n:'Santoria, centro',x:C.x+90,z:C.z,a:Math.PI});
 
- const S=L.santoria={nome:(x,z)=>Math.hypot(x-C.x,z-C.z)<C.R+180||Math.hypot(x-C.isola[0],z-C.isola[1])<340
+ const S=L.santoria={case:LI,nome:(x,z)=>Math.hypot(x-C.x,z-C.z)<C.R+180||Math.hypot(x-C.isola[0],z-C.isola[1])<340
    ?'Santoria<small>città sul mare · in onore di Santoro</small>':''};
  let tt=0;
  S.tutto=dt=>{tt+=dt;const vic=Math.hypot(io.x-C.x,io.z-C.z)<2600;
   fascio.visible=vic;
   fascio.rotation.y=tt*.55;
-  mare.position.y=C.mare+Math.sin(tt*.8)*.14};
+  mare.position.y=C.mare+Math.sin(tt*.8)*.1;MA.t.value=tt;if(vic)passeggio(dt)};
  S.tutto(0);
  return S;
 }
