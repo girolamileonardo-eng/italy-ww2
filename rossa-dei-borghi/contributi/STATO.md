@@ -2,7 +2,7 @@
 
 **Chi fa cosa e in che ordine: `PIANO.md`. Se due file si contraddicono, vale `PIANO.md`.**
 
-Aggiornato il 28 dicembre 2026, ore 10:55. Gioco online: versione 80.
+Aggiornato il 28 dicembre 2026, ore 11:05. Gioco online: versione 81.
 Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 
 | Chi | Cosa | Stato |
@@ -16,7 +16,7 @@ Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 | ChatGPT | `suoni.js`, `missioni.js`, `radio.js`, `meteo.js` | **Approvati** (7565d44), Claude li monta |
 | ChatGPT | Grafica di Gugghiland e Leolandia | Da fare: in fondo a `PIANO.md` |
 | Antigravity | `mezzi.js` | **Approvato** (42ffc01), nel gioco dalla versione 78 |
-| Antigravity | Barche di Santoria | Dopo `mezzi.js`, in `gemini/barche.js`: vedi `SANTORIA.md` |
+| Antigravity | `barche.js` | **Approvato** (320fcfa), nel gioco dalla versione 81. Da rifinire dopo: molti meno triangoli del limite, servono interni e dettagli sugli yacht |
 | Antigravity | Aeroporto dove si entra | Terzo lavoro, dopo `barche.js`: vedi `AEROPORTO.md` |
 | Antigravity | Interno della stazione | Quarto lavoro, dopo l'aeroporto |
 
