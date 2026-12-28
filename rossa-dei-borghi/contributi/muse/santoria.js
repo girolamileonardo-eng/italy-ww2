@@ -5,7 +5,9 @@
 // qualita: 'alta' | 'media' | 'leggera'. Metri, Y in alto, base a y=0,
 // centrato in x=0/z=0, facciata principale verso +Z.
 // Geometrie unite per materiale (mergeGeometries): max 6 mesh per modello.
-// Niente luci, niente timer, niente marchi o attivita' reali.
+// Dettaglio pensato per leggersi a 20-80 m: elementi grandi, contrasti
+// geometrici (righe, persiane, parapetti pieni, file di tegole), niente
+// micro-dettaglio invisibile. Niente luci, niente timer, niente marchi.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -63,11 +65,17 @@ class B {
   cono(k, r, h, s = 12, x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0) {
     this.push(x, y, z, ry, rx, rz); this.add(new THREE.ConeGeometry(r, h, s), k); this.pop();
   }
-  sfera(k, r, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, s = 14) {
-    this.push(x, y, z); this.add(new THREE.SphereGeometry(r, s, Math.max(4, Math.round(s * 0.72))).scale(sx, sy, sz), k); this.pop();
+  // Spicchio di cono (per ombrelloni a spicchi colorati geometrici).
+  spicchio(k, r, h, s, thetaStart, thetaLen, x = 0, y = 0, z = 0) {
+    this.push(x, y, z);
+    this.add(new THREE.CylinderGeometry(0.02, r, h, s, 1, false, thetaStart, thetaLen), k);
+    this.pop();
   }
-  toro(k, R, t, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 20, arco = Math.PI * 2) {
-    this.push(x, y, z, ry, rx, rz); this.add(new THREE.TorusGeometry(R, t, Math.max(4, Math.min(8, Math.round(s / 2))), s, arco), k); this.pop();
+  sfera(k, r, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, s = 10) {
+    this.push(x, y, z); this.add(new THREE.SphereGeometry(r, s, Math.max(4, Math.round(s * 0.7))).scale(sx, sy, sz), k); this.pop();
+  }
+  toro(k, R, t, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 16, arco = Math.PI * 2) {
+    this.push(x, y, z, ry, rx, rz); this.add(new THREE.TorusGeometry(R, t, 6, s, arco), k); this.pop();
   }
   // Tetto a due falde: prisma triangolare, colmo lungo Z, base a y.
   tetto2(k, w, h, d, x = 0, y = 0, z = 0, ry = 0) {
@@ -95,945 +103,1164 @@ class B {
   }
 }
 
-// Finestra incassata su una parete: (x,y,z) centro sulla superficie,
-// ry orienta la normale uscente (0 = +Z). Telaio in rilievo, vetro arretrato,
-// davanzale; montanti solo media/alta, persiane solo alta.
+// Finestra GRANDE e leggibile: vetro scuro luminoso in rilievo, telaio
+// bianco spesso, davanzale sporgente, persiane colorate evidenti con
+// lamelle. (x,y,z) centro sulla superficie, ry orienta la normale (0=+Z).
 function finestra(b, q, x, y, z, w, h, ry = 0, op = {}) {
   const d = det(q);
   b.push(x, y, z, ry);
   if (d === 0) {
-    b.box('cornice', w + 0.18, h + 0.18, 0.12, 0, 0, 0);
-    b.box(op.vetro || 'vetro', w, h, 0.05, 0, 0, 0.015);
-  } else {
-    b.box('scuro', w + 0.14, h + 0.14, 0.1, 0, 0, -0.02);
-    b.box(op.vetro || 'vetro', w, h, 0.04, 0, 0, 0.0);
-    const t = 0.09;
-    b.box('cornice', w + 2 * t, t, 0.12, 0, h / 2 + t / 2, 0.02);
-    b.box('cornice', w + 2 * t, t, 0.12, 0, -h / 2 - t / 2, 0.02);
-    b.box('cornice', t, h, 0.12, -w / 2 - t / 2, 0, 0.02);
-    b.box('cornice', t, h, 0.12, w / 2 + t / 2, 0, 0.02);
-    b.box('cornice', w + 0.34, 0.09, 0.24, 0, -h / 2 - 0.13, 0.05); // davanzale
-    b.box('cornice', 0.06, h, 0.05, 0, 0, 0.03); // montante verticale
-    if (d === 2) {
-      b.box('cornice', w, 0.06, 0.05, 0, h * 0.12, 0.03);
-      b.box('cornice', w + 0.52, 0.16, 0.3, 0, h / 2 + 0.24, 0.06); // architrave
-      b.box('cornice', w * 0.16, h * 0.92, 0.02, -w * 0.2, 0, 0.035, 0, 0, 0.5); // riflesso
+    b.box('vetro', w, h, 0.16, 0, 0, 0.05);
+    if (!op.persiane) b.box('cornice', w + 0.5, 0.22, 0.38, 0, -h / 2 - 0.11, 0.12); // davanzale
+    if (op.persiane) {
+      b.box(op.persiane, w * 0.58, h + 0.18, 0.13, -w / 2 - w * 0.36, 0, 0.06);
+      b.box(op.persiane, w * 0.58, h + 0.18, 0.13, w / 2 + w * 0.36, 0, 0.06);
     }
-    if (op.persiane && d === 2) {
-      const kp = op.persiane;
-      b.box(kp, w * 0.52, h + 0.1, 0.05, -w / 2 - w * 0.3, 0, 0.04);
-      b.box(kp, w * 0.52, h + 0.1, 0.05, w / 2 + w * 0.3, 0, 0.04);
+  } else if (op.semplice) {
+    // fianchi/retro: vetro grande, davanzale, persiane evidenti
+    b.box('cornice', w + 0.44, h + 0.44, 0.2, 0, 0, 0.02);
+    b.box('vetro', w, h, 0.14, 0, 0, 0.12);
+    b.box('cornice', w + 0.66, 0.24, 0.48, 0, -h / 2 - 0.3, 0.16);
+    if (op.persiane) {
+      b.box(op.persiane, w * 0.58, h + 0.22, 0.14, -w / 2 - w * 0.38, 0, 0.1);
+      b.box(op.persiane, w * 0.58, h + 0.22, 0.14, w / 2 + w * 0.38, 0, 0.1);
+    }
+  } else {
+    b.box('cornice', w + 0.36, h + 0.36, 0.24, 0, 0, 0.03); // telaio bianco spesso
+    b.box('vetro', w, h, 0.16, 0, 0, 0.14); // vetro in rilievo
+    b.box('cornice', 0.13, h, 0.1, 0, 0, 0.24); // montante centrale spesso
+    if (d === 2) b.box('cornice', w, 0.13, 0.1, 0, h * 0.18, 0.24); // traversa
+    b.box('cornice', w + 0.7, 0.24, 0.52, 0, -h / 2 - 0.32, 0.18); // davanzale sporgente
+    b.box('cornice', w + 0.8, 0.34, 0.46, 0, h / 2 + 0.4, 0.14); // architrave grande
+    if (op.persiane) {
+      const kp = op.persiane, pw = w * 0.54;
+      for (const s of [-1, 1]) {
+        b.box(kp, pw, h + 0.26, 0.15, s * (w / 2 + pw / 2 + 0.2), 0, 0.11);
+        if (d === 2) b.box(kp, pw - 0.14, 0.18, 0.12, s * (w / 2 + pw / 2 + 0.2), 0, 0.22); // lamella centrale
+      }
     }
     if (op.fioriera && d === 2) {
-      b.box(op.fioriera, w + 0.2, 0.22, 0.3, 0, -h / 2 - 0.3, 0.12);
-      for (let i = -1; i <= 1; i++) b.sfera(op.fiori || 'accento', 0.13, i * w * 0.32, -h / 2 - 0.14, 0.14, 1, 0.75, 1, 8);
+      b.box(op.fioriera, w + 0.4, 0.36, 0.52, 0, -h / 2 - 0.62, 0.28);
+      b.box('verde', w + 0.2, 0.32, 0.44, 0, -h / 2 - 0.32, 0.28);
+      for (let i = 0; i < 3; i++)
+        b.box(op.fiori || 'cornice', 0.32, 0.32, 0.32, -w / 3 + i * (w / 3), -h / 2 - 0.12, 0.3, i * 0.8);
     }
   }
   b.pop();
 }
 
-// Porta vera con telaio, pannello arretrato, maniglia e gradino. Base a y=0.
-function porta(b, q, x, z, w, h, ry = 0, matPorta = 'legno', matCornice = 'cornice') {
-  const d = det(q);
-  b.push(x, 0, z, ry);
-  b.box(matCornice, w + 0.3, h + 0.18, 0.16, 0, (h + 0.18) / 2, 0);
-  b.box('scuro', w + 0.06, h + 0.04, 0.1, 0, h / 2, 0.03);
-  b.box(matPorta, w, h, 0.08, 0, h / 2, 0.05);
-  if (d === 2) {
-    b.box(matPorta, w * 0.68, h * 0.34, 0.04, 0, h * 0.72, 0.1);
-    b.box(matPorta, w * 0.68, h * 0.34, 0.04, 0, h * 0.28, 0.1);
-  }
-  if (d > 0) {
-    b.sfera('scuro', 0.055, w / 2 - 0.16, h * 0.48, 0.14, 1, 1, 1, 8);
-    b.box(matCornice, w + 0.62, 0.2, 0.34, 0, h + 0.32, 0.06); // architrave porta
-  }
-  if (d === 2) {
-    b.box(matCornice, 0.2, h + 0.2, 0.3, -w / 2 - 0.28, (h + 0.2) / 2, 0.05); // pilastri
-    b.box(matCornice, 0.2, h + 0.2, 0.3, w / 2 + 0.28, (h + 0.2) / 2, 0.05);
-    b.box('scuro', w * 0.42, 0.09, 0.05, 0, h * 0.3, 0.12); // buca delle lettere
-    b.box(matCornice, w + 0.85, 0.12, 0.85, 0, 0.06, 0.48); // secondo gradino
-  }
-  b.box(matCornice, w + 0.5, 0.14, 0.55, 0, 0.07, 0.3); // gradino
-  b.pop();
-}
-
-// Balcone: soletta, ringhiera (pali fitti in alta, radi in media, solo
-// corrimano in leggera), mensole in alta. (x,y,z) sul filo facciata.
-function balcone(b, q, x, y, z, w, prof = 1.1, ry = 0, matSoletta = 'cornice', matRinghiera = 'metallo', matFioriera = 'accento', matFiori = 'accento') {
-  const d = det(q);
-  b.push(x, y, z, ry);
-  b.box(matSoletta, w, 0.18, prof, 0, -0.09, prof / 2);
-  const alt = 1.0;
-  b.box(matRinghiera, w, 0.07, 0.07, 0, alt, prof - 0.04);
-  if (d > 0) { // in leggera resta il solo corrimano frontale
-    b.box(matRinghiera, 0.07, 0.07, prof, -w / 2 + 0.04, alt, prof / 2);
-    b.box(matRinghiera, 0.07, 0.07, prof, w / 2 - 0.04, alt, prof / 2);
-  }
-  if (d > 0) {
-    b.box(matRinghiera, w, 0.05, 0.05, 0, 0.12, prof - 0.04);
-    const passo = d === 2 ? 0.32 : 0.95;
-    const n = Math.max(2, Math.round(w / passo));
-    for (let i = 0; i <= n; i++)
-      b.box(matRinghiera, 0.045, alt, 0.045, -w / 2 + 0.06 + (i * (w - 0.12)) / n, alt / 2, prof - 0.04);
-    const ns = Math.max(1, Math.round(prof / passo));
-    for (let i = 1; i <= ns; i++) {
-      b.box(matRinghiera, 0.045, alt, 0.045, -w / 2 + 0.04, alt / 2, (i * prof) / (ns + 0.5));
-      b.box(matRinghiera, 0.045, alt, 0.045, w / 2 - 0.04, alt / 2, (i * prof) / (ns + 0.5));
+// Portale d'ingresso vero: colonne, trabeazione, frontone, pensilina a
+// righe, scalinata larga, lanterne grandi, porta doppia con vetri. Base y=0,
+// (x,z) sul filo facciata.
+function portale(b, q, x, z, op = {}) {
+  const d = det(q), kPorta = op.porta || 'verde', kTenda = op.tenda || 'verde';
+  b.push(x, 0, z);
+  if (d === 0) { // leggera: portale in silhouette, pochi pezzi grandi
+    b.box('cornice', 4.0, 0.35, 1.6, 0, 0.17, 0.8);
+    b.box('scuro', 2.35, 3.15, 0.22, 0, 2.28, 0.02);
+    for (const s of [-1, 1]) {
+      b.box(kPorta, 1.02, 3.0, 0.16, s * 0.54, 2.22, 0.12);
+      b.box('vetro', 0.66, 1.25, 0.1, s * 0.54, 2.95, 0.22);
+      b.box('cornice', 0.55, 3.9, 0.55, s * 1.72, 2.3, 0.62);
     }
+    b.box('cornice', 4.35, 0.48, 1.35, 0, 4.85, 0.45);
+    b.tetto2(op.frontone || 'cornice', 4.5, 0.85, 1.3, 0, 5.09, 0.45, Math.PI / 2);
+    b.pop(); return;
   }
-  if (d > 0) b.box(matFioriera, Math.min(w - 0.5, 2.6), 0.2, 0.26, 0, 0.24, prof - 0.2); // fioriera
-  if (d === 2) {
-    b.box(matSoletta, 0.18, 0.5, 0.7, -w / 2 + 0.35, -0.42, 0.35);
-    b.box(matSoletta, 0.18, 0.5, 0.7, w / 2 - 0.35, -0.42, 0.35);
-    const nf = Math.max(3, Math.round(w / 0.85));
-    for (let i = 0; i < nf; i++)
-      b.box(matFiori, 0.17, 0.17, 0.17, -w / 2 + 0.45 + (i * (w - 0.9)) / Math.max(1, nf - 1), 0.42, prof - 0.2, i * 0.7);
+  // scalinata larga a tre gradini
+  b.box('cornice', 4.3, 0.24, 1.6, 0, 0.12, 0.8);
+  b.box('cornice', 3.8, 0.24, 1.25, 0, 0.36, 0.62);
+  b.box('cornice', 3.3, 0.24, 0.95, 0, 0.6, 0.47);
+  // porta doppia grande con vetri e maniglie
+  b.box('scuro', 2.35, 3.15, 0.22, 0, 2.28, 0.02);
+  for (const s of [-1, 1]) {
+    b.box(kPorta, 1.02, 3.0, 0.16, s * 0.54, 2.22, 0.12);
+    b.box('vetro', 0.66, 1.25, 0.1, s * 0.54, 2.95, 0.22);
+    b.box(kPorta, 0.66, 0.85, 0.08, s * 0.54, 1.55, 0.22);
+    if (d === 2) b.sfera('cornice', 0.11, s * 0.16, 2.1, 0.3, 1, 1, 1, 7);
   }
-  b.pop();
-}
-
-// Gronda/cornicione perimetrale a quota y su rettangolo w x d.
-// La fascia secondaria arretrata e' un dettaglio da alta qualita'.
-function cornicione(b, k, w, d, y, sporg = 0.28, alt = 0.26, q = 'alta') {
-  b.box(k, w + 2 * sporg, alt, sporg, 0, y, d / 2 + sporg / 2 - 0.02);
-  b.box(k, w + 2 * sporg, alt, sporg, 0, y, -d / 2 - sporg / 2 + 0.02);
-  b.box(k, sporg, alt, d, -w / 2 - sporg / 2 + 0.02, y, 0);
-  b.box(k, sporg, alt, d, w / 2 + sporg / 2 - 0.02, y, 0);
-  if (det(q) !== 2) return;
-  const s2 = sporg * 0.55; // fascia secondaria arretrata
-  b.box(k, w + 2 * s2, alt * 0.55, s2, 0, y - alt * 0.78, d / 2 + s2 / 2 - 0.02);
-  b.box(k, w + 2 * s2, alt * 0.55, s2, 0, y - alt * 0.78, -d / 2 - s2 / 2 + 0.02);
-  b.box(k, s2, alt * 0.55, d, -w / 2 - s2 / 2 + 0.02, y - alt * 0.78, 0);
-  b.box(k, s2, alt * 0.55, d, w / 2 + s2 / 2 - 0.02, y - alt * 0.78, 0);
-}
-
-// Lampione con base, palo, lanterna e cappello. Base a y=0.
-function lampione(b, q, x, z, kPalo = 'scuro', kLuce = 'cornice', h = 3.4) {
-  const d = det(q), s = seg(q, 12, 9, 6);
-  b.cyl(kPalo, 0.16, 0.22, 0.5, s, x, 0.25, z);
-  b.cyl(kPalo, 0.055, 0.075, h - 0.4, s, x, 0.4 + (h - 0.4) / 2, z);
-  b.sfera(kLuce, 0.21, x, h + 0.05, z, 1, 1.15, 1, s);
-  b.cono(kPalo, 0.34, 0.3, s, x, h + 0.38, z);
-  if (d === 2) b.sfera(kPalo, 0.07, x, h + 0.58, z, 1, 1, 1, 8);
-}
-// Insegna generica senza marchi: pannello e barre che suggeriscono scritte.
-function insegna(b, q, x, y, z, w, k = 'accento', kBarre = 'cornice', ry = 0) {
-  const d = det(q);
-  b.push(x, y, z, ry);
-  b.box(k, w, 0.8, 0.16, 0, 0, 0);
-  b.box(kBarre, w + 0.18, 0.12, 0.2, 0, 0.46, 0);
+  b.box('vetro', 2.0, 0.5, 0.12, 0, 4.02, 0.1); // sopraluce
+  // colonne con base e capitello
+  for (const s of [-1, 1]) {
+    b.box('cornice', 0.62, 0.5, 0.62, s * 1.72, 0.95, 0.62);
+    b.cyl('cornice', 0.27, 0.31, 2.55, seg(q, 14, 11, 8), s * 1.72, 2.48, 0.62);
+    b.box('cornice', 0.68, 0.34, 0.68, s * 1.72, 3.92, 0.62);
+  }
+  b.box('cornice', 4.35, 0.44, 1.35, 0, 4.3, 0.45); // trabeazione
+  b.tetto2(op.frontone || 'cornice', 4.5, 0.8, 1.3, 0, 4.52, 0.45, Math.PI / 2);
+  b.box(op.frontone || 'cornice', 4.5, 0.2, 1.42, 0, 4.55, 0.45); // gronda frontone
+  // pensilina a righe geometriche tra le colonne
   if (d > 0) {
-    const n = Math.max(3, Math.round(w / 1.35));
+    const n = 5;
     for (let i = 0; i < n; i++)
-      b.box(kBarre, 0.72, 0.3, 0.06, -w / 2 + ((i + 0.5) * w) / n, 0, 0.11);
+      b.box(i % 2 ? 'cornice' : kTenda, 3.5 / n, 0.1, 1.35, -1.75 + ((i + 0.5) * 3.5) / n, 3.95, 0.72, 0, 0.34);
   }
-  if (d === 2) for (let i = 0; i < Math.max(4, Math.round(w / 0.9)); i++)
-    b.sfera(kBarre, 0.055, -w / 2 + 0.4 + i * ((w - 0.8) / Math.max(3, Math.round(w / 0.9) - 1)), -0.52, 0.05, 1, 1, 1, 7);
+  // lanterne grandi ai lati
+  for (const s of [-1, 1]) lanterna(b, q, s * 2.55, 3.1, 0.1);
   b.pop();
 }
-// Siepe in fioriera rettangolare.
-function siepe(b, q, x, z, w, kFoglie = 'accento', kVaso = 'cornice') {
+
+// Lanterna da ingresso GRANDE: braccio, vetro luminoso, cappello a cono.
+function lanterna(b, q, x, y, z) {
   const d = det(q);
-  b.box(kVaso, w, 0.5, 0.85, x, 0.25, z);
-  const n = d === 2 ? Math.max(3, Math.round(w / 0.85)) : d === 1 ? 3 : 2;
-  for (let i = 0; i < n; i++)
-    b.sfera(kFoglie, 0.46, x - w / 2 + ((i + 0.5) * w) / n, 0.78, z, 1.2, 0.78, 0.95, seg(q, 11, 9, 7));
-}
-// Alberello con tronco e chioma a tre sfere.
-function albero(b, q, x, z, scala = 1, kFoglie = 'accento', kTronco = 'scuro') {
-  const d = det(q), s = seg(q, 13, 10, 7);
-  b.cyl(kTronco, 0.09 * scala, 0.14 * scala, 1.7 * scala, 8, x, 0.85 * scala, z);
-  b.sfera(kFoglie, 0.95 * scala, x, 2.35 * scala, z, 1, 1.08, 1, s);
-  if (d > 0) {
-    b.sfera(kFoglie, 0.62 * scala, x + 0.62 * scala, 1.95 * scala, z + 0.18 * scala, 1, 1, 1, s);
-    b.sfera(kFoglie, 0.55 * scala, x - 0.58 * scala, 2.05 * scala, z - 0.15 * scala, 1, 1, 1, s);
-  }
-}
-// Comignolo con cappello a quota base y.
-function comignolo(b, q, x, y, z, k = 'cornice', kCappello = 'scuro') {
-  b.box(k, 0.7, 1.7, 0.7, x, y + 0.85, z);
-  b.box(kCappello, 0.98, 0.24, 0.98, x, y + 1.82, z);
-  if (det(q) === 2) b.box(k, 0.5, 0.35, 0.5, x, y + 2.1, z);
-}
-// Antenna TV generica a quota base y.
-function antenna(b, q, x, y, z, k = 'scuro') {
-  if (det(q) === 0) return;
-  b.cyl(k, 0.035, 0.05, 2.6, 6, x, y + 1.3, z);
-  b.box(k, 1.25, 0.06, 0.06, x, y + 2.35, z);
-  b.box(k, 0.95, 0.06, 0.06, x, y + 1.95, z, Math.PI / 2);
-  if (det(q) === 2) b.box(k, 0.7, 0.06, 0.06, x, y + 1.6, z);
-}
-// Bandiera generica su asta, base a y.
-function bandiera(b, q, x, y, z, k = 'accento', kAsta = 'scuro', h = 3.6, kStriscia = 'cornice') {
-  b.cyl(kAsta, 0.045, 0.06, h, 8, x, y + h / 2, z);
-  b.box(k, 1.55, 0.92, 0.05, x + 0.82, y + h - 0.62, z);
-  if (det(q) > 0) b.box(kStriscia, 1.55, 0.3, 0.06, x + 0.82, y + h - 0.62, z);
-  if (det(q) === 2) b.sfera(k, 0.1, x, y + h + 0.1, z, 1, 1, 1, 8);
-}
-// Cuore decorativo generico estruso, centro in (x,y,z), facciata +Z.
-function cuore(b, q, x, y, z, scala = 1, k = 'accento') {
-  const f = new THREE.Shape();
-  f.moveTo(0, -0.55);
-  f.bezierCurveTo(-1.05, 0.12, -0.62, 0.95, 0, 0.42);
-  f.bezierCurveTo(0.62, 0.95, 1.05, 0.12, 0, -0.55);
-  const g = new THREE.ExtrudeGeometry(f, { depth: 0.16, bevelEnabled: false, curveSegments: seg(q, 14, 9, 5) });
-  g.scale(scala, scala, 1);
-  b.push(x, y, z); b.add(g, k); b.pop();
+  b.box('scuro', 0.1, 0.1, 0.85, x, y + 0.62, z + 0.4);
+  b.box('vetro', 0.5, 0.72, 0.5, x, y, z + 0.78);
+  b.box('scuro', 0.62, 0.12, 0.62, x, y - 0.42, z + 0.78);
+  b.cono('scuro', 0.55, 0.45, seg(q, 10, 8, 6), x, y + 0.58, z + 0.78);
+  if (d === 2) b.sfera('scuro', 0.11, x, y + 0.9, z + 0.78, 1, 1, 1, 7);
 }
 
-// Tenda da sole inclinata con mantovana bianca e bracci laterali.
-// (x,y,z) sul filo facciata, y quota di attacco; ry orienta la facciata.
+// Balcone profondo e leggibile: soletta spessa con mensole, parapetto
+// pieno colorato con corrimano bianco OPPURE ringhiera a pali spessi,
+// fioriera grande con fiori grandi. (x,y,z) sul filo facciata, y = piano.
+function balcone(b, q, x, y, z, w, prof = 1.5, ry = 0, op = {}) {
+  const d = det(q);
+  const kPar = op.parapetto || 'cornice', kFior = op.fioriera || 'tetto', kFiori = op.fiori || 'cornice';
+  b.push(x, y, z, ry);
+  b.box('cornice', w, 0.28, prof, 0, -0.14, prof / 2); // soletta spessa
+  if (d === 0) {
+    b.box(kPar, w, 0.95, 0.18, 0, 0.47, prof - 0.1); // parapetto pieno
+    b.pop(); return;
+  }
+  b.box(op.bordo || 'scuro', w, 0.18, 0.16, 0, -0.34, prof - 0.06); // bordo scuro sotto
+  if (d === 2) for (const sx of [-w / 2 + 0.45, w / 2 - 0.45])
+    b.box('cornice', 0.32, 0.8, 1.0, sx, -0.66, 0.48); // mensole grandi
+  if (op.tipo === 'ringhiera') {
+    const alt = 1.08;
+    b.box('cornice', w, 0.18, 0.22, 0, alt, prof - 0.1); // corrimano bianco spesso
+    const n = Math.max(3, Math.round(w / (d === 2 ? 0.45 : 0.75)));
+    for (let i = 0; i <= n; i++)
+      b.box('scuro', 0.1, alt, 0.1, -w / 2 + 0.12 + (i * (w - 0.24)) / n, alt / 2, prof - 0.1);
+    for (const s of [-1, 1]) b.box(kPar, 0.16, 0.85, prof - 0.15, s * (w / 2 - 0.09), 0.48, prof / 2);
+  } else {
+    b.box(kPar, w, 0.82, 0.2, 0, 0.41, prof - 0.1); // parapetto pieno colorato
+    b.box('cornice', w + 0.18, 0.22, 0.4, 0, 0.93, prof - 0.1); // corrimano bianco
+    for (const s of [-1, 1]) {
+      b.box(kPar, 0.2, 0.82, prof - 0.15, s * (w / 2 - 0.1), 0.41, prof / 2);
+      if (d === 2) b.box('cornice', 0.36, 1.2, 0.36, s * (w / 2 - 0.13), 0.6, prof - 0.13); // pilastrino
+    }
+  }
+  // fioriera grande: cassetta, siepe, fiori grandi a scatola
+  const fw = Math.min(w - 0.8, 2.8);
+  b.box(kFior, fw, 0.38, 0.54, 0, 1.16, prof - 0.13);
+  b.box('verde', fw - 0.15, 0.36, 0.46, 0, 1.5, prof - 0.13);
+  const nf = d === 2 ? 5 : 2;
+  for (let i = 0; i < nf; i++)
+    b.box(kFiori, 0.3, 0.3, 0.3, -fw / 2 + ((i + 0.5) * fw) / nf, 1.76, prof - 0.06, i * 0.9);
+  b.pop();
+}
+
+// Tenda da sole a RIGHE GEOMETRICHE grandi (colore/bianco), mantovana a
+// righe, bracci. (x,y,z) sul filo facciata, y quota di attacco.
 function tenda(b, x, y, z, w, k, ry = 0, prof = 1) {
   b.push(x, y, z, ry);
-  b.box(k, w, 0.07, 1.22 * prof, 0, 0, 0.56 * prof, 0, 0.5); // telo inclinato
-  b.box('cornice', w, 0.27, 0.06, 0, -0.36 * prof, 1.1 * prof); // mantovana
-  b.box(k, w, 0.09, 0.07, 0, -0.53 * prof, 1.1 * prof);
-  for (const s of [-1, 1]) b.box('scuro', 0.05, 0.05, 1.15 * prof, s * (w / 2 - 0.09), -0.2 * prof, 0.55 * prof, 0, 0.5);
+  const n = 6;
+  for (let i = 0; i < n; i++)
+    b.box(i % 2 ? 'cornice' : k, w / n, 0.1, 1.45 * prof, -w / 2 + ((i + 0.5) * w) / n, 0, 0.66 * prof, 0, 0.52);
+  b.box(k, w, 0.44, 0.09, 0, -0.56 * prof, 1.28 * prof); // mantovana
+  b.box('cornice', w, 0.16, 0.1, 0, -0.82 * prof, 1.28 * prof);
+  for (const s of [-1, 1]) b.box('scuro', 0.08, 0.08, 1.4 * prof, s * (w / 2 - 0.1), -0.28 * prof, 0.62 * prof, 0, 0.52);
   b.pop();
-}
-// Panni stesi generici colorati su un filo. (x,y,z) centro del filo.
-function panni(b, x, y, z, w, colori, ry = 0) {
-  b.push(x, y, z, ry);
-  b.cyl('scuro', 0.02, 0.02, w, 5, 0, 0, 0, 0, 0, Math.PI / 2); // filo
-  const alt = [0.88, 0.64, 0.98, 0.72, 0.82, 0.6];
-  const n = Math.max(3, Math.round(w / 0.95));
-  for (let i = 0; i < n; i++) {
-    const h = alt[i % alt.length], cw = w / n - 0.14;
-    const cx = -w / 2 + ((i + 0.5) * w) / n;
-    b.box(colori[i % colori.length], cw, h, 0.05, cx, -h / 2 - 0.04, 0, (i % 2 ? 0.07 : -0.05));
-    b.box('scuro', 0.07, 0.12, 0.07, cx - cw / 2 + 0.08, -0.05, 0); // mollette
-    b.box('scuro', 0.07, 0.12, 0.07, cx + cw / 2 - 0.08, -0.05, 0);
-  }
-  b.pop();
-}
-// Lanterna da ingresso a parete: braccio, vetro, cappello. z sul filo muro.
-function lanternaIngresso(b, q, x, y, z) {
-  const d = det(q);
-  if (d === 2) {
-    b.box('scuro', 0.06, 0.06, 0.48, x, y + 0.42, z + 0.22); // braccio
-    b.box('scuro', 0.05, 0.3, 0.05, x, y + 0.26, z + 0.42); // tirante
-    b.box('scuro', 0.36, 0.06, 0.36, x, y - 0.27, z + 0.42); // base
-  }
-  b.box('vetro', 0.3, 0.44, 0.3, x, y, z + 0.42);
-  b.cono('scuro', 0.32, 0.26, 7, x, y + 0.36, z + 0.42);
-}
-// Siepe in fioriera davanti a un palazzo o su una terrazza (base a yBase).
-// Sfere solo in alta, blocco con ciuffo in media, blocco in leggera.
-function siepeFronte(b, q, x, z, w, yBase = 0, kFoglie = 'verde') {
-  const d = det(q);
-  b.box('cornice', w, 0.5, 0.82, x, yBase + 0.25, z); // fioriera
-  if (d === 2) {
-    for (let i = 0; i < 3; i++)
-      b.sfera(kFoglie, 0.45, x - w / 2 + ((i + 0.5) * w) / 3, yBase + 0.74, z, 1.18, 0.76, 0.92, 9);
-  } else if (d === 1) {
-    b.box(kFoglie, w - 0.12, 0.52, 0.66, x, yBase + 0.72, z);
-    b.sfera(kFoglie, 0.42, x, yBase + 0.92, z, 1.7, 0.62, 0.85, 6);
-  } else {
-    b.box(kFoglie, w - 0.08, 0.62, 0.72, x, yBase + 0.78, z);
-  }
-}
-// Palma piccola in vaso: tronco inclinato a segmenti, fronde a lama, noci.
-function palma(b, x, z, scala = 1, kVaso = 'accento') {
-  b.cyl(kVaso, 0.42 * scala, 0.52 * scala, 0.62 * scala, 10, x, 0.31 * scala, z);
-  let px = x, py = 0.55 * scala;
-  for (let i = 0; i < 3; i++) {
-    b.cyl('legno', 0.09 * scala, 0.12 * scala, 1.05 * scala, 8, px + 0.09 * scala, py + 0.5 * scala, z, 0, 0, -0.18);
-    px += 0.18 * scala; py += 0.98 * scala;
-  }
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2 + 0.4;
-    b.push(px, py + 0.12 * scala, z, a);
-    b.box('verde', 1.95 * scala, 0.06, 0.36 * scala, 0.92 * scala, -0.2 * scala, 0, 0, 0, -0.44);
-    b.pop();
-  }
-  b.sfera('paglia', 0.16 * scala, px - 0.14 * scala, py - 0.08 * scala, z + 0.1 * scala, 1, 1, 1, 6);
-  b.sfera('paglia', 0.14 * scala, px + 0.16 * scala, py - 0.12 * scala, z - 0.08 * scala, 1, 1, 1, 6);
 }
 
-// ---- Materiali condivisi Santoria: intonaci colorati, mare, legno chiaro ----
-// Intonaco: grana fine, velature verticali e una fascia d'ombra in basso,
-// cosi' le grandi pareti colorate non risultano piatte.
+// Panni stesi GRANDI e colorati su filo spesso. (x,y,z) centro del filo.
+function panni(b, x, y, z, w, colori, ry = 0) {
+  b.push(x, y, z, ry);
+  b.cyl('scuro', 0.035, 0.035, w + 0.5, 6, 0, 0, 0, 0, 0, Math.PI / 2);
+  const alt = [1.25, 0.9, 1.4, 1.0, 1.15, 0.85];
+  const n = Math.max(3, Math.round(w / 1.15));
+  for (let i = 0; i < n; i++) {
+    const h = alt[i % alt.length], cw = w / n - 0.16;
+    const cx = -w / 2 + ((i + 0.5) * w) / n;
+    b.box(colori[i % colori.length], cw, h, 0.07, cx, -h / 2 - 0.05, 0, (i % 2 ? 0.09 : -0.07));
+  }
+  b.pop();
+}
+
+// Siepe grande in fioriera con fiori, davanti a palazzo/terrazza.
+function siepeFronte(b, q, x, z, w, yBase = 0, kFiori = 'cornice') {
+  const d = det(q);
+  b.box('cornice', w, 0.62, 0.95, x, yBase + 0.31, z);
+  if (d === 0) { b.box('verde', w - 0.15, 0.85, 0.8, x, yBase + 1.05, z); return; }
+  b.box('scuro', w + 0.1, 0.16, 1.02, x, yBase + 0.68, z);
+  const n = d === 2 ? 3 : 2;
+  for (let i = 0; i < n; i++) {
+    const sx = x - w / 2 + ((i + 0.5) * w) / n;
+    b.sfera('verde', 0.55, sx, yBase + 1.12, z, 1.2, 0.82, 0.95, seg(q, 8, 7, 6));
+    if (d === 2) b.box(kFiori, 0.3, 0.3, 0.3, sx + 0.22, yBase + 1.45, z + 0.3, i * 0.9);
+  }
+}
+
+// Alberello in vaso grande: tronco spesso, chioma a tre sfere basse.
+function albero(b, q, x, z, scala = 1) {
+  const d = det(q), s = seg(q, 9, 8, 6);
+  b.cyl('cornice', 0.62 * scala, 0.78 * scala, 0.85 * scala, seg(q, 12, 10, 8), x, 0.42 * scala, z);
+  b.cyl('scuro', 0.16 * scala, 0.24 * scala, 1.9 * scala, 8, x, 1.55 * scala, z);
+  b.sfera('verde', 1.25 * scala, x, 3.15 * scala, z, 1, 1.05, 1, s);
+  if (d > 0) {
+    b.sfera('verde', 0.85 * scala, x + 0.85 * scala, 2.6 * scala, z + 0.25 * scala, 1, 1, 1, s);
+    if (d === 2) b.sfera('verde', 0.75 * scala, x - 0.8 * scala, 2.75 * scala, z - 0.2 * scala, 1, 1, 1, s);
+  }
+}
+// Cornicione GRANDE a due fasce sporgenti + mensole (alta).
+function cornicione(b, q, w, dep, y) {
+  b.box('cornice', w + 0.95, 0.42, dep + 0.95, 0, y, 0);
+  if (det(q) === 0) return;
+  b.box('cornice', w + 0.55, 0.34, dep + 0.55, 0, y - 0.38, 0);
+  if (det(q) === 2) {
+    const n = Math.max(3, Math.round(w / 2.4));
+    for (let i = 0; i < n; i++) {
+      const x = -w / 2 + ((i + 0.5) * w) / n;
+      b.box('cornice', 0.34, 0.5, 0.6, x, y - 0.78, dep / 2 + 0.18);
+      b.box('cornice', 0.34, 0.5, 0.6, x, y - 0.78, -dep / 2 - 0.18);
+    }
+  }
+}
+
+// Comignolo grande con cappello a quota base y.
+function comignolo(b, q, x, y, z, k = 'cornice', kCappello = 'tetto') {
+  b.box(k, 0.95, 1.7, 0.95, x, y + 0.85, z);
+  if (det(q) > 0) b.box(kCappello, 1.3, 0.32, 1.3, x, y + 1.85, z);
+  if (det(q) === 2) b.cyl('scuro', 0.3, 0.36, 0.5, 9, x, y + 2.2, z);
+}
+// Antenna spessa o bandiera sul tetto.
+function antenna(b, q, x, y, z) {
+  if (det(q) === 0) return;
+  b.cyl('scuro', 0.06, 0.09, 2.2, 7, x, y + 1.1, z);
+  b.box('scuro', 1.7, 0.1, 0.1, x, y + 2.0, z);
+  b.box('scuro', 1.3, 0.1, 0.1, x, y + 1.6, z, Math.PI / 2);
+  if (det(q) === 2) b.box('scuro', 0.95, 0.1, 0.1, x, y + 1.25, z);
+}
+function bandiera(b, q, x, y, z, k = 'tetto', kAsta = 'scuro', h = 4.2) {
+  b.cyl(kAsta, 0.07, 0.1, h, 8, x, y + h / 2, z);
+  b.box(k, 2.1, 1.25, 0.08, x + 1.1, y + h - 0.85, z);
+  b.box('cornice', 2.1, 0.42, 0.1, x + 1.1, y + h - 0.85, z);
+  if (det(q) === 2) b.sfera(k, 0.16, x, y + h + 0.16, z, 1, 1, 1, 8);
+}
+
+// ---- Materiali Santoria: colori saturi da borgo di mare, contrasti forti ----
+// Intonaco: velature verticali marcate e grana, fascia d'ombra in basso.
 const texIntonaco = tono => texCanvas(256, 256, (g, w, h) => {
   g.fillStyle = tono; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 26; i++) { // velature
-    g.fillStyle = i % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(90,55,25,0.045)';
-    g.fillRect((i * w) / 26, 0, w / 52, h);
+  for (let i = 0; i < 14; i++) {
+    g.fillStyle = i % 2 ? 'rgba(255,255,255,0.10)' : 'rgba(90,50,20,0.09)';
+    g.fillRect((i * w) / 14, 0, w / 28, h);
   }
-  for (let i = 0; i < 2600; i++) { // grana
-    g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(80,50,20,0.07)';
-    g.fillRect(Math.random() * w, Math.random() * h, 2.5, 2.5);
+  for (let i = 0; i < 3200; i++) {
+    g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.13)' : 'rgba(80,45,15,0.12)';
+    g.fillRect(Math.random() * w, Math.random() * h, 3, 3);
   }
-  const grad = g.createLinearGradient(0, h * 0.82, 0, h);
-  grad.addColorStop(0, 'rgba(70,45,20,0)');
-  grad.addColorStop(1, 'rgba(70,45,20,0.16)');
-  g.fillStyle = grad; g.fillRect(0, h * 0.82, w, h * 0.18);
+  const grad = g.createLinearGradient(0, h * 0.8, 0, h);
+  grad.addColorStop(0, 'rgba(70,40,15,0)');
+  grad.addColorStop(1, 'rgba(70,40,15,0.28)');
+  g.fillStyle = grad; g.fillRect(0, h * 0.8, w, h * 0.2);
 }, 2, 2);
-// Tela a righe corallo/bianco con cucitura e ombra su ogni striscia.
-const texRighe = texCanvas(256, 128, (g, w, h) => {
-  for (let i = 0; i < 12; i++) {
-    const x = (i * w) / 12;
-    g.fillStyle = i % 2 ? '#fdf6ec' : '#e2543e';
-    g.fillRect(x, 0, w / 12, h);
-    g.fillStyle = 'rgba(120,40,25,0.22)';
-    g.fillRect(x, 0, 2, h); // cucitura
-    g.fillStyle = 'rgba(255,255,255,0.14)';
-    g.fillRect(x + w / 36, 0, w / 36, h); // luce sulla piega
+// Tegole: file di coppi con ombra forte sotto ogni fila.
+const texTegole = texCanvas(256, 256, (g, w, h) => {
+  g.fillStyle = '#b23a1e'; g.fillRect(0, 0, w, h);
+  const righe = 6, cols = 8;
+  for (let r = 0; r < righe; r++) {
+    const y = (r * h) / righe;
+    for (let c = 0; c < cols; c++) {
+      const x = (c * w) / cols + (r % 2 ? w / (2 * cols) : 0);
+      const grad = g.createLinearGradient(x, 0, x + w / cols, 0);
+      grad.addColorStop(0, 'rgba(70,20,8,0.55)');
+      grad.addColorStop(0.45, 'rgba(255,170,110,0.35)');
+      grad.addColorStop(1, 'rgba(70,20,8,0.55)');
+      g.fillStyle = grad;
+      g.fillRect(x % w, y, w / cols, h / righe);
+    }
+    g.fillStyle = 'rgba(60,15,5,0.75)';
+    g.fillRect(0, y + h / righe - 7, w, 7); // ombra della fila
+    g.fillStyle = 'rgba(255,190,140,0.35)';
+    g.fillRect(0, y, w, 3);
   }
-}, 1, 1);
-// Legno chiaro con venature e nodi, per pedane, casse e barche.
+}, 4, 3);
+// Legno a tavole: assi con fughe scure e venature, per pedane e banchina.
 const texLegno = texCanvas(256, 256, (g, w, h) => {
-  g.fillStyle = '#a9743f'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 34; i++) {
-    g.strokeStyle = i % 3 ? 'rgba(90,55,25,0.35)' : 'rgba(230,190,140,0.3)';
-    g.lineWidth = 1 + (i % 3);
-    g.beginPath();
-    const y = (i * h) / 34 + Math.sin(i * 2.7) * 3;
-    g.moveTo(0, y);
-    g.bezierCurveTo(w * 0.3, y + 4, w * 0.7, y - 4, w, y + 2);
-    g.stroke();
+  g.fillStyle = '#b07a42'; g.fillRect(0, 0, w, h);
+  const assi = 6;
+  for (let i = 0; i < assi; i++) {
+    const y = (i * h) / assi;
+    g.fillStyle = i % 2 ? 'rgba(255,215,160,0.16)' : 'rgba(90,50,20,0.16)';
+    g.fillRect(0, y, w, h / assi);
+    g.fillStyle = 'rgba(55,30,10,0.85)';
+    g.fillRect(0, y, w, 4); // fuga tra le assi
+    for (let v = 0; v < 7; v++) {
+      g.strokeStyle = 'rgba(95,55,25,0.4)'; g.lineWidth = 1.6;
+      g.beginPath();
+      const yy = y + 8 + v * 5;
+      g.moveTo(0, yy); g.bezierCurveTo(w * 0.3, yy + 3, w * 0.7, yy - 3, w, yy + 2); g.stroke();
+    }
   }
-  for (let i = 0; i < 5; i++) { // nodi
-    const x = 30 + i * 48, y = 40 + ((i * 67) % 170);
-    g.strokeStyle = 'rgba(80,48,20,0.55)'; g.lineWidth = 2;
-    g.beginPath(); g.ellipse(x, y, 7, 4.5, 0.3, 0, Math.PI * 2); g.stroke();
-  }
-}, 1, 1);
-// Paglia: fili dorati incrociati per il tetto del bar.
+}, 2, 2);
+// Paglia: fili dorati fitti e fasce orizzontali d'ombra (strati del tetto).
 const texPaglia = texCanvas(256, 256, (g, w, h) => {
-  g.fillStyle = '#d9b36c'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 420; i++) {
-    g.strokeStyle = ['rgba(150,105,40,0.5)', 'rgba(245,220,160,0.55)', 'rgba(180,135,60,0.5)'][i % 3];
-    g.lineWidth = 1.6;
-    const x = Math.random() * w, y = Math.random() * h, a = Math.PI / 2 + (Math.random() - 0.5) * 0.9;
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 34, y + Math.sin(a) * 34); g.stroke();
+  g.fillStyle = '#dfae54'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 900; i++) {
+    g.strokeStyle = ['rgba(140,90,25,0.65)', 'rgba(255,230,160,0.7)', 'rgba(175,120,45,0.65)'][i % 3];
+    g.lineWidth = 2.2;
+    const x = Math.random() * w, y = Math.random() * h, a = Math.PI / 2 + (Math.random() - 0.5) * 0.7;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 42, y + Math.sin(a) * 42); g.stroke();
+  }
+  for (let r = 0; r < 4; r++) {
+    g.fillStyle = 'rgba(110,70,20,0.45)';
+    g.fillRect(0, (r * h) / 4 + h / 4 - 8, w, 8);
   }
 }, 3, 3);
-// Pietra a blocchi con fughe, per banchina e basamento del faro.
+// Pietra a blocchi grandi con fughe scure, per banchina e basamento faro.
 const texPietra = texCanvas(256, 256, (g, w, h) => {
-  g.fillStyle = '#b9b0a0'; g.fillRect(0, 0, w, h);
-  const righe = 5;
+  g.fillStyle = '#c4b9a4'; g.fillRect(0, 0, w, h);
+  const righe = 4;
   for (let r = 0; r < righe; r++) {
-    const y = (r * h) / righe, off = r % 2 ? w / 6 : 0;
-    for (let c = -1; c < 4; c++) {
-      const x = off + (c * w) / 3;
-      g.fillStyle = ['rgba(255,252,240,0.13)', 'rgba(90,80,65,0.12)', 'rgba(255,255,255,0.05)'][(r + c + 4) % 3];
-      g.fillRect(x + 2, y + 2, w / 3 - 4, h / righe - 4);
+    const y = (r * h) / righe, off = r % 2 ? w / 4 : 0;
+    for (let c = -1; c < 3; c++) {
+      const x = off + (c * w) / 2;
+      g.fillStyle = ['rgba(255,252,240,0.22)', 'rgba(85,72,52,0.2)', 'rgba(255,255,255,0.08)'][(r + c + 4) % 3];
+      g.fillRect(x + 3, y + 3, w / 2 - 6, h / righe - 6);
     }
-    g.fillStyle = 'rgba(80,70,55,0.5)'; g.fillRect(0, y, w, 2.5);
+    g.fillStyle = 'rgba(65,55,40,0.8)'; g.fillRect(0, y, w, 5);
   }
-  for (let i = 0; i < 900; i++) {
-    g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.09)' : 'rgba(70,60,45,0.09)';
-    g.fillRect(Math.random() * w, Math.random() * h, 2.5, 2.5);
+  for (let i = 0; i < 1200; i++) {
+    g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.14)' : 'rgba(65,55,40,0.14)';
+    g.fillRect(Math.random() * w, Math.random() * h, 3, 3);
   }
 }, 3, 2);
 const MATS = {
-  muro1: mat(0xf6c453, { map: texIntonaco('#f6c453') }), // giallo sole
-  muro2: mat(0xef8354, { map: texIntonaco('#ef8354') }), // arancio corallo
-  muro3: mat(0x7fc8bc, { map: texIntonaco('#7fc8bc') }), // verde acqua
-  muro4: mat(0xf2a7bb, { map: texIntonaco('#f2a7bb') }), // rosa confetto
-  muro5: mat(0x8fb8dd, { map: texIntonaco('#8fb8dd') }), // azzurro mare
-  cornice: mat(0xfffaf0, { r: 0.72 }),
-  vetro: mat(0x9fd4e8, { r: 0.14, m: 0.4 }),
-  scuro: mat(0x37424a, { r: 0.8 }),
-  tetto: mat(0xb5502f, { r: 0.9 }),
-  accento: mat(0x1f7a8c, { r: 0.6 }), // petrolio
-  verde: mat(0x2f7d4f, { r: 0.92 }), // persiane, siepi, palme
-  legno: mat(0xa9743f, { map: texLegno, r: 0.85 }),
-  pietra: mat(0xb9b0a0, { map: texPietra, r: 0.95 }),
-  metallo: mat(0x4c565e, { r: 0.4, m: 0.75 }),
-  tela: mat(0xffffff, { map: texRighe, r: 0.85, doppio: true }),
-  paglia: mat(0xd9b36c, { map: texPaglia, r: 1 }),
-  bianco: mat(0xfdfdf8, { r: 0.65 }),
+  muro1: mat(0xffb81e, { map: texIntonaco('#ffb81e') }), // giallo sole carico
+  muro2: mat(0xff5a36, { map: texIntonaco('#ff5a36') }), // corallo vivo
+  muro3: mat(0x1fae9d, { map: texIntonaco('#1fae9d') }), // verde acqua carico
+  muro4: mat(0xff7d9c, { map: texIntonaco('#ff7d9c') }), // rosa carico
+  muro5: mat(0x2f8fe0, { map: texIntonaco('#2f8fe0') }), // azzurro mare carico
+  cornice: mat(0xfffaf0, { r: 0.7 }),
+  vetro: mat(0x155e7d, { r: 0.15, m: 0.35, e: 0x0d3a52, ei: 0.85 }), // vetro scuro luminoso
+  scuro: mat(0x2e3942, { r: 0.8 }),
+  tetto: mat(0xc2401f, { map: texTegole, r: 0.92 }), // tegole terracotta
+  accento: mat(0x0b7d8c, { r: 0.55 }), // petrolio vivo
+  verde: mat(0x1e9450, { r: 0.9 }), // persiane, siepi, cupola
+  legno: mat(0xb07a42, { map: texLegno, r: 0.85 }),
+  pietra: mat(0xc4b9a4, { map: texPietra, r: 0.95 }),
+  metallo: mat(0x5a666f, { r: 0.38, m: 0.75 }),
+  paglia: mat(0xdfae54, { map: texPaglia, r: 1 }),
+  bianco: mat(0xfdfdf6, { r: 0.6 }),
+  rosso: mat(0xd81f36, { r: 0.55 }), // faro, salvagente, scafo, spicchi
 };
 
-// Palazzo colorato parametrico: balconi, logge ad arco, torretta, scalini,
-// bovindo. Dettagli da borgo di mare: tende da sole e panni stesi in alta,
-// lanterne d'ingresso e siepi davanti da media, albero in alta, comignoli
-// e antenne sul tetto, persiane in due colori alternati (solo alta).
-// Ogni palazzo usa al massimo 6 materiali (6 mesh).
+// Palazzo colorato parametrico, sagome diverse: balconi, logge ad arco,
+// torretta con cupola, terrazze a scalini, bovindo vetrato. Fianchi e retro
+// trattati come la facciata (finestre grandi, persiane, marcapiano, lesene)
+// perche' in gioco si gira intorno. Max 6 materiali per palazzo.
 function palazzo(q, op) {
   const b = new B(), d = det(q);
   const { w, dep, piani, muro, variante } = op;
-  const hp = 3.1, H = piani * hp + 0.8;
-  b.box('cornice', w + 0.5, 0.8, dep + 0.5, 0, 0.4, 0);
+  const hp = 3.15, H = piani * hp + 1.0;
+  const acc = op.accento; // 'verde' oppure 'accento'
+  // zoccolo alto bianco con fascia scura
+  b.box('cornice', w + 0.7, 1.0, dep + 0.7, 0, 0.5, 0);
+  b.box('scuro', w + 0.85, 0.28, dep + 0.85, 0, 1.05, 0);
   if (variante === 'scalini') {
     for (let p = 0; p < piani; p++) {
-      const arr = p * 1.25;
-      b.box(muro, w, hp, dep - arr, 0, 0.8 + p * hp + hp / 2, -arr / 2);
-      b.box('cornice', w + 0.45, 0.3, dep - arr + 0.45, 0, 0.8 + (p + 1) * hp + 0.12, -arr / 2);
-      if (p > 0 && d > 0) balcone(b, q, 0, 0.8 + p * hp + 0.28, dep / 2 - arr + 0.1, w - 2.0, 1.05, 0, 'cornice', op.ringhiera, op.fiorieraBalcone, op.fiori);
-      if (p >= 2 && d === 2) { // siepi agli angoli delle terrazze a scalini
-        siepeFronte(b, q, -w / 2 + 1.55, dep / 2 - arr + 0.62, 2.1, 0.8 + p * hp + 0.28);
-        siepeFronte(b, q, w / 2 - 1.55, dep / 2 - arr + 0.62, 2.1, 0.8 + p * hp + 0.28);
+      const arr = p * 1.35;
+      b.box(muro, w, hp, dep - arr, 0, 1.0 + p * hp + hp / 2, -arr / 2);
+      // terrazza: soletta sporgente + parapetto pieno frontale
+      b.box('cornice', w + 0.6, 0.34, dep - arr + 0.6, 0, 1.0 + (p + 1) * hp + 0.1, -arr / 2);
+      if (p > 0) {
+        const zt = dep / 2 - arr + 0.32, yt = 1.0 + p * hp + 0.32;
+        b.box(acc, w - 0.4, 0.72, 0.2, 0, yt + 0.36, zt);
+        if (d > 0) b.box('cornice', w - 0.2, 0.2, 0.38, 0, yt + 0.82, zt);
+        if (d === 2) for (let i = 0; i < 4; i++)
+          b.box(i % 2 ? 'cornice' : 'verde', 0.44, 0.44, 0.44, -w / 2 + 1.9 + i * ((w - 3.8) / 3), yt + 1.12, zt, i * 0.8);
       }
     }
   } else {
-    b.box(muro, w, piani * hp, dep, 0, 0.8 + (piani * hp) / 2, 0);
+    b.box(muro, w, piani * hp, dep, 0, 1.0 + (piani * hp) / 2, 0);
   }
+  // lesene verticali bianche: angoli + tra le colonne, fronte e fianchi
   const colonne = op.colonne;
+  if (variante !== 'scalini' && d > 0) {
+    for (let c = 0; c <= colonne; c++) {
+      const x = -w / 2 + (c * w) / colonne;
+      b.box('cornice', 0.42, piani * hp, 0.26, x, 1.0 + (piani * hp) / 2, dep / 2 + 0.05);
+      if (d === 2) b.box('cornice', 0.42, piani * hp, 0.26, x, 1.0 + (piani * hp) / 2, -dep / 2 - 0.05);
+    }
+    for (const s of [-1, 1]) for (const zz of [-dep / 2, 0, dep / 2])
+      b.box('cornice', 0.26, piani * hp, 0.42, s * (w / 2 + 0.05), 1.0 + (piani * hp) / 2, zz);
+  }
   for (let p = 0; p < piani; p++) {
-    const y = 0.8 + p * hp + 1.78;
-    const zf = variante === 'scalini' ? dep / 2 - p * 1.25 : dep / 2;
+    const y = 1.0 + p * hp + 1.85;
+    const zf = variante === 'scalini' ? dep / 2 - p * 1.35 : dep / 2;
+    // fascia marcapiano bianca sporgente a ogni piano
+    if (variante !== 'scalini')
+      b.box('cornice', w + 0.42, 0.3, dep + 0.42, 0, 1.0 + (p + 1) * hp - 0.05, 0);
     for (let c = 0; c < colonne; c++) {
       const x = -w / 2 + ((c + 0.5) * w) / colonne;
-      if (p === 0 && Math.abs(x) < 1.25) continue;
+      if (p === 0 && Math.abs(x) < 1.6) continue; // portale centrale
       if (variante === 'bovindo' && c === Math.floor(colonne / 2) && p > 0) continue;
+      if (variante === 'torretta' && c === colonne - 1) continue; // torretta d'angolo
       const pf = p > 0 && variante !== 'finestre';
-      finestra(b, q, x, y, zf, pf ? 1.45 : 1.15, pf ? 2.3 : 1.55, 0,
-        {
-          persiane: d === 2 ? op.persiane[(p + c) % 3 === 0 ? 1 : 0] : null,
-          fioriera: d === 2 && op.fioriera && pf ? op.fiorieraBalcone : null,
-          fiori: op.fiori,
-        });
+      const pers = op.persiane[(p + c) % 3 === 0 ? 1 : 0];
+      if (p === 0) {
+        // vetrina / finestra grande del piano terra con tenda a righe
+        finestra(b, q, x, y - 0.15, zf, 1.85, 2.35, 0, { persiane: null });
+        if (d > 0) tenda(b, x, y + 1.55, zf + 0.1, 2.9, acc);
+      } else {
+        finestra(b, q, x, y, zf, pf ? 1.55 : 1.3, pf ? 2.45 : 1.8, 0,
+          { persiane: pers, fioriera: d === 2 && op.fioriera && pf ? op.fiorieraBalcone : null, fiori: op.fiori });
+      }
       if (pf && variante === 'balconi') {
-        balcone(b, q, x, y - 1.22, zf, 2.35, (p + c) % 2 ? 1.35 : 1.05, 0, 'cornice', op.ringhiera, op.fiorieraBalcone, op.fiori);
-        if (d === 2) tenda(b, x, y + 1.55, zf + 0.04, 2.55, op.tenda);
+        balcone(b, q, x, y - 1.32, zf, 3.15, 1.55, 0,
+          { tipo: (p + c) % 2 ? 'ringhiera' : 'pieno', parapetto: acc, fioriera: op.fiorieraBalcone, fiori: op.fiori, bordo: 'scuro' });
+        if (d === 2) tenda(b, x, y + 1.72, zf + 0.12, 3.0, acc);
       }
       if (pf && (variante === 'scalini' || variante === 'torretta') && d === 2)
-        tenda(b, x, y + 1.55, zf + 0.04, 2.4, op.tenda);
+        tenda(b, x, y + 1.72, zf + 0.12, 2.85, acc);
       if (pf && variante === 'logge') {
-        // loggia ad arco: pilastri, arco a tutto sesto, parapetto
-        b.box('cornice', 0.24, hp - 0.15, 0.24, x - 1.28, y - 0.22, zf + 1.12);
-        b.box('cornice', 0.24, hp - 0.15, 0.24, x + 1.28, y - 0.22, zf + 1.12);
-        if (d === 0) { // leggera: architrave semplice con chiave centrale
-          b.box('cornice', 2.95, 0.36, 0.32, x, y + 1.7, zf + 1.12);
-          b.box('cornice', 0.34, 0.62, 0.36, x, y + 1.62, zf + 1.12); // chiave
-        } else {
-          b.toro('cornice', 1.28, 0.17, x, y + 0.72, zf + 1.12, 0, 0, 0, seg(q, 18, 12, 8), Math.PI);
-          if (d === 2) b.box('cornice', 0.36, 0.72, 0.4, x, y + 1.95, zf + 1.12); // chiave d'arco
+        // loggia ad arco grande: pilastri spessi, arco a segmenti, parapetto
+        const zl = zf + 1.45;
+        for (const s of [-1, 1]) {
+          b.box('cornice', 0.42, hp + 0.1, 0.42, x + s * 1.5, y - 0.25, zl);
+          if (d > 0) b.box(acc, 0.55, 0.4, 0.55, x + s * 1.5, y + 1.28, zl); // capitello colorato
         }
-        b.box('cornice', 2.85, 0.26, 1.4, x, y + 2.12, zf + 0.58);
-        balcone(b, q, x, y - 1.22, zf, 2.6, 1.18, 0, 'cornice', 'cornice', op.fiorieraBalcone, op.fiori);
-        if (d === 2 && p === piani - 1) panni(b, x, y - 0.18, zf + 1.34, 2.25, op.panni);
+        if (d === 0) {
+          b.box('cornice', 3.5, 0.55, 0.45, x, y + 1.75, zl);
+        } else {
+          for (let i = 0; i < 5; i++) { // arco a tutto sesto a segmenti spessi
+            const a = (i / 4) * Math.PI;
+            b.box(acc, 0.95, 0.42, 0.45, x + Math.cos(a) * 1.5, y + 1.05 + Math.sin(a) * 1.05, zl, 0, 0, a + Math.PI / 2);
+          }
+          b.box('cornice', 0.5, 0.95, 0.52, x, y + 2.25, zl); // chiave d'arco bianca
+        }
+        if (d > 0) b.box('cornice', 3.45, 0.34, 1.85, x, y + 2.42, zf + 0.72); // soffitto loggia
+        balcone(b, q, x, y - 1.32, zf, 3.3, 1.5, 0,
+          { tipo: 'pieno', parapetto: acc, fioriera: op.fiorieraBalcone, fiori: op.fiori, bordo: 'scuro' });
+        if (d === 2 && p === piani - 1) panni(b, x, y - 0.05, zl + 0.35, 2.7, op.panni);
       }
     }
-    if (d > 0) for (const s of [-1, 1]) for (let i = 0; i < 2; i++)
-      finestra(b, q, s * w / 2, y, -dep / 4 + i * dep / 2, 1.05, 1.45, s * Math.PI / 2);
+    // fianchi: finestre grandi con persiane come in facciata
+    const nSide = d === 0 ? 0 : 2;
+    for (const s of [-1, 1]) for (let i = 0; i < nSide; i++) {
+      const zz = nSide === 1 ? 0 : -dep / 4 + i * dep / 2;
+      if (variante === 'torretta' && s > 0 && zz > 0) continue;
+      finestra(b, q, s * w / 2, y, zz, 1.35, 2.0, s * Math.PI / 2,
+        { semplice: true, persiane: d > 0 ? op.persiane[(p + i) % 3 === 0 ? 1 : 0] : null });
+      if (d === 2 && p > 0 && i === 0 && variante !== 'scalini')
+        tenda(b, s * w / 2, y + 1.55, zz, 2.3, acc, s * Math.PI / 2, 0.85);
+    }
+    // retro in alta: finestre semplici con persiane
     if (d === 2) for (let c = 0; c < colonne; c++)
-      finestra(b, q, -w / 2 + ((c + 0.5) * w) / colonne, y, -dep / 2, 1.1, 1.45, Math.PI);
-    if (d > 0 && variante !== 'scalini') b.box('cornice', w + 0.26, 0.22, dep + 0.26, 0, 0.8 + (p + 1) * hp - 0.06, 0);
+      finestra(b, q, -w / 2 + ((c + 0.5) * w) / colonne, y, -dep / 2, 1.3, 1.9, Math.PI,
+        { semplice: true, persiane: op.persiane[c % 3 === 0 ? 1 : 0] });
   }
-  // Panni stesi in alta, posizione secondo la variante
+  // panni stesi grandi, posizione secondo la variante
   if (d === 2 && variante === 'balconi') {
-    panni(b, -w / 4 - 0.4, 0.8 + 2 * hp + 1.56, dep / 2 + 1.52, 4.6, op.panni);
-    panni(b, w / 4 + 0.4, 0.8 + 3 * hp + 1.56, dep / 2 + 1.52, 4.6, op.panni);
+    panni(b, -w / 4 - 0.3, 1.0 + 2 * hp + 1.7, dep / 2 + 1.85, 5.2, op.panni);
+    panni(b, w / 4 + 0.3, 1.0 + 3 * hp + 1.7, dep / 2 + 1.85, 5.2, op.panni);
   }
   if (d === 2 && variante === 'scalini')
-    panni(b, 0, 0.8 + 3 * hp + 1.32, dep / 2 - 3 * 1.25 + 1.32, 5.2, op.panni);
+    panni(b, 0, 1.0 + 3 * hp + 1.55, dep / 2 - 3 * 1.35 + 1.7, 5.8, op.panni);
   if (d === 2 && variante === 'torretta')
-    panni(b, -1.4, H - 0.62, dep / 2 + 0.55, 6.2, op.panni);
+    panni(b, -1.6, H - 0.75, dep / 2 + 0.75, 6.4, op.panni);
   if (d === 2 && variante === 'bovindo')
-    panni(b, w / 2 + 0.42, H - 1.7, -0.6, 5.4, op.panni, Math.PI / 2);
-  // Ingresso: porta (sul bovindo se presente), pensilina, lanterne, siepi
-  const zPorta = variante === 'bovindo' ? dep / 2 + 1.18 : dep / 2;
-  porta(b, q, 0, zPorta, 1.5, 2.6, 0, op.porta);
-  if (d > 0) b.box('cornice', 2.7, 0.17, 1.15, 0, 3.05, zPorta + 0.52);
-  if (d > 0) for (const s of [-1, 1])
-    lanternaIngresso(b, q, s * (variante === 'bovindo' ? 1.18 : 1.5), 2.62, zPorta);
-  for (const s of [-1, 1])
-    siepeFronte(b, q, s * (variante === 'bovindo' ? 2.62 : 2.85), dep / 2 + (variante === 'bovindo' ? 1.55 : 0.82), 2.3);
-  if (d === 2) // alberello davanti, lato alternato per palazzo
-    albero(b, q, op.alberoX * (w / 2 - 1.75), dep / 2 + 0.5, 0.92, 'verde', 'scuro');
-  if (variante === 'bovindo') {
-    b.box(muro, 2.9, piani * hp - 0.4, 1.25, 0, 0.8 + (piani * hp - 0.4) / 2, dep / 2 + 0.55);
-    for (let p = 1; p < piani; p++) {
-      finestra(b, q, 0, 0.8 + p * hp + 1.78, dep / 2 + 1.18, 1.7, 1.9, 0,
-        { persiane: d === 2 ? op.persiane[p % 3 === 0 ? 1 : 0] : null, fioriera: d === 2 ? op.fiorieraBalcone : null, fiori: op.fiori });
-      if (d === 2) tenda(b, 0, 0.8 + p * hp + 3.05, dep / 2 + 1.22, 2.15, op.tenda);
-    }
-    if (d > 0) for (let p = 1; p < piani; p++) {
-      finestra(b, q, -1.45, 0.8 + p * hp + 1.78, dep / 2 + 0.55, 0.85, 1.5, -Math.PI / 2);
-      finestra(b, q, 1.45, 0.8 + p * hp + 1.78, dep / 2 + 0.55, 0.85, 1.5, Math.PI / 2);
-      if (d === 2) {
-        tenda(b, -1.45, 0.8 + p * hp + 2.82, dep / 2 + 0.55, 1.25, op.tenda, -Math.PI / 2, 0.8);
-        tenda(b, 1.45, 0.8 + p * hp + 2.82, dep / 2 + 0.55, 1.25, op.tenda, Math.PI / 2, 0.8);
+    panni(b, w / 2 + 0.65, H - 1.9, -0.6, 5.8, op.panni, Math.PI / 2);
+  if (d === 2) { // grondaie verticali agli angoli frontali + targa civica
+    for (const s of [-1, 1]) {
+      if (variante === 'scalini') { // sui fianchi, la fronte arretra a scalini
+        b.cyl('scuro', 0.09, 0.09, H - 0.6, 7, s * (w / 2 + 0.32), (H - 0.6) / 2 + 0.4, dep / 2 - 0.4);
+      } else {
+        b.cyl('scuro', 0.09, 0.09, H - 0.6, 7, s * (w / 2 - 0.35), (H - 0.6) / 2 + 0.4, dep / 2 + 0.32);
+        b.cyl('scuro', 0.09, 0.09, 0.7, 7, s * (w / 2 - 0.35), 0.55, dep / 2 + 0.55, 0, 0.7);
       }
     }
-    b.cono('tetto', 2.35, 1.7, 4, 0, H + 0.55, dep / 2 + 0.55, Math.PI / 4);
+    b.box(acc, 0.85, 0.65, 0.12, 2.35, 2.9, dep / 2 + 0.18); // targa colorata
+    b.box('cornice', 0.6, 0.4, 0.08, 2.35, 2.9, dep / 2 + 0.26);
+  }
+  // ingresso: portale vero (sul bovindo se presente), siepi, albero
+  const zPorta = variante === 'bovindo' ? dep / 2 + 1.45 : dep / 2;
+  portale(b, q, 0, zPorta, { porta: acc, tenda: acc, frontone: op.frontone });
+  for (const s of [-1, 1])
+    siepeFronte(b, q, s * (variante === 'bovindo' ? 3.0 : 3.35), dep / 2 + (variante === 'bovindo' ? 1.9 : 1.05), 2.6, 0, op.fiori);
+  if (d > 0) albero(b, q, op.alberoX * (w / 2 - 1.9), dep / 2 + 0.35, 0.92);
+  if (variante === 'bovindo') {
+    // bovindo vetrato grande con fasce bianche a ogni piano
+    b.box(muro, 3.5, piani * hp - 0.2, 1.55, 0, 1.0 + (piani * hp - 0.2) / 2, dep / 2 + 0.72);
+    for (let p = 1; p < piani; p++) {
+      const y = 1.0 + p * hp + 1.85;
+      b.box('cornice', 3.85, 0.36, 1.9, 0, 1.0 + p * hp - 0.05, dep / 2 + 0.72);
+      finestra(b, q, 0, y, dep / 2 + 1.5, 2.15, 2.35, 0,
+        { persiane: op.persiane[p % 3 === 0 ? 1 : 0], fioriera: d === 2 ? op.fiorieraBalcone : null, fiori: op.fiori });
+      if (d === 2) tenda(b, 0, y + 1.72, dep / 2 + 1.62, 2.9, acc);
+      if (d > 0) for (const s of [-1, 1]) {
+        finestra(b, q, s * 1.75, y, dep / 2 + 0.72, 1.0, 1.9, s * Math.PI / 2, { semplice: true, persiane: null });
+        if (d === 2) tenda(b, s * 1.75, y + 1.5, dep / 2 + 0.72, 1.5, acc, s * Math.PI / 2, 0.8);
+      }
+    }
+    b.box('cornice', 4.1, 0.4, 2.2, 0, H - 0.1, dep / 2 + 0.72);
+    b.cono('tetto', 2.85, 2.1, 4, 0, H + 1.05, dep / 2 + 0.72, Math.PI / 4);
+    b.sfera('verde', 0.3, 0, H + 2.25, dep / 2 + 0.72, 1, 1, 1, 9);
   }
   if (variante === 'torretta') {
-    const s = seg(q, 18, 12, 9);
-    b.cyl(muro, 2.0, 2.2, H + 2.2, s, w / 2 - 0.5, (H + 2.2) / 2, dep / 2 - 0.5);
-    b.cyl('cornice', 2.3, 2.3, 0.5, s, w / 2 - 0.5, H + 2.45, dep / 2 - 0.5);
-    b.sfera('verde', 2.25, w / 2 - 0.5, H + 2.7, dep / 2 - 0.5, 1, 0.82, 1, s); // cupola in rame ossidato
+    // torretta d'angolo grande: anelli bianchi, finestre su tre lati, cupola
+    const s = seg(q, 18, 13, 9), tx = w / 2 - 0.55, tz = dep / 2 - 0.55;
+    b.cyl(muro, 2.35, 2.6, H + 2.4, s, tx, (H + 2.4) / 2, tz);
+    if (d > 0) for (let p = 1; p <= piani; p++) {
+      const yy = 1.0 + p * hp - 0.05;
+      const rr = 2.6 - (yy / (H + 2.4)) * 0.25 + 0.14;
+      b.cyl('cornice', rr, rr, 0.4, s, tx, yy, tz);
+    }
+    b.cyl('cornice', 2.75, 2.75, 0.55, s, tx, H + 2.62, tz);
+    b.sfera('verde', 2.6, tx, H + 2.85, tz, 1, 0.85, 1, seg(q, 14, 11, 8)); // cupola rame ossidato
+    if (d === 2) for (let i = 0; i < 8; i++) { // costoloni della cupola
+      const a = (i / 8) * Math.PI * 2;
+      b.box('cornice', 0.22, 2.0, 0.22, tx + Math.sin(a) * 2.05, H + 3.7, tz + Math.cos(a) * 2.05, a, 0.62, 0);
+    }
+    if (d === 0) { // leggera: anello e due finestre sulla torretta
+      b.cyl('cornice', 2.72, 2.72, 0.42, s, tx, H + 0.4, tz);
+      for (const yy of [5.6, 11.9]) {
+        b.box('vetro', 1.05, 1.9, 0.2, tx, yy, tz + 2.42);
+        b.box('cornice', 1.45, 0.24, 0.45, tx, yy - 1.05, tz + 2.45);
+      }
+    }
+    b.cyl('scuro', 0.07, 0.1, 1.3, 7, tx, H + 5.35, tz);
+    b.sfera('verde', 0.3, tx, H + 6.15, tz, 1, 1, 1, 9);
     if (d > 0) for (let p = 0; p < piani; p++) {
-      finestra(b, q, w / 2 - 0.5, 0.8 + p * hp + 1.78, dep / 2 + 1.52, 0.9, 1.45, 0);
-      if (d === 2 && p > 0) tenda(b, w / 2 - 0.5, 0.8 + p * hp + 2.82, dep / 2 + 1.56, 1.35, op.tenda, 0, 0.45);
+      const y = 1.0 + p * hp + 1.85, r = 2.6 - ((y) / (H + 2.4)) * 0.25;
+      finestra(b, q, tx, y, tz + r - 0.12, 1.25, 2.15, 0, { semplice: true, persiane: 'tetto' });
+      finestra(b, q, tx + r - 0.12, y, tz, 1.25, 2.15, Math.PI / 2, { semplice: true, persiane: 'tetto' });
+      if (d === 2 && p > 0) tenda(b, tx, y + 1.5, tz + r + 0.02, 1.7, acc, 0, 0.6);
     }
-    if (d === 2) { b.cyl('scuro', 0.05, 0.07, 1.7, 6, w / 2 - 0.5, H + 5.15, dep / 2 - 0.5); b.sfera('verde', 0.2, w / 2 - 0.5, H + 6.1, dep / 2 - 0.5, 1, 1, 1, 10); }
   }
-  cornicione(b, 'cornice', w, dep, H - 0.05, 0.38, 0.38, q);
+  cornicione(b, q, w, dep, H - 0.02);
   if (op.tetto === 'falde') {
-    const altT = op.altezzaTetto || 2.6;
-    b.tetto2('tetto', dep + 1.15, altT, w + 1.15, 0, H, 0, Math.PI / 2);
-    comignolo(b, q, -w / 4, H + altT * 0.42, 0, 'cornice', 'tetto');
-    antenna(b, q, w / 4, H + altT * 0.25, -dep / 6);
+    const altT = op.altezzaTetto || 2.7, larg = dep + 1.3, lung = w + 1.3;
+    b.tetto2('tetto', larg, altT, lung, 0, H + 0.15, 0, Math.PI / 2);
+    // file di tegole geometriche sulle due falde + linea d'ombra
+    const ang = Math.atan2(altT, larg / 2);
+    const nFile = d === 2 ? 5 : d === 1 ? 4 : 1;
+    for (let i = 0; i < nFile; i++) {
+      const t = (i + 0.5) / nFile;
+      const yy = H + 0.15 + t * altT, zz = (larg / 2) * (1 - t);
+      for (const s of [-1, 1]) {
+        b.box('tetto', lung + 0.15, 0.2, (larg / 2) / nFile + 0.55, 0, yy + 0.1, s * zz, 0, s * ang);
+        if (d > 0) b.box('scuro', lung + 0.15, 0.14, 0.22, 0, yy - 0.08, s * (zz + 0.42), 0, s * ang);
+      }
+    }
+    b.cyl('tetto', 0.34, 0.34, lung + 0.2, seg(q, 10, 8, 6), 0, H + 0.15 + altT + 0.12, 0, 0, 0, Math.PI / 2); // colmo
+    b.box('cornice', lung + 0.2, 0.3, 0.4, 0, H + 0.18, larg / 2 + 0.05); // gronda bianca
+    b.box('cornice', lung + 0.2, 0.3, 0.4, 0, H + 0.18, -larg / 2 - 0.05);
+    comignolo(b, q, -w / 4, H + altT * 0.45, 0, 'cornice', 'tetto');
+    if (d === 2) comignolo(b, q, w / 3, H + altT * 0.45, -dep / 5, 'cornice', 'tetto');
+    antenna(b, q, w / 4, H + altT * 0.3, -dep / 6);
   } else if (op.tetto === 'mansarda') {
-    b.cono('tetto', Math.hypot(w, dep) / 2 + 0.3, 3.1, 4, 0, H + 1.55, 0, Math.PI / 4);
-    if (d > 0) for (const x of [-w / 4, w / 4]) {
-      b.box(muro, 1.2, 1.4, 0.95, x, H + 0.9, dep / 2 - 0.6);
-      finestra(b, q, x, H + 0.95, dep / 2 - 0.1, 0.8, 1.05, 0);
-      b.tetto2('tetto', 1.5, 0.68, 1.2, x, H + 1.62, dep / 2 - 0.6, 0);
-      if (d === 2) tenda(b, x, H + 1.72, dep / 2 - 0.06, 1.15, op.tenda, 0, 0.7);
+    b.cono('tetto', Math.hypot(w, dep) / 2 + 0.45, 3.1, 4, 0, H + 1.55, 0, Math.PI / 4);
+    b.box('cornice', w + 1.1, 0.36, dep + 1.1, 0, H + 0.18, 0); // gronda mansarda
+    if (d > 0) for (const x of [-w / 4 - 0.4, w / 4 + 0.4]) {
+      // abbaini grandi con finestre e tettino
+      b.box(muro, 1.7, 1.95, 1.35, x, H + 1.15, dep / 2 - 0.75);
+      finestra(b, q, x, H + 1.25, dep / 2 - 0.05, 1.05, 1.45, 0, { semplice: true, persiane: null });
+      b.tetto2('tetto', 2.15, 0.95, 1.75, x, H + 2.12, dep / 2 - 0.75, 0);
+      if (d === 2) tenda(b, x, H + 2.25, dep / 2 + 0.02, 1.6, acc, 0, 0.7);
     }
-    comignolo(b, q, -w / 3, H + 1.15, -dep / 4, 'cornice', 'tetto');
-    antenna(b, q, w / 4, H + 0.6, -dep / 6);
+    comignolo(b, q, -w / 3, H + 1.4, -dep / 4, 'cornice', 'tetto');
+    antenna(b, q, w / 4, H + 0.8, -dep / 6);
   } else {
-    b.box('cornice', w - 0.7, 0.95, dep - 0.7, 0, H + 0.47, 0); // attico
-    if (d > 0) { // pergola in terrazza, slats fitti in alta
-      for (const x of [-w / 4, w / 4]) for (const z of [-dep / 4, dep / 4])
-        b.box(op.ringhiera, 0.15, 2.15, 0.15, x, H + 2.0, z);
-      const nSlat = d === 2 ? 6 : 4;
-      for (let i = 0; i < nSlat; i++)
-        b.box(op.ringhiera, w / 2 + 0.7, 0.09, 0.24, 0, H + 3.12, -dep / 4 + (i * dep) / (2 * (nSlat - 1)));
+    // tetto piano: parapetto pieno, attico, pergola a travi spesse, vasi
+    b.box('cornice', w + 0.3, 0.95, 0.35, 0, H + 0.55, dep / 2 - 0.05);
+    b.box('cornice', w + 0.3, 0.95, 0.35, 0, H + 0.55, -dep / 2 + 0.05);
+    b.box('cornice', 0.35, 0.95, dep + 0.3, -w / 2 + 0.05, H + 0.55, 0);
+    b.box('cornice', 0.35, 0.95, dep + 0.3, w / 2 - 0.05, H + 0.55, 0);
+    b.box(acc, w + 0.55, 0.24, 0.55, 0, H + 1.12, dep / 2 - 0.05); // corrimano colorato
+    b.box(acc, w + 0.55, 0.24, 0.55, 0, H + 1.12, -dep / 2 + 0.05);
+    b.box(muro, w * 0.52, 2.5, dep * 0.5, -w / 6, H + 1.25, -dep / 6); // attico
+    if (d > 0) {
+      finestra(b, q, -w / 6 - 1.5, H + 1.45, -dep / 6 + dep * 0.25, 1.25, 1.7, 0, { semplice: true, persiane: 'verde' });
+      finestra(b, q, -w / 6 + 1.5, H + 1.45, -dep / 6 + dep * 0.25, 1.25, 1.7, 0, { semplice: true, persiane: 'verde' });
+      b.box('cornice', w * 0.52 + 0.7, 0.35, dep * 0.5 + 0.7, -w / 6, H + 2.65, -dep / 6);
+      b.box(acc, w * 0.52 + 0.4, 0.3, dep * 0.5 + 0.4, -w / 6, H + 0.35, -dep / 6);
     }
-    if (d === 2) { // siepi sul bordo della terrazza
-      siepeFronte(b, q, -w / 4, dep / 2 - 1.15, 2.2, H + 0.95);
-      siepeFronte(b, q, w / 4, dep / 2 - 1.15, 2.2, H + 0.95);
+    if (d > 0) { // pergola con travi spesse e telo a righe parziale
+      const px = w / 4 + 0.6, pz = dep / 5;
+      for (const dx of [-2.3, 2.3]) for (const dz of [-1.9, 1.9])
+        b.box(acc, 0.26, 2.7, 0.26, px + dx, H + 1.35, pz + dz);
+      const nTravi = d === 2 ? 6 : 4;
+      for (let i = 0; i < nTravi; i++)
+        b.box('cornice', 5.6, 0.22, 0.34, px, H + 2.85, pz - 2.1 + (i * 4.2) / (nTravi - 1));
+      b.box('scuro', 0.26, 0.26, 4.6, px - 2.3, H + 2.62, pz);
+      b.box('scuro', 0.26, 0.26, 4.6, px + 2.3, H + 2.62, pz);
     }
-    comignolo(b, q, -w / 2 + 1.7, H + 0.95, -dep / 2 + 1.7, 'cornice', op.tenda);
-    antenna(b, q, w / 2 - 1.7, H + 0.95, -dep / 2 + 1.7);
+    if (d === 2) {
+      siepeFronte(b, q, -w / 3, dep / 2 - 1.25, 3.0, H + 0.15, op.fiori);
+      siepeFronte(b, q, w / 3, dep / 2 - 1.25, 3.0, H + 0.15, op.fiori);
+      bandiera(b, q, -w / 2 + 1.3, H + 0.15, -dep / 2 + 1.3, acc, 'scuro', 3.5);
+    }
+    comignolo(b, q, w / 2 - 1.8, H + 0.15, -dep / 2 + 1.8, 'cornice', acc);
+    antenna(b, q, -w / 6, H + 2.8, -dep / 6);
   }
   return b.build();
 }
 
 export const MODELLI = {
   palazzo_giallo_balconi: {
-    larghezza: 14.6, profondita: 12.7, altezza: 16.6,
-    crea: q => palazzo(q, { w: 13.5, dep: 10.5, piani: 4, muro: 'muro1', variante: 'balconi', colonne: 3, tetto: 'falde', altezzaTetto: 2.7, persiane: ['verde', 'tetto'], porta: 'verde', tenda: 'verde', panni: ['cornice', 'vetro', 'tetto', 'verde', 'muro1'], ringhiera: 'scuro', fiorieraBalcone: 'tetto', fiori: 'cornice', alberoX: -1 }),
+    larghezza: 15.8, profondita: 14.1, altezza: 17.4,
+    crea: q => palazzo(q, { w: 13.5, dep: 10.5, piani: 4, muro: 'muro1', variante: 'balconi', colonne: 3, tetto: 'falde', altezzaTetto: 2.9, accento: 'verde', persiane: ['verde', 'tetto'], porta: 'verde', frontone: 'tetto', panni: ['cornice', 'vetro', 'tetto', 'verde', 'muro1'], fiorieraBalcone: 'tetto', fiori: 'cornice', alberoX: -1 }),
   },
   palazzo_corallo_logge: {
-    larghezza: 15.3, profondita: 12.8, altezza: 13.7,
-    crea: q => palazzo(q, { w: 14.5, dep: 11, piani: 3, muro: 'muro2', variante: 'logge', colonne: 3, tetto: 'piano', persiane: ['verde', 'accento'], porta: 'accento', tenda: 'accento', panni: ['cornice', 'vetro', 'accento', 'muro2'], ringhiera: 'accento', fiorieraBalcone: 'accento', fiori: 'cornice', alberoX: 1 }),
+    larghezza: 16.8, profondita: 14.2, altezza: 15.4,
+    crea: q => palazzo(q, { w: 14.5, dep: 11, piani: 3, muro: 'muro2', variante: 'logge', colonne: 3, tetto: 'piano', accento: 'accento', persiane: ['verde', 'accento'], porta: 'accento', frontone: 'accento', panni: ['cornice', 'vetro', 'accento', 'verde', 'muro2'], fiorieraBalcone: 'accento', fiori: 'cornice', alberoX: 1 }),
   },
   palazzo_acqua_torretta: {
-    larghezza: 13.8, profondita: 12.7, altezza: 19.5,
-    crea: q => palazzo(q, { w: 11.5, dep: 10, piani: 4, muro: 'muro3', variante: 'torretta', colonne: 3, tetto: 'falde', altezzaTetto: 2.5, persiane: ['verde', 'tetto'], porta: 'verde', tenda: 'verde', panni: ['cornice', 'vetro', 'tetto', 'muro3'], ringhiera: 'scuro', fiorieraBalcone: 'tetto', fiori: 'cornice', fioriera: true, alberoX: -1 }),
+    larghezza: 14.9, profondita: 13.7, altezza: 20.1,
+    crea: q => palazzo(q, { w: 11.5, dep: 10, piani: 4, muro: 'muro3', variante: 'torretta', colonne: 3, tetto: 'falde', altezzaTetto: 2.7, accento: 'verde', persiane: ['verde', 'tetto'], porta: 'verde', frontone: 'tetto', panni: ['cornice', 'vetro', 'tetto', 'muro3'], fiorieraBalcone: 'tetto', fiori: 'cornice', fioriera: true, alberoX: -1 }),
   },
   palazzo_rosa_scalini: {
-    larghezza: 14.3, profondita: 13.7, altezza: 16.8,
-    crea: q => palazzo(q, { w: 13.5, dep: 12, piani: 4, muro: 'muro4', variante: 'scalini', colonne: 3, tetto: 'piano', persiane: ['accento', 'verde'], porta: 'accento', tenda: 'accento', panni: ['cornice', 'vetro', 'accento', 'muro4'], ringhiera: 'accento', fiorieraBalcone: 'accento', fiori: 'cornice', alberoX: 1 }),
+    larghezza: 14.5, profondita: 15.2, altezza: 18.6,
+    crea: q => palazzo(q, { w: 13.5, dep: 12, piani: 4, muro: 'muro4', variante: 'scalini', colonne: 3, tetto: 'piano', accento: 'accento', persiane: ['accento', 'verde'], porta: 'accento', frontone: 'accento', panni: ['cornice', 'vetro', 'accento', 'verde', 'muro4'], fiorieraBalcone: 'accento', fiori: 'cornice', alberoX: 1 }),
   },
   palazzo_azzurro_bovindo: {
-    larghezza: 9.8, profondita: 12.2, altezza: 19.8,
-    crea: q => palazzo(q, { w: 9, dep: 9.5, piani: 5, muro: 'muro5', variante: 'bovindo', colonne: 3, tetto: 'mansarda', persiane: ['verde', 'tetto'], porta: 'verde', tenda: 'verde', panni: ['cornice', 'vetro', 'tetto', 'muro5'], ringhiera: 'scuro', fiorieraBalcone: 'tetto', fiori: 'cornice', fioriera: true, alberoX: -1 }),
+    larghezza: 11.3, profondita: 14.2, altezza: 20.6,
+    crea: q => palazzo(q, { w: 9, dep: 9.5, piani: 5, muro: 'muro5', variante: 'bovindo', colonne: 3, tetto: 'mansarda', accento: 'verde', persiane: ['verde', 'tetto'], porta: 'verde', frontone: 'tetto', panni: ['cornice', 'vetro', 'tetto', 'muro5'], fiorieraBalcone: 'tetto', fiori: 'cornice', fioriera: true, alberoX: -1 }),
   },
-  // Faro a strisce bianche e rosse con galleria, lanterna e casetta
-  // del guardiano alla base.
+  // Faro a strisce bianche e rosse larghe e sature, galleria con ringhiera
+  // spessa, lanterna grande luminosa, casetta del guardiano evidente,
+  // scogli grandi scuri.
   faro: {
-    larghezza: 8.2, profondita: 8.2, altezza: 24,
+    larghezza: 10.4, profondita: 9.0, altezza: 24.7,
     crea(q) {
-      const b = new B(), d = det(q), s = seg(q, 24, 16, 10);
-      b.cyl('pietra', 3.6, 4.1, 1.6, s, 0, 0.8, 0); // basamento
-      const strisce = 6, hTorre = 16.5;
+      const b = new B(), d = det(q), s = seg(q, 24, 16, 7);
+      b.cyl('pietra', 3.7, 4.3, 1.7, s, 0, 0.85, 0); // basamento in pietra
+      b.cyl('scuro', 3.85, 3.85, 0.35, s, 0, 1.85, 0); // fascia scura
+      const strisce = 6, hTorre = 16.2, yBase = 2.0;
       for (let i = 0; i < strisce; i++) {
-        const y0 = 1.6 + (i * hTorre) / strisce;
-        const rb = 2.35 - i * 0.14, rt = 2.35 - (i + 1) * 0.14;
-        b.cyl(i % 2 ? 'tetto' : 'bianco', rt, rb, hTorre / strisce + 0.03, s, 0, y0 + hTorre / (2 * strisce), 0);
-        if (d > 0 && i > 0) // anello scuro tra le strisce, le rende leggibili
-          b.cyl('metallo', rb + 0.045, rb + 0.045, 0.1, s, 0, y0, 0);
+        const y0 = yBase + (i * hTorre) / strisce;
+        const rb = 2.45 - i * 0.15, rt = 2.45 - (i + 1) * 0.15;
+        b.cyl(i % 2 ? 'rosso' : 'bianco', rt, rb, hTorre / strisce + 0.04, s, 0, y0 + hTorre / (2 * strisce), 0);
+        if (i > 0 && d > 0) // anello sporgente al confine tra strisce
+          b.cyl('scuro', rb + 0.09, rb + 0.09, 0.22, s, 0, y0, 0);
       }
-      porta(b, q, 0, 2.28, 1.15, 2.3, 0, 'scuro', 'bianco');
-      // gradini in pietra e sentiero verso il fronte
-      b.box('pietra', 1.7, 0.5, 0.85, 0, 0.55, 3.05);
-      b.box('pietra', 1.95, 0.28, 0.8, 0, 0.2, 3.55);
-      if (d > 0) {
-        lanternaIngresso(b, q, 1.08, 2.55, 2.0);
-        b.box('pietra', 1.5, 0.1, 0.7, 0, 0.05, 3.72);
+      // portale d'ingresso con gradini e lanterne
+      b.box('scuro', 1.5, 2.7, 0.35, 0, 3.05, 2.28);
+      b.box('rosso', 1.2, 2.45, 0.22, 0, 2.95, 2.42);
+      b.box('vetro', 0.7, 0.9, 0.14, 0, 3.6, 2.56);
+      b.box('bianco', 2.1, 0.4, 0.7, 0, 4.62, 2.35); // architrave
+      b.box('pietra', 2.2, 0.55, 1.1, 0, 1.45, 3.0);
+      b.box('pietra', 2.6, 0.35, 1.1, 0, 0.95, 3.45);
+      b.box('pietra', 3.0, 0.3, 1.2, 0, 0.45, 3.85);
+      if (d > 0) for (const sx of [-1, 1]) {
+        b.box('scuro', 0.1, 0.1, 0.7, sx * 1.35, 4.15, 2.2);
+        b.box('vetro', 0.46, 0.66, 0.46, sx * 1.35, 3.62, 2.5);
+        b.cono('scuro', 0.5, 0.42, seg(q, 10, 8, 6), sx * 1.35, 4.15, 2.5);
       }
+      // finestre grandi della torre con cornice bianca e davanzale
       if (d > 0) for (let i = 0; i < 3; i++) {
-        const y = 5.2 + i * 4.6, r = 2.35 - ((y - 1.6) / hTorre) * 0.84;
-        b.box('scuro', 0.62, 1.0, 0.3, 0, y, r - 0.05);
-        b.box('vetro', 0.44, 0.82, 0.12, 0, y, r + 0.08);
-        b.box('bianco', 0.85, 0.13, 0.36, 0, y - 0.58, r + 0.02); // davanzale
-        if (d === 2) b.box('bianco', 0.85, 0.14, 0.34, 0, y + 0.58, r + 0.02);
-      }
-      b.cyl('metallo', 2.35, 2.05, 0.55, s, 0, 18.38, 0); // galleria
-      if (d > 0) {
-        const n = d === 2 ? 18 : 12;
-        for (let i = 0; i < n; i++) {
-          const a = (i / n) * Math.PI * 2;
-          b.box('metallo', 0.06, 0.95, 0.06, Math.sin(a) * 2.22, 19.1, Math.cos(a) * 2.22, a);
-        }
-        b.toro('metallo', 2.22, 0.05, 0, 19.58, 0, Math.PI / 2, 0, 0, s);
-      } else { // leggera: corrimano a toro e sei pali semplificati
-        b.toro('metallo', 2.22, 0.055, 0, 19.58, 0, Math.PI / 2, 0, 0, 8);
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2;
-          b.box('metallo', 0.07, 0.95, 0.07, Math.sin(a) * 2.22, 19.1, Math.cos(a) * 2.22, a);
+        const y = 6.4 + i * 4.4, r = 2.45 - ((y - yBase) / hTorre) * 0.9;
+        b.box('bianco', 1.15, 1.7, 0.4, 0, y, r - 0.12);
+        b.box('vetro', 0.82, 1.38, 0.3, 0, y, r + 0.02);
+        b.box('bianco', 1.45, 0.24, 0.6, 0, y - 0.98, r + 0.02);
+        b.box('rosso', 1.45, 0.3, 0.55, 0, y + 1.0, r + 0.0);
+        if (d === 2) { // finestra anche sul fianco
+          b.box('bianco', 0.4, 1.5, 1.0, r - 0.12, y + 2.1, 0);
+          b.box('vetro', 0.3, 1.2, 0.72, r + 0.02, y + 2.1, 0);
         }
       }
-      b.cyl('vetro', 1.25, 1.25, 1.9, s, 0, 19.6, 0); // lanterna
-      if (d > 0) for (let i = 0; i < (d === 2 ? 8 : 6); i++) {
-        const a = (i / (d === 2 ? 8 : 6)) * Math.PI * 2;
-        b.box('metallo', 0.11, 1.9, 0.11, Math.sin(a) * 1.26, 19.6, Math.cos(a) * 1.26, a);
+      // galleria con mensole e ringhiera spessa
+      const yGal = yBase + hTorre;
+      b.cyl('scuro', 2.75, 2.15, 0.7, s, 0, yGal + 0.35, 0);
+      if (d === 2) for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        b.box('scuro', 0.3, 0.85, 0.75, Math.sin(a) * 2.15, yGal - 0.35, Math.cos(a) * 2.15, a);
       }
-      b.sfera('bianco', 0.62, 0, 19.6, 0, 1, 1.25, 1, seg(q, 16, 12, 9)); // ottica
-      if (d > 0) b.toro('tetto', 0.64, 0.07, 0, 19.6, 0, Math.PI / 2, 0, 0, seg(q, 16, 12, 8));
-      b.cono('tetto', 1.75, 1.7, s, 0, 21.4, 0);
-      b.cyl('metallo', 0.05, 0.08, 1.5, 7, 0, 22.9, 0);
-      if (d === 2) b.sfera('tetto', 0.2, 0, 23.75, 0, 1, 1, 1, 10);
-      // Casetta del guardiano appoggiata al basamento, fronte a sinistra
-      b.push(-2.72, 0, 2.02);
-      b.box('bianco', 2.45, 2.05, 2.1, 0, 1.02, 0);
-      b.box('pietra', 2.65, 0.35, 2.3, 0, 0.17, 0); // zoccolo
-      b.tetto2('tetto', 2.95, 1.05, 2.55, 0, 2.05, 0, Math.PI / 2);
-      b.box('scuro', 0.78, 1.55, 0.1, -0.55, 0.95, 1.06); // porta casetta
-      b.box('scuro', 0.72, 0.85, 0.1, 0.62, 1.35, 1.06); // finestra
-      b.box('vetro', 0.56, 0.69, 0.06, 0.62, 1.35, 1.12);
+      const nPali = d === 2 ? 18 : d === 1 ? 12 : 6;
+      for (let i = 0; i < nPali; i++) {
+        const a = (i / nPali) * Math.PI * 2;
+        b.box('scuro', 0.11, 1.15, 0.11, Math.sin(a) * 2.58, yGal + 1.25, Math.cos(a) * 2.58, a);
+      }
+      b.toro('rosso', 2.58, 0.09, 0, yGal + 1.85, 0, Math.PI / 2, 0, 0, seg(q, 24, 16, 9)); // corrimano rosso spesso
+      if (d > 0) b.toro('scuro', 2.58, 0.06, 0, yGal + 1.3, 0, Math.PI / 2, 0, 0, s);
+      // lanterna grande luminosa con montanti spessi e ottica
+      b.cyl('vetro', 1.45, 1.45, 2.3, s, 0, yGal + 1.85, 0);
+      const nMont = d === 2 ? 8 : d === 1 ? 6 : 4;
+      for (let i = 0; i < nMont; i++) {
+        const a = (i / nMont) * Math.PI * 2;
+        b.box('scuro', 0.18, 2.3, 0.18, Math.sin(a) * 1.47, yGal + 1.85, Math.cos(a) * 1.47, a);
+      }
+      b.sfera('bianco', 0.78, 0, yGal + 1.85, 0, 1, 1.3, 1, seg(q, 14, 11, 7)); // ottica
+      if (d > 0) b.toro('rosso', 0.8, 0.11, 0, yGal + 1.85, 0, Math.PI / 2, 0, 0, seg(q, 16, 12, 8));
+      b.cyl('scuro', 1.7, 1.7, 0.32, s, 0, yGal + 3.12, 0);
+      b.cono('rosso', 2.05, 1.7, s, 0, yGal + 4.05, 0);
+      b.cyl('scuro', 0.07, 0.1, 1.1, 7, 0, yGal + 5.35, 0);
+      b.sfera('rosso', 0.27, 0, yGal + 6.05, 0, 1, 1, 1, 9);
+      // casetta del guardiano evidente, fronte a sinistra
+      b.push(-3.05, 0, 2.35, 0.35);
+      b.box('bianco', 3.1, 2.7, 2.7, 0, 1.55, 0);
+      b.box('pietra', 3.4, 0.5, 3.0, 0, 0.25, 0);
+      b.box('rosso', 3.35, 0.35, 2.95, 0, 2.95, 0); // fascia rossa
+      b.tetto2('rosso', 3.7, 1.45, 3.3, 0, 3.1, 0, Math.PI / 2);
+      b.box('scuro', 0.95, 1.95, 0.16, -0.75, 1.25, 1.38); // porta
+      b.box('vetro', 0.6, 0.7, 0.12, -0.75, 1.75, 1.48);
+      b.box('bianco', 1.15, 1.25, 0.2, 0.8, 1.85, 1.38); // finestra con cornice
+      b.box('vetro', 0.88, 0.98, 0.16, 0.8, 1.85, 1.5);
       if (d > 0) {
-        b.box('bianco', 0.95, 0.12, 0.22, 0.62, 0.86, 1.1); // davanzale
-        b.box('pietra', 0.42, 0.95, 0.42, 0.78, 3.05, -0.45); // comignolo
-        b.box('scuro', 0.56, 0.14, 0.56, 0.78, 3.58, -0.45);
-        b.box('vetro', 0.5, 0.65, 0.06, -1.24, 1.35, 0.2, Math.PI / 2); // finestra laterale
+        b.box('rosso', 0.55, 1.25, 0.14, 0.8 - 0.85, 1.85, 1.42); // persiane rosse
+        b.box('rosso', 0.55, 1.25, 0.14, 0.8 + 0.85, 1.85, 1.42);
+      }
+      if (d > 0) {
+        b.box('pietra', 0.55, 1.3, 0.55, 1.0, 4.15, -0.6); // comignolo
+        b.box('scuro', 0.75, 0.2, 0.75, 1.0, 4.9, -0.6);
+        b.box('vetro', 0.14, 0.95, 0.85, -1.58, 1.85, 0.2);
+        b.box('bianco', 1.3, 0.18, 0.4, 0.8, 1.12, 1.5); // davanzale
       }
       b.pop();
-      if (d > 0) bandiera(b, q, -3.85, 0, 3.55, 'tetto', 'metallo', 3.1, 'bianco');
-      if (d > 0) for (const [x, z, r] of [[3.0, 1.85, 0.62], [2.55, -2.7, 0.85], [-3.1, -1.95, 0.7]])
-        b.sfera('pietra', r, x, r * 0.6, z, 1.25, 0.65, 1, seg(q, 11, 9, 7)); // scogli
-      if (d === 2) b.sfera('pietra', 0.45, 3.45, 0.27, -0.55, 1.2, 0.62, 1, 10);
+      if (d > 0) { // muretto in pietra, lampione, ancora appoggiata, casse
+        for (let i = 0; i < 7; i++) {
+          const a = -0.9 + i * 0.42;
+          if (Math.abs(a) < 0.25) continue; // varco verso i gradini
+          b.box('pietra', 1.35, 0.75, 0.45, Math.sin(a) * 4.35, 0.37, Math.cos(a) * 4.35, a);
+        }
+        b.cyl('scuro', 0.09, 0.13, 3.4, 9, 3.15, 1.7, 2.9);
+        b.sfera('bianco', 0.34, 3.15, 3.65, 2.9, 1, 1.1, 1, 10);
+        b.cono('rosso', 0.52, 0.45, 10, 3.15, 4.12, 2.9);
+        b.push(2.55, 0.15, 3.35, -0.5, 0, 0.28); // ancora
+        b.box('scuro', 0.18, 1.7, 0.18, 0, 0.85, 0);
+        b.box('scuro', 1.0, 0.16, 0.16, 0, 1.45, 0);
+        b.box('scuro', 1.25, 0.2, 0.2, 0, 0.18, 0);
+        for (const sx of [-1, 1]) b.box('scuro', 0.55, 0.18, 0.18, sx * 0.72, 0.42, 0, 0, 0, sx * 0.7);
+        b.toro('scuro', 0.26, 0.06, 0, 1.95, 0, 0, 0, 0, 10);
+        b.pop();
+        b.box('pietra', 0.95, 0.95, 0.95, -3.9, 0.47, 3.3, 0.3);
+        b.box('rosso', 1.0, 0.2, 1.0, -3.9, 0.47, 3.3, 0.3);
+      }
+      if (d > 0) { // bandiera grande e scogli grandi scuri
+        b.cyl('scuro', 0.07, 0.1, 4.4, 8, 3.35, 2.2, 3.3);
+        b.box('rosso', 1.8, 1.15, 0.09, 4.3, 3.75, 3.3);
+        b.box('bianco', 1.8, 0.38, 0.11, 4.3, 3.75, 3.3);
+        for (const [x, z, r] of [[3.4, 1.6, 1.05], [2.9, -2.9, 1.3], [-3.5, -2.2, 1.15], [4.1, -0.7, 0.8]])
+          b.sfera('scuro', r, x, r * 0.5, z, 1.3, 0.62, 1, seg(q, 10, 8, 7));
+        b.sfera('pietra', 0.75, -4.0, 0.4, 0.6, 1.25, 0.6, 1, seg(q, 10, 8, 7));
+      }
       return b.build();
     },
   },
-  // Bar sulla spiaggia (arredo): chiosco in legno, tetto di paglia,
-  // terrazza con sgabelli e tavolini. Leggera snella (<=500 triangoli):
-  // sgabelli e tavolini semplificati, dettagli solo in media/alta.
+  // Bar sulla spiaggia (arredo): chiosco bianco, tetto di paglia a strati
+  // grande e sporgente, insegna grande, terrazza con tavolini a spicchi
+  // rossi/bianchi, sgabelli colorati, lucine. Leggera <= 500 triangoli.
   bar_spiaggia: {
-    larghezza: 11.0, profondita: 10.2, altezza: 5.9,
+    larghezza: 12.7, profondita: 10.8, altezza: 7.8,
     crea(q) {
       const b = new B(), d = det(q);
-      b.box('legno', 10, 0.32, 8, 0, 0.16, 0); // pedana
-      if (d > 0) for (let i = 0; i < 7; i++) b.box('scuro', 10, 0.05, 0.09, 0, 0.34, -3.4 + i * 1.13);
-      b.box('legno', 6.4, 2.9, 3.6, 0, 1.77, -1.7); // chiosco
-      b.box('scuro', 5.6, 1.55, 0.22, 0, 2.15, 0.12); // apertura banco
-      b.box('legno', 6.1, 0.16, 0.95, 0, 1.32, 0.55); // bancone
-      b.box('accento', 6.1, 0.34, 0.08, 0, 0.92, 0.16); // fascia colorata sotto il banco
+      b.box('legno', 10.2, 0.34, 8.2, 0, 0.17, 0); // pedana a tavole
+      if (d > 0) for (let i = 0; i < 6; i++) // fughe scure tra le tavole
+        b.box('accento', 10.2, 0.06, 0.14, 0, 0.36, -3.4 + i * 1.36);
+      b.box('bianco', 6.6, 3.0, 3.7, 0, 1.84, -1.75); // chiosco bianco
+      b.box('accento', 6.75, 0.5, 3.85, 0, 0.62, -1.75); // zoccolo petrolio
+      b.box('accento', 5.8, 1.7, 0.24, 0, 2.3, 0.14); // apertura banco
+      b.box('legno', 6.3, 0.2, 1.1, 0, 1.42, 0.62); // bancone
+      b.box('rosso', 6.3, 0.42, 0.1, 0, 1.05, 0.2); // fascia rossa sotto il banco
       if (d > 0) {
-        for (let i = 0; i < 4; i++) b.box('accento', 0.14, 1.3, 0.1, -2.35 + i * 1.57, 2.2, 0.26);
-        b.box('legno', 5.4, 0.12, 0.5, 0, 2.42, 0.02); // ripiano interno
-        for (const s of [-1, 1]) b.box('scuro', 0.18, 2.9, 0.18, s * 3.14, 1.77, 0.06); // montanti angolo
-        b.box('scuro', 0.1, 1.9, 0.95, -3.22, 1.55, -1.7); // porta laterale
-        b.box('accento', 0.08, 0.85, 0.85, 3.22, 2.15, -1.7); // finestrella laterale
-        b.box('scuro', 0.06, 0.68, 0.68, 3.27, 2.15, -1.7);
+        for (let i = 0; i < 4; i++) b.box('bianco', 0.18, 1.55, 0.12, -2.4 + i * 1.6, 2.35, 0.3);
+        b.box('legno', 5.6, 0.14, 0.55, 0, 2.62, 0.05); // ripiano interno
+        for (const s of [-1, 1]) {
+          b.box('legno', 0.24, 3.0, 0.24, s * 3.24, 1.84, 0.12); // montanti angolo
+          b.box('accento', 0.14, 1.15, 1.15, s * 3.34, 2.3, -1.75); // finestra laterale
+          b.box('bianco', 0.1, 0.9, 0.9, s * 3.42, 2.3, -1.75);
+        }
+        const colori = ['rosso', 'verde', 'bianco', 'accento'];
+        const n = d === 2 ? 8 : 6; // bottiglie grandi colorate
+        for (let i = 0; i < n; i++) {
+          const x = -2.45 + i * (4.9 / (n - 1));
+          b.cyl(colori[i % 4], 0.11, 0.13, 0.58, 8, x, 2.98, 0.08);
+          b.cyl(colori[i % 4], 0.045, 0.07, 0.24, 6, x, 3.38, 0.08);
+        }
       }
-      if (d > 0) { // bottiglie generiche colorate sul ripiano
-        const colori = ['accento', 'verde', 'paglia'];
-        const n = d === 2 ? 7 : 5;
-        for (let i = 0; i < n; i++)
-          b.cyl(colori[i % 3], 0.07, 0.09, 0.42, 8, -2.25 + i * (4.5 / (n - 1)), 2.69, 0.05);
+      // insegna GRANDE rossa con barre bianche, sopra il banco
+      b.box('rosso', 6.6, 1.1, 0.24, 0, 4.05, 2.02);
+      b.box('bianco', 6.85, 0.2, 0.3, 0, 4.68, 2.02);
+      b.box('bianco', 6.85, 0.2, 0.3, 0, 3.42, 2.02);
+      if (d > 0) for (let i = 0; i < 5; i++)
+        b.box('bianco', 0.85, 0.55, 0.1, -2.55 + i * 1.28, 4.05, 2.17);
+      // tetto di paglia a padiglione a STRATI, molto sporgente
+      b.box('paglia', 9.3, 0.34, 6.9, 0, 4.62, -1.5); // gronda paglia
+      b.cono('paglia', 6.35, 1.55, 4, 0, 5.5, -1.5, Math.PI / 4);
+      if (d > 0) {
+        b.box('legno', 7.6, 0.22, 5.6, 0, 5.62, -1.5);
+        b.cono('paglia', 4.6, 1.25, 4, 0, 6.15, -1.5, Math.PI / 4);
+        b.box('legno', 5.2, 0.2, 3.9, 0, 6.32, -1.5);
+        b.cono('paglia', 2.9, 1.05, 4, 0, 6.72, -1.5, Math.PI / 4);
+        b.sfera('rosso', 0.42, 0, 7.42, -1.5, 1, 0.8, 1, 10); // puntale rosso
+        const nFr = d === 2 ? 9 : 7; // frangia di paglia sul bordo frontale
+        for (let i = 0; i < nFr; i++)
+          b.box('paglia', 0.62, 0.55, 0.16, -4.3 + i * (8.6 / (nFr - 1)), 4.28, 1.98, 0, 0.22);
+        if (d === 2) for (const s of [-1, 1]) for (let i = 0; i < 4; i++)
+          b.box('paglia', 0.16, 0.55, 0.62, s * 4.68, 4.28, -4.2 + i * 1.7, 0, 0, s * -0.22);
       }
-      insegna(b, q, 0, 3.62, 0.18, 5.4, 'accento', 'paglia'); // insegna generica
-      // tetto di paglia a padiglione molto sporgente
-      b.cono('paglia', 6.1, 1.9, 4, 0, 4.55, -1.55, Math.PI / 4);
-      b.box('paglia', 8.7, 0.22, 6.4, 0, 3.68, -1.55);
-      if (d === 2) {
-        b.sfera('paglia', 0.42, 0, 5.62, -1.55, 1, 0.75, 1, 10);
-        for (let i = 0; i < 9; i++) // frangia di paglia sul bordo frontale
-          b.box('paglia', 0.55, 0.34, 0.12, -3.9 + i * 0.98, 3.45, 1.62, 0, 0.18);
-      }
-      for (const x of [-4.35, 4.35]) { // pali del tetto
-        if (d === 0) b.box('legno', 0.17, 3.55, 0.17, x, 1.95, 1.25);
-        else b.cyl('legno', 0.11, 0.13, 3.55, seg(q, 12, 10, 7), x, 1.95, 1.25);
-      }
-      // sgabelli al bancone, sedute alternate petrolio/verde
+      for (const x of [-4.45, 4.45]) // pali del tetto
+        b.cyl('legno', 0.15, 0.18, 4.35, seg(q, 12, 10, 6), x, 2.5, 1.55);
+      // sgabelli grandi al bancone, sedute alternate rosso/petrolio
       for (let i = 0; i < 4; i++) {
-        const x = -2.4 + i * 1.6;
-        b.cyl(i % 2 ? 'verde' : 'accento', 0.34, 0.34, 0.12, seg(q, 14, 10, 6), x, 0.98, 1.45);
-        if (d === 0) b.box('legno', 0.14, 0.68, 0.14, x, 0.62, 1.45);
-        else b.cyl('legno', 0.07, 0.09, 0.68, 8, x, 0.62, 1.45);
+        const x = -2.55 + i * 1.7;
+        if (d === 0) b.box(i % 2 ? 'accento' : 'rosso', 0.8, 0.16, 0.8, x, 1.08, 1.75);
+        else b.cyl(i % 2 ? 'accento' : 'rosso', 0.44, 0.44, 0.16, seg(q, 14, 11, 7), x, 1.08, 1.75);
+        if (d === 0) b.box('legno', 0.18, 0.75, 0.18, x, 0.68, 1.75);
+        else {
+          b.cyl('legno', 0.09, 0.12, 0.75, 8, x, 0.68, 1.75);
+          b.cyl('legno', 0.34, 0.38, 0.1, 10, x, 0.38, 1.75); // base
+        }
       }
-      // tavolini con ombrellino a righe e sedie
-      for (const x of [-3.9, 3.9]) {
-        b.cyl('legno', 0.62, 0.62, 0.09, seg(q, 16, 12, 7), x, 1.02, 2.9);
+      // tavolini con ombrellino a spicchi rossi/bianchi e sedie
+      for (const x of [-3.95, 3.95]) {
+        b.cyl('bianco', 0.78, 0.78, 0.12, seg(q, 16, 12, 8), x, 1.12, 3.15);
+        if (d > 0) b.box('rosso', 0.85, 0.1, 0.85, x, 1.2, 3.15, 0.4); // tovaglietta
         if (d === 0) {
-          b.box('legno', 0.13, 0.72, 0.13, x, 0.66, 2.9);
-          b.box('legno', 0.09, 2.3, 0.09, x, 2.1, 2.9);
+          b.box('legno', 0.16, 0.8, 0.16, x, 0.72, 3.15);
+          b.box('legno', 0.12, 2.5, 0.12, x, 2.35, 3.15);
+          b.cono('rosso', 1.55, 0.75, 7, x, 3.8, 3.15);
+          b.box('bianco', 1.5, 0.22, 1.5, x, 3.62, 3.15, 0.4);
         } else {
-          b.cyl('legno', 0.06, 0.08, 0.72, 8, x, 0.66, 2.9);
-          b.cyl('legno', 0.045, 0.045, 2.3, 7, x, 2.1, 2.9);
-          b.sfera('accento', 0.1, x, 3.78, 2.9, 1, 0.85, 1, 8); // puntale ombrellino
-        }
-        b.cono('tela', 1.45, 0.62, seg(q, 16, 12, 7), x, 3.35, 2.9);
-        if (d > 0) for (const dx of [-1.05, 1.05]) {
-          b.box('legno', 0.55, 0.09, 0.55, x + dx, 0.62, 2.9);
-          b.box('legno', 0.55, 0.62, 0.09, x + dx * 1.18, 0.95, 2.9, 0, 0, dx > 0 ? -0.12 : 0.12);
-          for (const dz of [-0.22, 0.22]) b.box('legno', 0.07, 0.58, 0.07, x + dx, 0.33, 2.9 + dz);
+          b.cyl('legno', 0.08, 0.1, 0.8, 8, x, 0.72, 3.15);
+          b.cyl('legno', 0.06, 0.06, 2.6, 7, x, 2.4, 3.15);
+          for (let i = 0; i < 8; i++)
+            b.spicchio(i % 2 ? 'bianco' : 'rosso', 1.65, 0.78, 2, (i / 8) * Math.PI * 2, Math.PI / 4, x, 3.85, 3.15);
+          b.sfera('rosso', 0.15, x, 4.38, 3.15, 1, 0.9, 1, 8);
+          for (const dx of [-1.25, 1.25]) { // sedie colorate
+            b.box(dx < 0 ? 'accento' : 'rosso', 0.66, 0.12, 0.66, x + dx, 0.72, 3.15);
+            b.box(dx < 0 ? 'accento' : 'rosso', 0.66, 0.8, 0.12, x + dx * 1.22, 1.1, 3.15, 0, 0, dx > 0 ? -0.14 : 0.14);
+            for (const dz of [-0.26, 0.26]) b.box('legno', 0.09, 0.68, 0.09, x + dx, 0.36, 3.15 + dz);
+          }
         }
       }
-      // fioriere verdi agli angoli frontali della pedana
+      // fioriere verdi grandi agli angoli frontali
       for (const s of [-1, 1]) {
         if (d === 0 && s > 0) continue;
-        const x = s * 4.25;
-        b.box('legno', 1.7, 0.46, 0.72, x, 0.55, 3.58);
-        if (d === 2) for (let i = 0; i < 3; i++)
-          b.sfera('verde', 0.4, x - 0.55 + i * 0.55, 0.95, 3.58, 1.15, 0.75, 0.9, 9);
-        else b.box('verde', 1.58, 0.5, 0.62, x, 0.98, 3.58);
+        const x = s * 4.35;
+        b.box('legno', 1.9, 0.58, 0.85, x, 0.62, 3.85);
+        if (d === 2) for (let i = 0; i < 3; i++) {
+          b.sfera('verde', 0.5, x - 0.62 + i * 0.62, 1.18, 3.85, 1.15, 0.78, 0.92, 9);
+          b.box('rosso', 0.3, 0.3, 0.3, x - 0.4 + i * 0.62, 1.55, 4.05, i * 0.8);
+        } else b.box('verde', 1.78, 0.62, 0.74, x, 1.2, 3.85);
       }
-      if (d > 0) { // menu generico a cavalletto, casse e barile
-        b.push(3.62, 0.32, 1.28, -0.42);
-        b.box('legno', 0.95, 1.35, 0.08, 0, 0.72, 0, 0, -0.16);
-        b.box('scuro', 0.8, 1.18, 0.05, 0, 0.74, 0.05, 0, -0.16);
-        b.box('accento', 0.62, 0.18, 0.06, 0, 1.16, 0.1, 0, -0.16); // titolo
+      if (d > 0) { // menu a cavalletto, casse, barile, tavola da surf a righe
+        b.push(3.75, 0.34, 1.15, -0.45);
+        b.box('legno', 1.15, 1.65, 0.1, 0, 0.88, 0, 0, -0.16);
+        b.box('accento', 0.98, 1.45, 0.07, 0, 0.9, 0.07, 0, -0.16);
+        b.box('rosso', 0.78, 0.3, 0.08, 0, 1.42, 0.12, 0, -0.16);
         for (let i = 0; i < 4; i++)
-          b.box('paglia', 0.58 - (i % 2) * 0.16, 0.07, 0.06, -0.04, 0.9 - i * 0.2, 0.1, 0, -0.16);
-        b.box('legno', 0.95, 1.35, 0.08, 0, 0.72, -0.34, 0, 0.3); // retro cavalletto
+          b.box('bianco', 0.72 - (i % 2) * 0.2, 0.11, 0.08, -0.05, 1.08 - i * 0.26, 0.12, 0, -0.16);
+        b.box('legno', 1.15, 1.65, 0.1, 0, 0.88, -0.42, 0, 0.3);
         b.pop();
-        b.box('legno', 1.05, 1.05, 1.05, -3.95, 0.85, -0.55, 0.22); // casse
-        b.box('scuro', 1.1, 0.16, 1.1, -3.95, 0.85, -0.55, 0.22);
+        b.box('legno', 1.25, 1.25, 1.25, -4.1, 0.97, -0.6, 0.22); // casse
+        b.box('accento', 1.32, 0.22, 1.32, -4.1, 0.97, -0.6, 0.22);
         if (d === 2) {
-          b.box('legno', 0.82, 0.82, 0.82, -3.85, 1.78, -0.6, -0.14);
-          b.box('scuro', 0.87, 0.13, 0.87, -3.85, 1.78, -0.6, -0.14);
+          b.box('legno', 0.98, 0.98, 0.98, -4.0, 2.08, -0.65, -0.14);
+          b.box('rosso', 1.04, 0.18, 1.04, -4.0, 2.08, -0.65, -0.14);
         }
-        b.cyl('legno', 0.44, 0.44, 1.05, seg(q, 14, 11, 8), 4.25, 0.85, -1.35); // barile
-        b.toro('scuro', 0.46, 0.045, 4.25, 1.12, -1.35, Math.PI / 2, 0, 0, seg(q, 14, 11, 8));
-        b.toro('scuro', 0.46, 0.045, 4.25, 0.58, -1.35, Math.PI / 2, 0, 0, seg(q, 14, 11, 8));
-        // tavola da surf a righe appoggiata al chiosco
+        b.cyl('legno', 0.54, 0.54, 1.25, seg(q, 14, 11, 8), 4.4, 0.97, -1.5); // barile
+        b.toro('accento', 0.56, 0.07, 4.4, 1.32, -1.5, Math.PI / 2, 0, 0, seg(q, 14, 11, 8));
+        b.toro('accento', 0.56, 0.07, 4.4, 0.62, -1.5, Math.PI / 2, 0, 0, seg(q, 14, 11, 8));
+        // tavola da surf con righe geometriche appoggiata al chiosco
         const tavola = new THREE.Shape();
         tavola.moveTo(0, 0);
-        tavola.bezierCurveTo(0.34, 0.25, 0.36, 1.5, 0, 2.35);
-        tavola.bezierCurveTo(-0.36, 1.5, -0.34, 0.25, 0, 0);
-        const gt = new THREE.ExtrudeGeometry(tavola, { depth: 0.07, bevelEnabled: false, curveSegments: seg(q, 12, 8, 5) });
-        b.push(3.02, 0.32, 0.52, 0.55, -0.2); b.add(gt, 'tela'); b.pop();
-        b.push(3.02, 0.32, 0.52, 0.55, -0.2);
-        b.box('accento', 0.16, 1.85, 0.04, 0, 1.08, 0.09);
+        tavola.bezierCurveTo(0.42, 0.3, 0.44, 1.8, 0, 2.85);
+        tavola.bezierCurveTo(-0.44, 1.8, -0.42, 0.3, 0, 0);
+        const gt = new THREE.ExtrudeGeometry(tavola, { depth: 0.09, bevelEnabled: false, curveSegments: seg(q, 12, 8, 5) });
+        b.push(3.25, 0.34, 0.6, 0.55, -0.2); b.add(gt, 'bianco'); b.pop();
+        b.push(3.25, 0.34, 0.6, 0.55, -0.2);
+        b.box('rosso', 0.22, 2.25, 0.06, 0, 1.3, 0.11);
+        b.box('accento', 0.62, 0.3, 0.06, 0, 0.75, 0.11);
+        b.box('accento', 0.5, 0.3, 0.06, 0, 1.95, 0.11);
         b.pop();
       }
-      if (d === 2) { // filo di lucine tra i pali frontali
+      if (d === 2) { // filo di lucine grandi tra i pali + palma in vaso
         const punti = [];
         for (let i = 0; i <= 8; i++) {
           const t = i / 8;
-          punti.push([-4.35 + t * 8.7, 3.52 - Math.sin(t * Math.PI) * 0.58, 1.32]);
+          punti.push([-4.45 + t * 8.9, 4.35 - Math.sin(t * Math.PI) * 0.7, 1.62]);
         }
         for (let i = 0; i < 8; i++) {
           const [x0, y0] = punti[i], [x1, y1] = punti[i + 1];
           const len = Math.hypot(x1 - x0, y1 - y0);
-          b.cyl('scuro', 0.022, 0.022, len, 5, (x0 + x1) / 2, (y0 + y1) / 2, 1.32, 0, 0, Math.PI / 2 - Math.atan2(y1 - y0, x1 - x0));
+          b.cyl('accento', 0.03, 0.03, len, 5, (x0 + x1) / 2, (y0 + y1) / 2, 1.62, 0, 0, Math.PI / 2 - Math.atan2(y1 - y0, x1 - x0));
         }
-        for (const [x, y] of punti) {
-          b.box('scuro', 0.09, 0.14, 0.09, x, y - 0.08, 1.32); // portalampada
-          b.sfera('paglia', 0.13, x, y - 0.27, 1.32, 1, 1.15, 1, 6); // lampadina calda
+        const colLuc = ['rosso', 'bianco', 'accento', 'verde'];
+        punti.forEach(([x, y], i) => {
+          b.box('legno', 0.12, 0.18, 0.12, x, y - 0.1, 1.62);
+          b.sfera(colLuc[i % 4], 0.19, x, y - 0.36, 1.62, 1, 1.15, 1, 7);
+        });
+        // palma in vaso grande
+        b.cyl('rosso', 0.55, 0.68, 0.8, 11, 3.85, 0.74, -3.35);
+        let px = 3.85, py = 1.05;
+        for (let i = 0; i < 3; i++) {
+          b.cyl('legno', 0.13, 0.17, 1.25, 8, px + 0.12, py + 0.6, -3.35, 0, 0, -0.2);
+          px += 0.24; py += 1.18;
         }
-        b.push(0, 0.32, 0); palma(b, 3.68, -3.18, 0.82); b.pop(); // palma in vaso
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2 + 0.4;
+          b.push(px, py + 0.15, -3.35, a);
+          b.box('verde', 2.5, 0.09, 0.48, 1.18, -0.28, 0, 0, 0, -0.46);
+          b.pop();
+        }
+        b.sfera('paglia', 0.22, px - 0.18, py - 0.1, -3.2, 1, 1, 1, 7);
+        b.sfera('paglia', 0.19, px + 0.2, py - 0.14, -3.48, 1, 1, 1, 7);
       }
       return b.build();
     },
   },
-  // Ombrellone a righe con sdraio.
+  // Ombrellone GRANDE a spicchi rossi/bianchi geometrici, sdraio a righe,
+  // telo a righe, borsa, palla, secchiello: tutto grande e colorato.
   ombrellone: {
-    larghezza: 4.2, profondita: 3.6, altezza: 3.1,
-    crea(q) {
-      const b = new B(), d = det(q), s = seg(q, 20, 14, 9);
-      b.cyl('legno', 0.045, 0.055, 2.55, 9, -0.55, 1.27, 0, 0, 0, 0.1); // palo inclinato
-      b.cono('tela', 1.8, 0.72, s, -0.68, 2.62, 0);
-      b.sfera('accento', 0.11, -0.68, 3.05, 0, 1, 0.8, 1, 9);
-      if (d > 0) { // stecche sotto la tela
-        const n = d === 2 ? 8 : 6;
-        for (let i = 0; i < n; i++) {
-          const a = (i / n) * Math.PI * 2;
-          b.cyl('legno', 0.022, 0.022, 1.72, 5, -0.68 + Math.sin(a) * 0.82, 2.42, Math.cos(a) * 0.82, a, Math.PI / 2 - 0.36);
-        }
-      }
-      if (d === 2) for (let i = 0; i < 8; i++) { // frangia
-        const a = (i / 8) * Math.PI * 2 + 0.39;
-        b.sfera('tela', 0.17, -0.68 + Math.sin(a) * 1.72, 2.3, Math.cos(a) * 1.72, 1, 0.55, 1, 8);
-      }
-      // sdraio in legno e tela
-      b.push(0.85, 0, 0.25, -0.35);
-      b.box('tela', 0.72, 0.06, 1.15, 0, 0.42, 0.28, 0, 0.1);
-      b.box('tela', 0.72, 0.06, 0.95, 0, 0.78, -0.62, 0, -0.72);
-      for (const x of [-0.36, 0.36]) {
-        b.box('legno', 0.07, 0.07, 1.9, x, 0.34, 0, 0, 0.06);
-        b.box('legno', 0.07, 0.62, 0.07, x, 0.31, 0.78, 0, 0.25);
-        b.box('legno', 0.07, 0.85, 0.07, x, 0.42, -0.82, 0, -0.4);
-      }
-      if (d > 0) b.box('accento', 0.5, 0.14, 0.34, 0, 1.08, -0.86, 0, -0.72); // cuscino
-      for (const x of [-0.44, 0.44]) b.box('legno', 0.08, 0.06, 0.85, x, 0.66, 0.05); // braccioli
-      b.box('legno', 0.8, 0.07, 0.07, 0, 0.3, 0.82); // traversa poggiapiedi
-      if (d === 2) b.box('accento', 0.56, 0.05, 0.7, 0, 0.95, -0.72, 0, -0.72); // asciugamano sullo schienale
-      b.pop();
-      // telo a terra a righe sotto la sdraio, con frange in media/alta
-      b.push(0.45, 0, 0.35, -0.35);
-      b.box('tela', 2.0, 0.05, 1.45, 0, 0.03, 0);
-      if (d > 0) for (const s of [-1, 1]) b.box('accento', 0.16, 0.04, 1.45, s * 1.07, 0.03, 0);
-      b.pop();
-      // borsa da spiaggia verde con manico in legno
-      b.push(-0.5, 0, 1.25, 0.4);
-      b.box('verde', 0.58, 0.44, 0.3, 0, 0.24, 0);
-      if (d > 0) {
-        b.box('tela', 0.6, 0.14, 0.32, 0, 0.38, 0);
-        b.toro('legno', 0.2, 0.035, 0, 0.48, 0, 0, 0, 0, 8, Math.PI);
-      }
-      b.pop();
-      if (d > 0) { // libro sul telo
-        b.box('bianco', 0.42, 0.06, 0.3, 0.0, 0.09, 0.78, 0.5);
-        b.box('accento', 0.44, 0.03, 0.32, 0.0, 0.05, 0.78, 0.5);
-      }
-      if (d === 2) { // palla da spiaggia e secchiello con paletta
-        b.sfera('bianco', 0.42, 1.24, 0.42, 1.05, 1, 1, 1, 14);
-        b.toro('accento', 0.36, 0.07, 1.24, 0.42, 1.05, 0, 0.65, 0, 12);
-        b.toro('tela', 0.37, 0.06, 1.24, 0.42, 1.05, Math.PI / 2, 0.65, 0, 12);
-        b.cyl('accento', 0.3, 0.24, 0.42, 12, 0.55, 0.21, 1.28);
-        b.toro('accento', 0.3, 0.035, 0.55, 0.45, 1.28, 0, 0, 0, 14, Math.PI);
-        b.box('legno', 0.09, 0.42, 0.05, 0.88, 0.26, 0.72, 0.4, 0, 0.7); // paletta
-        b.box('verde', 0.24, 0.2, 0.05, 1.02, 0.16, 0.78, 0.4, 0, 0.7);
-      }
-      return b.build();
-    },
-  },
-  // Barca a vela: scafo a segmenti, albero, vela, boma, timone.
-  barca: {
-    larghezza: 2.7, profondita: 7.5, altezza: 7.3,
+    larghezza: 4.9, profondita: 4.4, altezza: 3.8,
     crea(q) {
       const b = new B(), d = det(q);
-      // scafo: segmenti che si stringono verso prua (+Z) e poppa
-      const sezioni = [[-3.1, 1.55], [-2.0, 2.25], [-0.6, 2.55], [0.9, 2.4], [2.2, 1.85], [3.25, 0.55]];
-      for (let i = 0; i < sezioni.length - 1; i++) {
-        const [z0, w0] = sezioni[i], [z1, w1] = sezioni[i + 1];
-        const w = (w0 + w1) / 2, len = z1 - z0;
-        b.box('accento', w, 0.95, len + 0.06, 0, 0.62, (z0 + z1) / 2);
-        for (const s of [-1, 1]) // fascia bianca lungo lo scafo
-          b.box('cornice', 0.06, 0.24, len + 0.04, s * (w / 2 + 0.015), 0.86, (z0 + z1) / 2);
-        b.box('cornice', w + 0.1, 0.2, len + 0.06, 0, 1.12, (z0 + z1) / 2); // falchetta
-        b.box('bianco', w - 0.34, 0.1, len - 0.05, 0, 1.16, (z0 + z1) / 2); // coperta
-      }
-      b.box('accento', 0.16, 0.75, 1.15, 0, 0.4, -0.2); // chiglia
-      b.box('legno', 0.12, 0.95, 0.55, 0, 0.55, -3.35, 0, 0.18); // timone
-      if (d > 0) { // pozzetto e panche
-        b.box('scuro', 1.7, 0.14, 2.3, 0, 1.2, -1.55);
-        b.box('legno', 1.7, 0.12, 0.42, 0, 1.34, -2.35);
-        b.box('legno', 1.7, 0.12, 0.42, 0, 1.34, -0.8);
-        b.cyl('legno', 0.05, 0.05, 1.25, 7, 0, 1.45, -2.95, 0, 1.15); // barra
-      }
-      b.cyl('legno', 0.07, 0.1, 6.1, seg(q, 12, 10, 7), 0, 4.15, 0.75); // albero
-      b.cyl('legno', 0.05, 0.05, 3.3, 8, 0, 1.95, -0.75, 0, Math.PI / 2 - 0.05); // boma
-      // vela maestra triangolare (estrusa sottile)
-      const vela = new THREE.Shape();
-      vela.moveTo(0, 0); vela.lineTo(0, 5.15); vela.lineTo(-3.05, 0.18); vela.closePath();
-      const gv = new THREE.ExtrudeGeometry(vela, { depth: 0.045, bevelEnabled: false });
-      b.push(0.03, 2.0, 0.72, Math.PI / 2); b.add(gv, 'bianco'); b.pop();
-      // fiocco
-      const fiocco = new THREE.Shape();
-      fiocco.moveTo(0, 0); fiocco.lineTo(0, 4.3); fiocco.lineTo(2.35, 0.1); fiocco.closePath();
-      const gf = new THREE.ExtrudeGeometry(fiocco, { depth: 0.04, bevelEnabled: false });
-      b.push(-0.03, 1.65, 0.8, -Math.PI / 2); b.add(gf, 'tela'); b.pop();
-      if (d > 0) { // sartiame
-        b.cyl('scuro', 0.018, 0.018, 6.6, 5, 0, 4.35, 1.95, 0, 0.42);
-        b.cyl('scuro', 0.018, 0.018, 6.9, 5, 0, 4.3, -1.35, 0, -0.62);
-        for (const s of [-1, 1]) b.cyl('scuro', 0.018, 0.018, 6.1, 5, s * 0.62, 4.25, 0.72, 0, 0, s * 0.21);
-      }
-      b.box('accento', 0.85, 0.5, 0.05, 0.45, 7.05, 0.75); // bandierina generica
-      if (d > 0) b.box('cornice', 0.85, 0.17, 0.06, 0.45, 7.05, 0.75);
-      if (d > 0) { // parabordi anche in media, con cima di sostegno
-        for (const z of [-1.9, -0.2, 1.4]) {
-          b.sfera('bianco', 0.17, 1.32, 0.82, z, 0.75, 1.25, 0.75, seg(q, 10, 8, 6));
-          b.box('scuro', 0.04, 0.42, 0.04, 1.26, 1.12, z);
+      b.cyl('legno', 0.07, 0.09, 2.95, seg(q, 11, 9, 7), -0.62, 1.47, 0, 0, 0, 0.1); // palo inclinato
+      b.cyl('rosso', 0.34, 0.42, 0.35, seg(q, 12, 10, 8), -0.47, 0.17, 0); // base
+      const nSp = d === 0 ? 8 : 10;
+      for (let i = 0; i < nSp; i++)
+        b.spicchio(i % 2 ? 'bianco' : 'rosso', 2.05, 0.85, 2, (i / nSp) * Math.PI * 2, (Math.PI * 2) / nSp, -0.77, 3.02, 0);
+      b.sfera('accento', 0.17, -0.77, 3.58, 0, 1, 0.9, 1, 9); // puntale
+      if (d > 0) { // stecche spesse sotto la tela + frangia a palline
+        const n = d === 2 ? 10 : 8;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          b.cyl('legno', 0.035, 0.035, 1.95, 5, -0.77 + Math.sin(a) * 0.95, 2.78, Math.cos(a) * 0.95, a, Math.PI / 2 - 0.38);
+          if (d === 2) b.sfera(i % 2 ? 'rosso' : 'bianco', 0.17, -0.77 + Math.sin(a) * 2.0, 2.58, Math.cos(a) * 2.0, 1, 0.75, 1, 8);
         }
-        // lanterna di poppa su paletto
-        b.cyl('legno', 0.045, 0.055, 0.95, 7, 0, 1.62, -3.02);
-        b.box('cornice', 0.26, 0.34, 0.26, 0, 2.24, -3.02);
-        b.cono('scuro', 0.27, 0.22, 7, 0, 2.52, -3.02);
-        b.box('scuro', 0.3, 0.06, 0.3, 0, 2.05, -3.02);
-        // cassa nel pozzetto con cinghia
-        b.box('legno', 0.64, 0.56, 0.64, 0.48, 1.62, -1.58, 0.18);
-        b.box('scuro', 0.68, 0.12, 0.68, 0.48, 1.62, -1.58, 0.18);
       }
-      if (d === 2) { // salvagente, cuciture delle vele, cima d'ormeggio
-        b.toro('accento', 0.34, 0.11, 1.02, 1.55, -1.6, 0, Math.PI / 2, 0, 16);
-        for (let i = 0; i < 4; i++) {
-          const a = (i / 4) * Math.PI * 2 + 0.78;
-          b.box('bianco', 0.14, 0.24, 0.24, 1.02, 1.55 + Math.cos(a) * 0.34, -1.6 + Math.sin(a) * 0.34, 0, a);
+      // sdraio: telaio legno, tela a righe geometriche rosse/bianche
+      b.push(0.95, 0, 0.3, -0.35);
+      const nRighe = d === 0 ? 3 : 5;
+      for (let i = 0; i < nRighe; i++) {
+        const sx = -0.44 + i * (0.88 / (nRighe - 1));
+        b.box(i % 2 ? 'bianco' : 'rosso', 0.88 / nRighe + 0.04, 0.08, 1.45, sx, 0.5, 0.38, 0, 0.1);
+        b.box(i % 2 ? 'rosso' : 'bianco', 0.88 / nRighe + 0.04, 0.08, 1.2, sx, 0.95, -0.72, 0, -0.72);
+      }
+      for (const x of [-0.58, 0.58]) {
+        b.box('legno', 0.1, 0.1, 2.3, x, 0.4, 0, 0, 0.06);
+        b.box('legno', 0.1, 0.75, 0.1, x, 0.37, 0.95, 0, 0.25);
+        b.box('legno', 0.1, 1.05, 0.1, x, 0.52, -0.98, 0, -0.4);
+        b.box('legno', 0.12, 0.08, 1.0, x * 1.18, 0.8, 0.05); // braccioli
+      }
+      b.box('accento', 0.72, 0.2, 0.45, 0, 1.32, -0.98, 0, -0.72); // cuscino
+      b.box('legno', 1.25, 0.1, 0.1, 0, 0.36, 1.0);
+      if (d === 2) b.box('accento', 0.8, 0.07, 0.9, 0, 1.14, -0.84, 0, -0.72); // asciugamano
+      b.pop();
+      // telo a terra a righe petrolio/bianche
+      b.push(0.5, 0, 0.45, -0.35);
+      const nTelo = d === 0 ? 4 : 6;
+      for (let i = 0; i < nTelo; i++)
+        b.box(i % 2 ? 'bianco' : 'accento', 2.52 / nTelo, 0.06, 1.9, -1.26 + ((i + 0.5) * 2.52) / nTelo, 0.03, 0);
+      b.pop();
+      // borsa da spiaggia verde grande con righe e manico
+      b.push(-0.65, 0, 1.5, 0.4);
+      b.box('verde', 0.85, 0.62, 0.42, 0, 0.33, 0);
+      b.box('bianco', 0.87, 0.2, 0.44, 0, 0.52, 0);
+      b.box('rosso', 0.87, 0.14, 0.44, 0, 0.2, 0);
+      if (d > 0) b.toro('legno', 0.3, 0.05, 0, 0.66, 0, 0, 0, 0, 10, Math.PI);
+      b.pop();
+      if (d > 0) { // libro grande sul telo
+        b.box('accento', 0.62, 0.05, 0.46, -0.1, 0.07, 0.95, 0.5);
+        b.box('bianco', 0.56, 0.09, 0.4, -0.1, 0.13, 0.95, 0.5);
+      }
+      if (d === 2) { // ombrellone chiuso piantato, infradito colorate
+        b.push(-1.85, 0, -0.85, 0.3, 0, 0.16);
+        b.cyl('legno', 0.05, 0.06, 2.5, 8, 0, 1.25, 0);
+        b.cono('accento', 0.42, 1.9, 10, 0, 1.75, 0, 0, Math.PI);
+        b.pop();
+        for (const dx of [0, 0.42]) {
+          b.box('rosso', 0.3, 0.09, 0.72, 0.15 + dx, 0.1, 1.85, 0.25 + dx);
+          b.box('bianco', 0.12, 0.12, 0.3, 0.15 + dx, 0.18, 1.72, 0.25 + dx);
         }
-        for (const t of [0.2, 0.42, 0.64, 0.84]) { // cuciture orizzontali randa
-          const y = 2.0 + t * 5.15, len = 3.05 * (1 - t);
-          for (const sx of [-0.085, 0.085])
-            b.box('scuro', 0.025, 0.04, len, sx, y, 0.72 - len / 2);
-        }
-        for (const t of [0.3, 0.55, 0.8]) { // cuciture fiocco
-          const y = 1.65 + t * 4.3, len = 2.35 * (1 - t);
-          for (const sx of [-0.08, 0.08])
-            b.box('scuro', 0.025, 0.04, len, sx, y, 0.8 + len / 2);
-        }
-        b.toro('scuro', 0.3, 0.09, -0.45, 1.28, 1.9, Math.PI / 2, 0, 0, 12); // cima arrotolata
-        b.box('legno', 0.5, 0.42, 0.5, -0.5, 1.55, -2.2, -0.12); // seconda cassa
+      }
+      if (d === 2) { // palla grande a fasce, secchiello e paletta
+        b.sfera('bianco', 0.55, 1.55, 0.55, 1.3, 1, 1, 1, 14);
+        b.toro('rosso', 0.47, 0.13, 1.55, 0.55, 1.3, 0, 0.65, 0, 14);
+        b.toro('accento', 0.48, 0.12, 1.55, 0.55, 1.3, Math.PI / 2, 0.65, 0, 14);
+        b.cyl('accento', 0.42, 0.33, 0.58, 13, 0.62, 0.29, 1.55);
+        b.cyl('rosso', 0.44, 0.44, 0.14, 13, 0.62, 0.6, 1.55);
+        b.toro('rosso', 0.42, 0.05, 0.62, 0.62, 1.55, 0, 0, 0, 14, Math.PI);
+        b.box('legno', 0.13, 0.58, 0.07, 1.05, 0.36, 0.85, 0.4, 0, 0.7); // paletta
+        b.box('verde', 0.36, 0.3, 0.07, 1.24, 0.2, 0.94, 0.4, 0, 0.7);
       }
       return b.build();
     },
   },
-  // Banchina con bitte, cime, lampione, casse e salvagente.
-  banchina: {
-    larghezza: 13, profondita: 4.5, altezza: 5.4,
+  // Barca a vela: scafo rosso evidente con fascia bianca, vele bianche
+  // grandi con righe/cuciture spesse, bandiera a tre fasce, parabordi,
+  // salvagente, lanterna di poppa.
+  barca: {
+    larghezza: 3.3, profondita: 8.1, altezza: 8.3,
     crea(q) {
-      const b = new B(), d = det(q), s = seg(q, 13, 11, 5);
-      b.box('pietra', 13, 0.75, 4.4, 0, 1.55, 0); // piano banchina
-      b.box('legno', 13, 0.22, 0.5, 0, 1.98, 2.05); // bordo in legno
-      for (let x = -6; x <= 6; x += d === 0 ? 4 : 2.4) // pali di fondazione
-        b.cyl('legno', 0.19, 0.22, 2.0, seg(q, 10, 9, 5), x, 0.98, 1.95);
+      const b = new B(), d = det(q);
+      // scafo a segmenti che si stringono e si rialzano verso prua (+Z)
+      const sezioni = [[-3.2, 1.7, 0.72], [-2.1, 2.45, 0.6], [-0.6, 2.75, 0.56], [0.9, 2.6, 0.6], [2.3, 1.95, 0.78], [3.4, 0.6, 1.12]];
+      for (let i = 0; i < sezioni.length - 1; i++) {
+        const [z0, w0, y0] = sezioni[i], [z1, w1, y1] = sezioni[i + 1];
+        const w = (w0 + w1) / 2, len = z1 - z0, ym = (y0 + y1) / 2;
+        const incl = Math.atan2(y1 - y0, len);
+        b.box('rosso', w, 1.05, len + 0.08, 0, ym, (z0 + z1) / 2, 0, -incl);
+        if (d > 0) {
+          b.box('scuro', w * 0.62, 0.5, len + 0.05, 0, ym - 0.62, (z0 + z1) / 2, 0, -incl); // fondo scuro
+          for (const s of [-1, 1]) // fascia bianca spessa lungo lo scafo
+            b.box('bianco', 0.1, 0.34, len + 0.06, s * (w / 2 + 0.02), ym + 0.28, (z0 + z1) / 2, 0, -incl);
+        } else b.box('bianco', w + 0.06, 0.3, len + 0.06, 0, ym + 0.3, (z0 + z1) / 2, 0, -incl);
+        b.box('legno', w + 0.18, 0.24, len + 0.08, 0, ym + 0.58, (z0 + z1) / 2, 0, -incl); // falchetta
+        b.box('bianco', Math.max(0.3, w - 0.4), 0.12, len - 0.04, 0, ym + 0.66, (z0 + z1) / 2, 0, -incl); // coperta
+      }
+      b.box('scuro', 0.2, 0.85, 1.4, 0, 0.42, -0.2); // chiglia
+      b.box('legno', 0.16, 1.15, 0.65, 0, 0.62, -3.5, 0, 0.18); // timone
+      b.box('rosso', 0.5, 0.35, 0.9, 0, 1.78, 3.35, 0, -0.5); // muso di prua
+      if (d > 0) { // pozzetto, panche, barra
+        b.box('scuro', 1.95, 0.18, 2.6, 0, 1.32, -1.6);
+        b.box('legno', 1.95, 0.16, 0.52, 0, 1.5, -2.5);
+        b.box('legno', 1.95, 0.16, 0.52, 0, 1.5, -0.85);
+        b.cyl('legno', 0.07, 0.07, 1.45, 8, 0, 1.62, -3.05, 0, 1.15);
+        b.box('accento', 0.85, 0.5, 0.85, 0.5, 1.78, -1.65, 0.18); // cassa colorata
+        b.box('bianco', 0.9, 0.16, 0.9, 0.5, 1.78, -1.65, 0.18);
+      }
+      b.cyl('legno', 0.1, 0.14, 6.6, seg(q, 12, 10, 7), 0, 4.5, 0.8); // albero spesso
+      b.cyl('legno', 0.07, 0.07, 3.6, 8, 0, 2.15, -0.85, 0, Math.PI / 2 - 0.05); // boma
+      // randa bianca grande con righe petrolio spesse su entrambe le facce
+      const vela = new THREE.Shape();
+      vela.moveTo(0, 0); vela.lineTo(0, 5.6); vela.lineTo(-3.35, 0.2); vela.closePath();
+      const gv = new THREE.ExtrudeGeometry(vela, { depth: 0.06, bevelEnabled: false });
+      b.push(0.04, 2.2, 0.78, Math.PI / 2); b.add(gv, 'bianco'); b.pop();
+      // fiocco bianco con righe rosse
+      const fiocco = new THREE.Shape();
+      fiocco.moveTo(0, 0); fiocco.lineTo(0, 4.7); fiocco.lineTo(2.6, 0.12); fiocco.closePath();
+      const gf = new THREE.ExtrudeGeometry(fiocco, { depth: 0.05, bevelEnabled: false });
+      b.push(-0.04, 1.85, 0.88, -Math.PI / 2); b.add(gf, 'bianco'); b.pop();
+      if (d > 0) {
+        for (const t of [0.18, 0.4, 0.62, 0.82]) { // righe randa
+          const y = 2.2 + t * 5.6, len = 3.35 * (1 - t) - 0.15;
+          for (const sx of [-0.1, 0.1]) b.box('accento', 0.05, 0.16, len, sx, y, 0.78 - len / 2 - 0.05);
+        }
+        for (const t of [0.25, 0.5, 0.75]) { // righe fiocco
+          const y = 1.85 + t * 4.7, len = 2.6 * (1 - t) - 0.12;
+          for (const sx of [-0.09, 0.09]) b.box('rosso', 0.05, 0.15, len, sx, y, 0.88 + len / 2 + 0.04);
+        }
+        // sartiame spesso
+        b.cyl('scuro', 0.03, 0.03, 6.4, 5, 0, 4.55, 2.0, 0, 0.42);
+        b.cyl('scuro', 0.03, 0.03, 6.6, 5, 0, 4.5, -1.35, 0, -0.62);
+        for (const s of [-1, 1]) b.cyl('scuro', 0.03, 0.03, 6.6, 5, s * 0.68, 4.6, 0.78, 0, 0, s * 0.21);
+      }
+      // bandiera grande a tre fasce in testa d'albero
+      b.box('verde', 0.38, 0.78, 0.07, 0.22, 7.55, 0.8);
+      b.box('bianco', 0.38, 0.78, 0.07, 0.6, 7.55, 0.8);
+      b.box('rosso', 0.38, 0.78, 0.07, 0.98, 7.55, 0.8);
+      if (d > 0) { // parabordi bianchi grandi, lanterna di poppa
+        for (const z of [-2.0, -0.2, 1.5]) {
+          b.sfera('bianco', 0.24, 1.45, 0.95, z, 0.8, 1.3, 0.8, seg(q, 11, 9, 7));
+          b.box('scuro', 0.06, 0.55, 0.06, 1.38, 1.35, z);
+        }
+        b.cyl('legno', 0.06, 0.08, 1.15, 7, 0, 1.85, -3.15);
+        b.box('bianco', 0.36, 0.48, 0.36, 0, 2.62, -3.15);
+        b.cono('rosso', 0.38, 0.32, 8, 0, 3.02, -3.15);
+        b.box('scuro', 0.42, 0.09, 0.42, 0, 2.36, -3.15);
+      }
+      if (d === 2) { // filo di bandierine colorate albero-prua e albero-poppa
+        const colBand = ['rosso', 'bianco', 'accento', 'verde'];
+        for (let i = 1; i <= 6; i++) {
+          const t = i / 7;
+          b.box(colBand[i % 4], 0.05, 0.42, 0.34, 0, 7.55 - t * 5.3, 0.8 + t * 2.45, 0, 0.45);
+          b.box(colBand[(i + 2) % 4], 0.05, 0.42, 0.34, 0, 7.55 - t * 5.15, 0.8 - t * 3.6, 0, -0.55);
+        }
+        for (const z of [-1.2, 0.7]) // parabordi anche a sinistra
+          b.sfera('bianco', 0.24, -1.45, 0.95, z, 0.8, 1.3, 0.8, 10);
+      }
+      if (d === 2) { // salvagente rosso/bianco, cima arrotolata, remo
+        b.toro('rosso', 0.44, 0.16, 1.12, 1.75, -1.65, 0, Math.PI / 2, 0, 16);
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2 + 0.78;
+          b.box('bianco', 0.2, 0.34, 0.34, 1.12, 1.75 + Math.cos(a) * 0.44, -1.65 + Math.sin(a) * 0.44, 0, a);
+        }
+        b.toro('scuro', 0.4, 0.13, -0.55, 1.42, 2.0, Math.PI / 2, 0, 0, 13); // cima
+        b.box('legno', 0.65, 0.55, 0.65, -0.55, 1.72, -2.3, -0.12); // seconda cassa
+        b.cyl('legno', 0.045, 0.045, 2.6, 7, -0.95, 1.5, 0.4, 0, Math.PI / 2 - 0.12); // remo
+        b.box('legno', 0.08, 0.34, 0.85, -0.95, 1.36, -0.95, 0, 0.12);
+      }
+      return b.build();
+    },
+  },
+  // Banchina: tavolato evidente a listelli, bordo rosso, bitte grandi con
+  // cime bianche spesse, lampione grande, salvagente rosso/bianco grande,
+  // casse/barili, gabbiano bianco grande.
+  banchina: {
+    larghezza: 13.3, profondita: 4.9, altezza: 6.7,
+    crea(q) {
+      const b = new B(), d = det(q), s = seg(q, 13, 11, 6);
+      b.box('pietra', 13, 0.8, 4.5, 0, 1.6, 0); // piano in pietra
+      // tavolato: listelli longitudinali alternati legno chiaro/scuro
+      const nList = d === 0 ? 2 : 7;
+      for (let i = 0; i < nList; i++)
+        b.box(i % 2 ? 'bianco' : 'legno', 13, 0.14, 4.5 / nList - 0.09, 0, 2.07, -2.25 + ((i + 0.5) * 4.5) / nList);
+      b.box('rosso', 13, 0.5, 0.28, 0, 1.85, 2.32); // bordo rosso frontale
+      if (d > 0) b.box('legno', 13, 0.4, 0.3, 0, 1.8, -2.32);
+      for (let x = -6; x <= 6; x += d === 0 ? 6 : 2.4) // pali grossi di fondazione
+        b.cyl('legno', 0.26, 0.3, 2.1, seg(q, 11, 10, 6), x, 1.0, 2.0);
       if (d > 0) for (let x = -6; x <= 6; x += 2.4)
-        b.cyl('legno', 0.17, 0.2, 1.9, seg(q, 10, 9, 6), x, 0.95, -1.95);
-      // bitte in metallo con cima avvolta
+        b.cyl('legno', 0.23, 0.27, 2.0, seg(q, 11, 10, 6), x, 0.98, -2.0);
+      // bitte grandi in metallo con cima bianca avvolta
       for (const x of [-5.2, -1.75, 1.75, 5.2]) {
-        b.cyl('metallo', 0.17, 0.23, 0.62, s, x, 2.24, 1.72);
-        b.cyl('metallo', 0.3, 0.3, 0.2, s, x, 2.6, 1.72);
-        if (d > 0) b.toro('scuro', 0.24, 0.06, x, 2.38, 1.72, Math.PI / 2, 0, 0, seg(q, 12, 10, 5));
+        b.cyl('metallo', 0.26, 0.36, 0.85, s, x, 2.55, 1.75);
+        if (d === 0) b.box('metallo', 0.85, 0.3, 0.85, x, 3.05, 1.75);
+        else b.cyl('metallo', 0.44, 0.44, 0.3, s, x, 3.05, 1.75);
+        if (d > 0) b.toro('bianco', 0.34, 0.11, x, 2.72, 1.75, Math.PI / 2, 0, 0, seg(q, 14, 12, 8));
       }
-      if (d > 0) { // cime tra le bitte, in catenaria approssimata
-        const coppie = d === 2 ? [[-5.2, -1.75], [-1.75, 1.75]] : [[-1.75, 1.75]];
+      if (d > 0) { // cime bianche spesse tra le bitte, in catenaria
+        const coppie = d === 2 ? [[-5.2, -1.75], [-1.75, 1.75], [1.75, 5.2]] : [[-1.75, 1.75]];
         for (const [xa, xb] of coppie) for (let i = 0; i < 7; i++) {
-          const t = i / 6, x = xa + t * (xb - xa), y = 2.52 - Math.sin(t * Math.PI) * 0.42;
-          b.cyl('scuro', 0.04, 0.04, 0.62, 5, x, y, 1.72, 0, 0, Math.PI / 2 - Math.cos(t * Math.PI) * 0.5);
+          const t = i / 6, x = xa + t * (xb - xa), y = 2.95 - Math.sin(t * Math.PI) * 0.55;
+          b.cyl('bianco', 0.065, 0.065, 0.68, 6, x, y, 1.75, 0, 0, Math.PI / 2 - Math.cos(t * Math.PI) * 0.55);
         }
       }
-      // lampione portuale
-      b.cyl('metallo', 0.09, 0.13, 3.1, s, -4.6, 3.45, -1.55);
-      b.cyl('metallo', 0.07, 0.07, 1.15, 8, -4.6, 5.02, -1.05, 0, Math.PI / 2 - 0.35);
-      b.sfera('vetro', 0.24, -4.6, 4.92, -0.55, 1, 0.85, 1, s);
-      b.cono('metallo', 0.38, 0.3, s, -4.6, 5.22, -0.55);
-      // casse e barili
-      b.box('legno', 1.15, 1.15, 1.15, 4.7, 2.5, -1.25, 0.25);
-      b.box('legno', 0.9, 0.9, 0.9, 4.55, 3.5, -1.3, -0.15);
+      // lampione portuale grande con cappello rosso
+      b.cyl('metallo', 0.3, 0.42, 0.6, s, -4.7, 2.4, -1.6);
+      b.cyl('metallo', 0.13, 0.18, 3.6, s, -4.7, 4.2, -1.6);
+      if (d > 0) b.cyl('metallo', 0.09, 0.09, 1.5, 8, -4.7, 6.05, -1.0, 0, Math.PI / 2 - 0.35);
+      if (d === 0) b.box('bianco', 0.62, 0.62, 0.62, -4.7, 5.9, -0.35);
+      else b.sfera('bianco', 0.38, -4.7, 5.9, -0.35, 1, 0.9, 1, s);
+      b.cono('rosso', 0.58, 0.48, s, -4.7, 6.38, -0.35);
+      // casse grandi con etichette e barili con fasce
+      b.box('legno', 1.45, 1.45, 1.45, 4.8, 2.85, -1.3, 0.25);
+      if (d > 0) b.box('legno', 1.1, 1.1, 1.1, 4.62, 4.12, -1.35, -0.15);
+      if (d > 0) b.box('bianco', 0.75, 0.52, 0.08, 5.12, 3.0, -0.52, 0.25); // etichetta
+      if (d > 0) b.box('rosso', 0.6, 0.18, 0.09, 5.12, 3.12, -0.5, 0.25);
       if (d > 0) {
-        b.box('scuro', 1.2, 0.14, 1.2, 4.7, 2.5, -1.25, 0.25);
-        for (const x of [3.15, 6.05]) {
-          b.cyl('legno', 0.42, 0.42, 1.05, s, x, 2.45, -1.35);
-          b.toro('metallo', 0.44, 0.045, x, 2.75, -1.35, Math.PI / 2, 0, 0, seg(q, 12, 10, 8));
-          b.toro('metallo', 0.44, 0.045, x, 2.15, -1.35, Math.PI / 2, 0, 0, seg(q, 12, 10, 8));
+        b.box('accento', 1.52, 0.22, 1.52, 4.8, 2.85, -1.3, 0.25);
+        b.box('rosso', 1.16, 0.18, 1.16, 4.62, 4.12, -1.35, -0.15);
+        for (const x of [3.0, 6.15]) {
+          b.cyl('legno', 0.55, 0.55, 1.35, s, x, 2.8, -1.45);
+          b.toro('metallo', 0.57, 0.07, x, 3.2, -1.45, Math.PI / 2, 0, 0, seg(q, 14, 12, 8));
+          b.toro('metallo', 0.57, 0.07, x, 2.4, -1.45, Math.PI / 2, 0, 0, seg(q, 14, 12, 8));
+          b.cyl('rosso', 0.5, 0.5, 0.14, s, x, 3.53, -1.45); // coperchio rosso
         }
       }
-      // salvagente su paletto
-      b.cyl('legno', 0.07, 0.09, 1.7, seg(q, 8, 7, 5), 0.2, 2.78, -1.6);
-      b.toro('accento', 0.42, 0.14, 0.2, 3.55, -1.6, 0, 0, 0, seg(q, 14, 11, 5));
-      if (d > 0) for (let i = 0; i < 4; i++) {
+      // salvagente GRANDE rosso/bianco su paletto
+      b.cyl('legno', 0.1, 0.13, 2.2, seg(q, 9, 8, 6), 0.2, 3.2, -1.65);
+      if (d > 0) b.box('rosso', 1.5, 0.34, 0.18, 0.2, 4.55, -1.65); // traversa
+      b.toro('rosso', 0.62, 0.21, 0.2, 3.95, -1.55, 0, 0, 0, seg(q, 18, 14, 6));
+      for (let i = 0; i < 4; i++) {
         const a = (i / 4) * Math.PI * 2 + 0.78;
-        b.box('pietra', 0.3, 0.3, 0.3, 0.2 + Math.sin(a) * 0.42, 3.55 + Math.cos(a) * 0.42, -1.6, a);
+        b.box('bianco', 0.44, 0.44, 0.46, 0.2 + Math.sin(a) * 0.62, 3.95 + Math.cos(a) * 0.62, -1.55, a);
       }
-      // etichette generiche sulle casse
-      b.box('vetro', 0.52, 0.36, 0.05, 4.95, 2.62, -0.72, 0.25);
-      if (d > 0) {
-        b.box('accento', 0.4, 0.3, 0.05, 4.72, 3.58, -0.9, -0.15);
-        b.box('vetro', 0.34, 0.1, 0.06, 4.95, 2.62, -0.7, 0.25);
-        // cartello generico sul retro della banchina
-        b.cyl('legno', 0.06, 0.08, 1.9, 7, -1.35, 2.85, -1.72);
-        b.box('accento', 1.25, 0.72, 0.09, -1.35, 3.62, -1.72);
-        for (let i = 0; i < 3; i++) b.box('vetro', 0.24, 0.34, 0.05, -1.72 + i * 0.37, 3.62, -1.66);
-        // rete da pesca arrotolata e gavitello, anche in media
-        b.toro('scuro', 0.55, 0.16, -2.6, 2.12, -1.35, Math.PI / 2, 0, 0, seg(q, 14, 11, 8));
-        b.sfera('accento', 0.3, -3.6, 2.2, -1.2, 1, 0.9, 1, seg(q, 12, 10, 8));
-        b.box('vetro', 0.3, 0.14, 0.3, -3.6, 2.42, -1.2); // fascia del gavitello
+      if (d > 0) { // cartello grande, rete, gavitello
+        b.cyl('legno', 0.09, 0.12, 2.5, 8, -1.7, 3.35, -1.8);
+        b.box('accento', 1.7, 1.0, 0.14, -1.7, 4.45, -1.8);
+        b.box('bianco', 1.85, 0.2, 0.18, -1.7, 5.05, -1.8);
+        for (let i = 0; i < 3; i++) b.box('bianco', 0.36, 0.55, 0.08, -2.2 + i * 0.5, 4.45, -1.7);
+        b.toro('accento', 0.72, 0.24, -2.9, 2.35, -1.4, Math.PI / 2, 0, 0, seg(q, 15, 12, 8)); // rete arrotolata
+        b.sfera('rosso', 0.45, -4.0, 2.5, -1.25, 1, 0.92, 1, seg(q, 13, 11, 8)); // gavitello
+        b.box('bianco', 0.5, 0.24, 0.5, -4.0, 2.82, -1.25);
       }
-      if (d === 2) { // gabbiano fermo sulle casse, secchio e cima arrotolata
-        b.push(4.55, 4.05, -1.3, 0.35);
-        b.sfera('pietra', 0.34, 0, 0.38, 0, 0.85, 0.78, 1.3, 10); // corpo
-        b.sfera('pietra', 0.19, 0, 0.72, 0.34, 1, 1, 1, 8); // testa
-        b.cono('scuro', 0.07, 0.3, 6, 0, 0.68, 0.62, 0, Math.PI / 2); // becco
+      if (d === 2) { // gabbiano bianco grande sulle casse, secchio, cima
+        b.push(4.62, 4.67, -1.35, 0.35);
+        b.sfera('bianco', 0.48, 0, 0.52, 0, 0.85, 0.78, 1.35, 12); // corpo
+        b.sfera('bianco', 0.28, 0, 1.0, 0.48, 1, 1, 1, 10); // testa
+        b.cono('rosso', 0.11, 0.45, 7, 0, 0.95, 0.88, 0, Math.PI / 2); // becco rosso
         for (const sgn of [-1, 1]) {
-          b.box('pietra', 0.34, 0.07, 0.72, sgn * 0.3, 0.48, -0.08, 0, 0, sgn * -0.28); // ali
-          b.box('scuro', 0.05, 0.05, 0.05, sgn * 0.13, 0.78, 0.46); // occhi
-          b.cyl('scuro', 0.025, 0.025, 0.3, 5, sgn * 0.11, 0.05, 0.05); // zampe
+          b.box('bianco', 0.5, 0.1, 1.0, sgn * 0.42, 0.68, -0.1, 0, 0, sgn * -0.3); // ali
+          b.box('metallo', 0.08, 0.08, 0.08, sgn * 0.19, 1.1, 0.64); // occhi
+          b.cyl('rosso', 0.04, 0.04, 0.42, 5, sgn * 0.16, 0.08, 0.05); // zampe rosse
         }
-        b.box('pietra', 0.3, 0.06, 0.42, 0, 0.42, -0.52, 0, 0.35); // coda
+        b.box('bianco', 0.44, 0.09, 0.6, 0, 0.6, -0.75, 0, 0.35); // coda
         b.pop();
-        b.cyl('metallo', 0.3, 0.24, 0.48, 11, -4.15, 2.16, 0.9); // secchio
-        b.toro('scuro', 0.42, 0.11, 2.9, 2.03, 0.75, Math.PI / 2, 0, 0, 12); // cima arrotolata
+        b.toro('bianco', 0.58, 0.16, 2.9, 2.28, 0.8, Math.PI / 2, 0, 0, 14); // cima arrotolata
       }
       return b.build();
     },

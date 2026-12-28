@@ -3,54 +3,145 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prova modelli — contributi/muse · La Rossa dei Borghi</title>
+<title>Vetrina modelli — La Rossa dei Borghi</title>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; background: #bfd9e8; }
-  #scena { position: fixed; inset: 0; }
-  #scena canvas { display: block; }
-  .scheda { background: rgba(255,255,255,.94); box-shadow: 0 2px 14px rgba(20,40,55,.25); }
-  #controlli { position: fixed; left: 10px; top: 10px; z-index: 5; border-radius: 12px;
-    padding: 10px 12px; font-size: 13px; max-width: calc(100vw - 44px); }
-  #controlli .riga { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 7px; }
-  #controlli .riga:first-child { margin-top: 0; }
-  #controlli strong { margin-right: 2px; }
-  button { padding: 6px 12px; border: 1px solid #9db8c8; border-radius: 8px; background: #fff;
-    cursor: pointer; font: inherit; font-size: 13px; color: #17303c; }
-  button:hover { background: #eef6fa; }
-  button.attivo { background: #1f7a8c; color: #fff; border-color: #1f7a8c; }
-  #controlli .aiuto { color: #567; font-size: 12px; }
-  #riepilogo { position: fixed; left: 10px; bottom: 10px; z-index: 5; border-radius: 10px;
-    padding: 8px 12px; font-size: 13px; max-width: calc(100vw - 44px); }
-  .ok { color: #177245; font-weight: 700; }
-  .fuori-testo { color: #8a0f0f; font-weight: 700; }
-  #apri-tabella { position: fixed; right: 10px; top: 10px; z-index: 7; font-weight: 700; }
-  #pannello { position: fixed; z-index: 6; right: 0; top: 0; width: min(560px, 96vw); height: 100%;
-    overflow-y: auto; padding: 14px 16px 20px; box-sizing: border-box; font-size: 12.5px;
-    transform: translateX(0); transition: transform .28s ease; }
-  #pannello.chiuso { transform: translateX(105%); }
-  #pannello h1 { font-size: 17px; margin: 2px 34px 6px 0; color: #17303c; }
-  #pannello p { margin: 4px 0 10px; color: #445; line-height: 1.5; }
-  #chiudi-tabella { position: absolute; right: 12px; top: 12px; padding: 4px 11px; font-weight: 700; }
+  :root {
+    --inchiostro: #1d2b33; --rosso: #b23a2e; --vetro: rgba(255,252,247,.92);
+    --ombra: 0 10px 34px rgba(43,32,18,.28); --raggio: 18px;
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; color: var(--inchiostro);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f3cf9f; }
+  #scena { position: fixed; inset: 0; transition: right .32s ease; }
+  #scena canvas { display: block; touch-action: none; }
+  .vetro { background: var(--vetro); box-shadow: var(--ombra);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.65); }
+
+  /* ---------- Titolo ---------- */
+  #titolo { position: fixed; left: 16px; top: 16px; z-index: 5; border-radius: var(--raggio);
+    padding: 13px 18px 12px; max-width: min(360px, calc(100vw - 32px)); box-sizing: border-box; }
+  #titolo .occhiello { font-size: 11px; font-weight: 800; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--rosso); }
+  #titolo h1 { margin: 2px 0 3px; font-size: 27px; line-height: 1.08; font-weight: 800;
+    letter-spacing: -.01em; }
+  #titolo p { margin: 0; font-size: 13px; line-height: 1.45; color: #55636b; }
+  #titolo .vista { margin-top: 8px; font-size: 13px; font-weight: 700; }
+  #titolo .vista .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    margin-right: 7px; vertical-align: -1px; background: #999; }
+
+  /* ---------- Qualita' + tabella (alto a destra) ---------- */
+  #strumenti { position: fixed; right: 16px; top: 16px; z-index: 7; display: flex;
+    flex-direction: column; align-items: flex-end; gap: 9px; }
+  #qualita { border-radius: 999px; padding: 5px; display: flex; align-items: center; gap: 2px; }
+  #qualita .etichetta-q { font-size: 11px; font-weight: 800; letter-spacing: .14em;
+    text-transform: uppercase; color: #7a6a55; padding: 0 7px 0 10px; }
+  button { font: inherit; cursor: pointer; color: var(--inchiostro); }
+  #qualita button { border: 0; background: transparent; padding: 8px 15px; border-radius: 999px;
+    font-size: 14px; font-weight: 700; }
+  #qualita button:hover { background: rgba(178,58,46,.10); }
+  #qualita button.attivo { background: var(--rosso); color: #fff;
+    box-shadow: 0 3px 10px rgba(178,58,46,.45); }
+  #apri-tabella { border: 1px solid rgba(255,255,255,.65); border-radius: 999px;
+    padding: 10px 18px; font-size: 14px; font-weight: 800; }
+  #apri-tabella:hover { background: #fff; }
+
+  /* ---------- Dock citta' (basso, grande) ---------- */
+  #dock { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 6;
+    border-radius: 999px; padding: 7px; display: flex; gap: 4px; align-items: center;
+    max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none;
+    transition: left .32s ease; }
+  #dock::-webkit-scrollbar { display: none; }
+  #dock button { border: 0; background: transparent; white-space: nowrap; border-radius: 999px;
+    padding: 13px 20px; font-size: 16px; font-weight: 800; }
+  #dock button .punto { display: inline-block; width: 11px; height: 11px; border-radius: 50%;
+    margin-right: 8px; vertical-align: -1px; }
+  #dock button:hover { background: rgba(29,43,51,.08); }
+  #dock button.attivo { background: var(--inchiostro); color: #fff;
+    box-shadow: 0 4px 14px rgba(29,43,51,.4); }
+  #dock .separatore { width: 1px; align-self: stretch; margin: 6px 3px; background: rgba(29,43,51,.18); }
+
+  /* ---------- Riepilogo limiti, sempre visibile ---------- */
+  #riepilogo { margin-top: 10px; border-radius: 999px; padding: 7px 12px; font-size: 12.5px;
+    font-weight: 700; background: rgba(29,157,95,.13); color: #14703f; display: inline-block; }
+  #riepilogo.fuori { background: rgba(192,57,43,.14); color: #8a0f0f; }
+  #riepilogo .pallino { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    margin-right: 8px; background: #1d9d5f; box-shadow: 0 0 0 4px rgba(29,157,95,.22); }
+  #riepilogo.fuori .pallino { background: #c0392b; box-shadow: 0 0 0 4px rgba(192,57,43,.22); }
+  .ok { color: #14703f; font-weight: 800; }
+  .fuori-testo { color: #8a0f0f; font-weight: 800; }
+
+  /* ---------- Nome grande del modello scelto ---------- */
+  #scheda-modello { position: fixed; left: 50%; bottom: 92px; transform: translate(-50%, 16px);
+    z-index: 6; border-radius: var(--raggio); padding: 13px 52px 12px 20px; text-align: center;
+    opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+    max-width: calc(100vw - 32px); box-sizing: border-box; }
+  #scheda-modello.visibile { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #scheda-modello .nome { font-size: 30px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+  #scheda-modello .meta { margin-top: 3px; font-size: 13.5px; color: #55636b; }
+  #chiudi-scheda { position: absolute; right: 10px; top: 8px; border: 0; background: transparent;
+    font-size: 22px; line-height: 1; padding: 6px 9px; border-radius: 50%; color: #7a6a55; }
+  #chiudi-scheda:hover { background: rgba(29,43,51,.08); }
+
+  /* ---------- Pannello tabella ---------- */
+  #pannello { position: fixed; z-index: 8; right: 0; top: 0; width: min(520px, 96vw); height: 100%;
+    overflow-y: auto; padding: 20px 20px 26px; box-sizing: border-box; font-size: 12.5px;
+    background: rgba(255,253,249,.97); box-shadow: -14px 0 40px rgba(43,32,18,.3);
+    transform: translateX(0); transition: transform .32s ease; }
+  #pannello.chiuso { transform: translateX(106%); }
+  #pannello h2 { font-size: 20px; margin: 0 40px 6px 0; }
+  #pannello p { margin: 4px 0 12px; color: #55636b; line-height: 1.55; font-size: 13px; }
+  #chiudi-tabella { position: absolute; right: 14px; top: 14px; width: 36px; height: 36px;
+    border: 0; border-radius: 50%; background: rgba(29,43,51,.07); font-size: 20px; font-weight: 700; }
+  #chiudi-tabella:hover { background: rgba(29,43,51,.14); }
   table { border-collapse: collapse; width: 100%; }
-  thead th { position: sticky; top: -14px; background: #fff; z-index: 1; }
-  th, td { border-bottom: 1px solid #dde5ea; padding: 4px 5px; text-align: right; white-space: nowrap; }
+  thead th { position: sticky; top: -20px; background: #fffdf9; z-index: 1; padding-top: 8px; }
+  th, td { border-bottom: 1px solid #e7ded2; padding: 5px 5px; text-align: right; white-space: nowrap; }
   th:first-child, td:first-child { text-align: left; }
-  tr.citta td { background: #e8f0f6; font-weight: 700; text-align: left; color: #17303c; }
+  tr.citta td { background: #f6ecdd; font-weight: 800; text-align: left; font-size: 13.5px;
+    padding-top: 9px; padding-bottom: 9px; }
+  tr.citta .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    margin-right: 8px; }
   tr.modello { cursor: pointer; }
-  tr.modello:hover td { background: #f2f8fb; }
-  tr.modello.selezionato td { background: #dff0f4; }
-  td.fuori { background: #ffd7d7; color: #8a0f0f; font-weight: 700; }
-  td.tipo { color: #678; font-size: 11.5px; }
-  #errore { position: fixed; left: 10px; bottom: 58px; z-index: 8; color: #8a0f0f; background: #ffe3e3;
-    padding: 8px 12px; border-radius: 8px; display: none; max-width: 80vw; font-size: 13px; }
-  @media (max-width: 760px) {
-    #pannello { top: auto; bottom: 0; left: 0; right: 0; width: 100%; height: 52%;
-      border-radius: 16px 16px 0 0; transform: translateY(0); }
-    #pannello.chiuso { transform: translateY(105%); }
-    #controlli { font-size: 12.5px; padding: 8px 10px; }
-    button { padding: 5px 9px; font-size: 12.5px; }
-    #riepilogo { bottom: auto; top: 118px; font-size: 12.5px; }
-    thead th { top: -14px; }
+  tr.modello:hover td { background: #fdf3e3; }
+  tr.modello.selezionato td { background: #fbe3c8; font-weight: 700; }
+  td.fuori { background: #ffd7d7; color: #8a0f0f; font-weight: 800; }
+  td.tipo { color: #8a7a63; font-size: 11.5px; }
+
+  #errore { position: fixed; left: 16px; bottom: 70px; z-index: 9; color: #8a0f0f;
+    background: #ffe3e3; padding: 10px 14px; border-radius: 12px; display: none;
+    max-width: 80vw; font-size: 13px; font-weight: 700; }
+
+  /* Desktop: pannello aperto = colonna vera, la scena si restringe e non viene coperta */
+  @media (min-width: 901px) {
+    body.pannello-aperto #scena { right: min(520px, 96vw); }
+    body.pannello-aperto #dock { left: calc((100vw - min(520px, 96vw)) / 2);
+      max-width: calc(100vw - min(520px, 96vw) - 20px); }
+    body.pannello-aperto #dock button { padding: 12px 15px; font-size: 15px; }
+    body.pannello-aperto #scheda-modello { left: calc((100vw - min(520px, 96vw)) / 2); }
+    body.pannello-aperto #strumenti { right: calc(min(520px, 96vw) + 16px); }
+  }
+  /* Telefono: foglio dal basso, dock scorrevole, titolo compatto */
+  @media (max-width: 900px) {
+    #titolo { left: 10px; top: 10px; padding: 10px 14px 9px; max-width: calc(100vw - 232px); }
+    #titolo .occhiello { font-size: 9.5px; letter-spacing: .16em; }
+    #titolo h1 { font-size: 19px; }
+    #titolo p { display: none; }
+    #titolo .vista { margin-top: 4px; font-size: 12.5px; }
+    #strumenti { right: 10px; top: 10px; gap: 7px; }
+    #qualita .etichetta-q { display: none; }
+    #qualita button { padding: 7px 10px; font-size: 12.5px; }
+    #apri-tabella { padding: 8px 14px; font-size: 13px; }
+    #dock { bottom: 12px; padding: 5px; }
+    #dock button { padding: 11px 15px; font-size: 15px; }
+    #riepilogo { font-size: 11.5px; padding: 5px 9px; margin-top: 7px; }
+    #scheda-modello { bottom: 128px; padding: 10px 44px 10px 16px; }
+    #scheda-modello .nome { font-size: 23px; }
+    #scheda-modello .meta { font-size: 12.5px; }
+    #pannello { top: auto; bottom: 0; left: 0; right: 0; width: 100%; height: 56%;
+      border-radius: 20px 20px 0 0; box-shadow: 0 -14px 40px rgba(43,32,18,.35);
+      transform: translateY(0); }
+    #pannello.chiuso { transform: translateY(106%); }
+    thead th { top: -20px; }
   }
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -58,30 +149,43 @@
 <body>
 <div id="scena"></div>
 
-<div id="controlli" class="scheda">
-  <div class="riga"><strong>Qualità:</strong>
+<header id="titolo" class="vetro">
+  <div class="occhiello">La Rossa dei Borghi</div>
+  <h1>Vetrina dei modelli</h1>
+  <p>46 modelli in cinque città. Tocca un edificio per vederlo da vicino,
+     trascina per guardarti intorno, pizzica o usa la rotella per lo zoom.</p>
+  <div class="vista"><span class="punto" id="vista-punto"></span><span id="vista-nome"></span></div>
+  <div><span id="riepilogo"></span></div>
+</header>
+
+<div id="strumenti">
+  <div id="qualita" class="vetro" role="group" aria-label="Qualità dei modelli">
+    <span class="etichetta-q">Qualità</span>
     <button data-q="alta" class="attivo">Alta</button>
     <button data-q="media">Media</button>
     <button data-q="leggera">Leggera</button>
-    <button id="vista-tutto">Vista tutto</button>
   </div>
-  <div class="riga" id="citta-bottoni"><strong>Città:</strong></div>
-  <div class="riga aiuto">Trascina per orbitare · rotella o pizzico per zoom · tocca un nome in tabella per inquadrarlo</div>
+  <button id="apri-tabella" class="vetro">Tabella limiti</button>
 </div>
 
-<button id="apri-tabella" class="scheda">Tabella limiti</button>
+<nav id="dock" class="vetro" aria-label="Città"></nav>
 
-<aside id="pannello" class="scheda">
+<div id="scheda-modello" class="vetro">
+  <button id="chiudi-scheda" aria-label="Chiudi scheda modello">×</button>
+  <div class="nome"></div>
+  <div class="meta"></div>
+</div>
+
+<aside id="pannello">
   <button id="chiudi-tabella" aria-label="Chiudi tabella">×</button>
-  <h1>Prova modelli — contributi/muse</h1>
-  <p>Tutti i 46 modelli in fila, una riga per città, facciata verso la camera.
-     Limiti: edificio 15.000 / 5.000 / 1.000 triangoli (alta/media/leggera),
-     arredo o animale 5.000 in alta e 500 in leggera, massimo 6 mesh per modello.
-     Le celle rosse segnalano un superamento. Tocca un modello per inquadrarlo.</p>
+  <h2>Triangoli e mesh per modello</h2>
+  <p>Limiti: edificio 15.000 / 5.000 / 1.000 triangoli (alta/media/leggera);
+     arredo o animale 5.000 in alta e 500 in leggera (bar sulla spiaggia compreso);
+     massimo 6 mesh per modello. Le celle rosse segnalano un superamento.
+     Tocca una riga per inquadrare il modello da vicino.</p>
   <div id="tabella"></div>
 </aside>
 
-<div id="riepilogo" class="scheda"></div>
 <div id="errore"></div>
 
 <script type="module">
@@ -93,10 +197,13 @@ import { MODELLI as gugghiland } from './gugghiland.js';
 import { MODELLI as leolandia } from './leolandia.js';
 import { MODELLI as santoria } from './santoria.js';
 
+// nome, modelli, colore della striscia di terreno, colore del punto nelle interfacce
 const CITTA = [
-  ['Boniland', boniland, 0x9fd8e8], ['Oliland', oliland, 0xd8c9a3],
-  ['Gugghiland', gugghiland, 0xf6c3d9], ['Leolandia', leolandia, 0xe8f1f8],
-  ['Santoria', santoria, 0xf2ddae],
+  ['Boniland', boniland, 0xbfe0ea, '#2e86ab'],
+  ['Oliland', oliland, 0xe6d7b4, '#b08945'],
+  ['Gugghiland', gugghiland, 0xf8cfdf, '#d45d8f'],
+  ['Leolandia', leolandia, 0xdfeaf2, '#5b84a6'],
+  ['Santoria', santoria, 0xf6e3b8, '#d99a2b'],
 ];
 // Arredo o animale (limiti ridotti, bar sulla spiaggia compreso); il resto e' edificio.
 const ARREDO = new Set(['pensilina_tram', 'robot_servizio', 'panchina', 'aiuola',
@@ -107,7 +214,10 @@ const LIM = {
   arredo: { alta: 5000, media: 4000, leggera: 500 },
 };
 const QUALITA = ['alta', 'media', 'leggera'];
-const PASSO_RIGA = 92;
+const PASSO_RIGA = 150;      // distanza tra le file: la camera sta nella via tra due citta'
+const STACCO = 8;            // spazio tra un modello e il successivo, come fronti su una strada
+const PARAMS = new URLSearchParams(location.search);
+const MENO_MOVIMENTO = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 window.addEventListener('error', e => {
   const box = document.getElementById('errore');
@@ -115,6 +225,22 @@ window.addEventListener('error', e => {
   box.textContent = 'Errore: ' + e.message;
 });
 
+const bello = nome => nome.split('_').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+const num = n => n.toLocaleString('it-IT');
+
+function smaltisci(gruppo) {
+  gruppo.traverse(o => {
+    if (o.isMesh || o.isSprite) {
+      if (o.geometry) o.geometry.dispose();
+      const materiali = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of materiali) {
+        if (!m) continue;
+        if (m.map) m.map.dispose();
+        m.dispose();
+      }
+    }
+  });
+}
 function conta(gruppo) {
   let tri = 0, mesh = 0;
   gruppo.traverse(o => {
@@ -127,230 +253,609 @@ function conta(gruppo) {
   return { tri: Math.round(tri), mesh };
 }
 
+// ---- Disposizione delle file (solo dalle misure dichiarate, nessun crea) ----
+const file = CITTA.map(([nomeCitta, modelli], riga) => {
+  const voci = Object.entries(modelli);
+  const larghezza = voci.reduce((s, [, m]) => s + m.larghezza + STACCO, -STACCO);
+  const altezzaMax = Math.max(...voci.map(([, m]) => m.altezza));
+  let x = -larghezza / 2;
+  const posti = voci.map(([nome, m]) => {
+    const posto = { nome, m, x: x + m.larghezza / 2, z: -riga * PASSO_RIGA };
+    x += m.larghezza + STACCO;
+    return posto;
+  });
+  // centro della vetrina: pesato sull'altezza, cosi' inquadra i modelli protagonisti
+  const peso = posti.reduce((s2, p2) => s2 + p2.m.altezza, 0);
+  const xVetrina = THREE.MathUtils.clamp(
+    posti.reduce((s2, p2) => s2 + p2.x * p2.m.altezza, 0) / peso,
+    -larghezza * 0.22, larghezza * 0.22);
+  return { nomeCitta, riga, z: -riga * PASSO_RIGA, larghezza, altezzaMax, posti, xVetrina };
+});
+const posizioni = new Map(); // "Citta/nome" -> posto + dati per tabella e scheda
+for (const f of file) for (const p of f.posti)
+  posizioni.set(`${f.nomeCitta}/${p.nome}`, { ...p, citta: f.nomeCitta, riga: f.riga });
+
 // ---- Tabella triangoli/mesh per i tre livelli ----
-const posizioni = new Map(); // "Citta/nome" -> {x, z, altezza, larghezza}
 (function tabella() {
   let html = '<table><thead><tr><th>Modello</th><th>Tipo</th><th>Alta tri/mesh</th>' +
     '<th>Media tri/mesh</th><th>Leggera tri/mesh</th><th>Limiti</th></tr></thead><tbody>';
   let tuttiOk = true, totale = 0;
-  for (const [nomeCitta, modelli] of CITTA) {
-    html += `<tr class="citta"><td colspan="6">${nomeCitta}</td></tr>`;
+  CITTA.forEach(([nomeCitta, modelli, , colore], riga) => {
+    html += `<tr class="citta"><td colspan="6"><span class="punto" style="background:${colore}">` +
+      `</span>${nomeCitta} · ${Object.keys(modelli).length} modelli</td></tr>`;
     for (const [nome, m] of Object.entries(modelli)) {
       totale++;
       const tipo = ARREDO.has(nome) ? 'arredo' : 'edificio';
+      const conteggi = {};
       let celle = '', ok = true;
       for (const q of QUALITA) {
-        const c = conta(m.crea(q));
+        const istanza = m.crea(q);
+        const c = conta(istanza);
+        smaltisci(istanza);
+        conteggi[q] = c;
         const fuori = c.tri > LIM[tipo][q] || c.mesh > 6;
         if (fuori) { ok = false; tuttiOk = false; }
-        celle += `<td class="${fuori ? 'fuori' : ''}">${c.tri.toLocaleString('it-IT')} / ${c.mesh}</td>`;
+        celle += `<td class="${fuori ? 'fuori' : ''}">${num(c.tri)} / ${c.mesh}</td>`;
       }
+      Object.assign(posizioni.get(`${nomeCitta}/${nome}`), { tipo, conteggi, ok });
       html += `<tr class="modello" data-chiave="${nomeCitta}/${nome}"><td>${nome}</td>` +
         `<td class="tipo">${tipo}</td>${celle}` +
         `<td class="${ok ? 'ok' : 'fuori'}">${ok ? 'OK' : 'FUORI'}</td></tr>`;
     }
-  }
+  });
   html += '</tbody></table>';
   html += `<p class="${tuttiOk ? 'ok' : 'fuori-testo'}">${tuttiOk
     ? 'Tutti i modelli rispettano i limiti in tutti i livelli.'
     : 'ATTENZIONE: alcuni modelli superano i limiti (celle rosse).'}</p>`;
   document.getElementById('tabella').innerHTML = html;
-  document.getElementById('riepilogo').innerHTML = tuttiOk
-    ? `<span class="ok">${totale} modelli · limiti OK in alta/media/leggera</span>`
-    : `<span class="fuori-testo">${totale} modelli · alcuni fuori limite: vedi tabella</span>`;
+  const riepilogo = document.getElementById('riepilogo');
+  riepilogo.classList.toggle('fuori', !tuttiOk);
+  riepilogo.innerHTML = tuttiOk
+    ? `<span class="pallino"></span>${totale} modelli · limiti OK in alta/media/leggera`
+    : `<span class="pallino"></span>${totale} modelli · alcuni fuori limite: vedi tabella`;
 })();
 
-// ---- Pannello richiudibile: chiuso di default su schermi stretti ----
+// ---- Pannello richiudibile: chiuso di default su telefono, aperto su desktop ----
 const pannello = document.getElementById('pannello');
 const apriBtn = document.getElementById('apri-tabella');
 function impostaPannello(aperto) {
   pannello.classList.toggle('chiuso', !aperto);
+  document.body.classList.toggle('pannello-aperto', aperto);
   apriBtn.style.display = aperto ? 'none' : 'block';
+  aggiornaUrl({ pannello: aperto ? 'aperto' : 'chiuso' });
 }
-const PARAMS = new URLSearchParams(location.search);
-impostaPannello(PARAMS.has('pannello') ? PARAMS.get('pannello') !== 'chiuso' : innerWidth > 760);
-apriBtn.addEventListener('click', () => impostaPannello(true));
-document.getElementById('chiudi-tabella').addEventListener('click', () => impostaPannello(false));
+function aggiornaUrl(patch) {
+  const p = new URLSearchParams(location.search);
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === null) p.delete(k); else p.set(k, v);
+  }
+  history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
+}
 
-// ---- Scena ----
+// ---- Renderer: ombre morbide, ACES, colore corretto ----
+const contenitore = document.getElementById('scena');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.75 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.getElementById('scena').appendChild(renderer.domElement);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+contenitore.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xbfd9e8);
-scene.fog = new THREE.Fog(0xbfd9e8, 520, 1150);
-
-const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.5, 2400);
+scene.fog = new THREE.Fog(0xf2d3a7, 300, 1250);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 3600);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 6;
+controls.maxDistance = 1100;
 controls.enableDamping = true;
-controls.dampingFactor = 0.08;
+controls.dampingFactor = 0.07;
 
-scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x8a9a7a, 0.95));
-const sole = new THREE.DirectionalLight(0xfff2dd, 2.4);
-sole.position.set(210, 300, 190);
+// ---- Cielo a gradiente con sole basso, nuvole semplici ----
+const DIREZIONE_SOLE = new THREE.Vector3(-0.62, 0.38, 0.42).normalize();
+const cielo = new THREE.Mesh(
+  new THREE.SphereGeometry(1700, 32, 16),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { soleDir: { value: DIREZIONE_SOLE } },
+    vertexShader: `varying vec3 vDir;
+      void main() { vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec3 vDir; uniform vec3 soleDir;
+      void main() {
+        float h = clamp(vDir.y, -0.08, 1.0);
+        vec3 orizzonte = vec3(0.99, 0.82, 0.58);
+        vec3 mezzo = vec3(0.72, 0.84, 0.94);
+        vec3 zenit = vec3(0.34, 0.58, 0.86);
+        vec3 col = mix(orizzonte, mezzo, smoothstep(0.0, 0.22, h));
+        col = mix(col, zenit, smoothstep(0.18, 0.75, h));
+        float d = max(dot(normalize(vDir), soleDir), 0.0);
+        col += vec3(1.0, 0.72, 0.42) * pow(d, 18.0) * 0.35;   // alone caldo
+        col += vec3(1.0, 0.85, 0.60) * pow(d, 350.0) * 1.6;   // disco del sole
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  }));
+scene.add(cielo);
+
+function textureNuvola() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 128;
+  const g = c.getContext('2d');
+  for (const [x, y, r] of [[70, 82, 42], [118, 64, 52], [168, 78, 44], [205, 88, 30], [45, 90, 28]]) {
+    const grad = g.createRadialGradient(x, y, 4, x, y, r);
+    grad.addColorStop(0, 'rgba(255,251,244,0.95)');
+    grad.addColorStop(0.7, 'rgba(255,246,232,0.55)');
+    grad.addColorStop(1, 'rgba(255,246,232,0)');
+    g.fillStyle = grad;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const nuvole = new THREE.Group();
+{
+  const tex = textureNuvola();
+  let seme = 7;
+  const caso = () => (seme = (seme * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 16; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tex, transparent: true, opacity: 0.55 + caso() * 0.35, depthWrite: false, fog: false }));
+    const larg = 220 + caso() * 300;
+    s.scale.set(larg, larg * 0.42, 1);
+    s.position.set(-900 + caso() * 1800, 230 + caso() * 260, -950 + caso() * 700);
+    nuvole.add(s);
+  }
+}
+scene.add(nuvole);
+
+// ---- Luce calda da pomeriggio: sole basso, ombre lunghe e nette ----
+scene.add(new THREE.HemisphereLight(0xcfe6ff, 0xe8c493, 0.55));
+const sole = new THREE.DirectionalLight(0xffd9a6, 3.1);
 sole.castShadow = true;
 sole.shadow.mapSize.set(2048, 2048);
-sole.shadow.camera.left = -380; sole.shadow.camera.right = 380;
-sole.shadow.camera.top = 380; sole.shadow.camera.bottom = -380;
-sole.shadow.camera.far = 1000;
-sole.shadow.bias = -0.0004;
-scene.add(sole);
+sole.shadow.bias = -0.00035;
+sole.shadow.normalBias = 0.6;
+scene.add(sole, sole.target);
+const rimbalzo = new THREE.DirectionalLight(0xbcd6f2, 0.4); // riempimento freddo, senza ombre
+rimbalzo.position.set(240, 180, -160);
+scene.add(rimbalzo);
+// La scatola delle ombre segue l'inquadratura: nitida da vicino, larga in vista tutto.
+function luceSu(x, z, raggio) {
+  sole.target.position.set(x, 0, z);
+  sole.position.set(x - raggio * 1.35, raggio * 0.82, z + raggio * 0.9);
+  const c = sole.shadow.camera;
+  c.left = -raggio; c.right = raggio; c.top = raggio; c.bottom = -raggio;
+  c.near = 10; c.far = raggio * 4.5;
+  c.updateProjectionMatrix();
+}
 
-const terreno = new THREE.Mesh(
-  new THREE.PlaneGeometry(1250, 860),
-  new THREE.MeshStandardMaterial({ color: 0x9db98a, roughness: 1 }));
-terreno.rotation.x = -Math.PI / 2;
-terreno.position.z = -2 * PASSO_RIGA;
-terreno.receiveShadow = true;
-scene.add(terreno);
-const griglia = new THREE.GridHelper(1200, 120, 0x6f8f5f, 0x87a874);
-griglia.position.set(0, 0.02, -2 * PASSO_RIGA);
-griglia.material.transparent = true;
-griglia.material.opacity = 0.35;
-scene.add(griglia);
-
-function etichetta(testo, scala = 1) {
+// ---- Terreno, strisce colorate, piazza, strada con strisce, alberi, lampioni ----
+function textureStrada() {
   const c = document.createElement('canvas');
-  c.width = 512; c.height = 96;
+  c.width = 256; c.height = 128;
   const g = c.getContext('2d');
-  g.fillStyle = 'rgba(255,255,255,0.9)';
-  if (g.roundRect) { g.beginPath(); g.roundRect(6, 14, 500, 68, 16); g.fill(); }
-  else g.fillRect(6, 14, 500, 68);
-  g.fillStyle = '#17303c';
-  g.font = 'bold 38px system-ui, sans-serif';
+  g.fillStyle = '#4a4d52'; g.fillRect(0, 0, 256, 128);
+  g.fillStyle = 'rgba(255,255,255,0.05)';
+  for (let i = 0; i < 500; i++) g.fillRect(Math.random() * 256, Math.random() * 128, 2, 2);
+  g.fillStyle = '#e8e2d2';
+  g.fillRect(0, 7, 256, 4); g.fillRect(0, 117, 256, 4);       // linee di margine
+  g.fillRect(18, 61, 92, 6);                                   // tratteggio centrale
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+function texturePiazza() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ddd2bd'; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = 'rgba(150,132,104,0.55)'; g.lineWidth = 3;
+  for (let i = 0; i <= 256; i += 64) {
+    g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
+    g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+{
+  const arredo = new THREE.Group();
+  const prato = new THREE.Mesh(new THREE.PlaneGeometry(2600, 1900),
+    new THREE.MeshStandardMaterial({ color: 0x93b06e, roughness: 1 }));
+  prato.rotation.x = -Math.PI / 2;
+  prato.position.z = -2 * PASSO_RIGA;
+  prato.receiveShadow = true;
+  arredo.add(prato);
+
+  const texStrada = textureStrada(), texPiazza = texturePiazza();
+  const matPiazzaBase = new THREE.MeshStandardMaterial({ map: texPiazza, roughness: 0.95 });
+  const matMarciapiede = new THREE.MeshStandardMaterial({ color: 0xcbbfa8, roughness: 1 });
+  const matZoccolo = new THREE.MeshStandardMaterial({ color: 0xd9cfbc, roughness: 0.95 });
+
+  const posizioniAlberi = [], posizioniLampioni = [];
+  file.forEach((f, riga) => {
+    const [, , coloreStriscia] = CITTA[riga];
+    const striscia = new THREE.Mesh(new THREE.PlaneGeometry(f.larghezza + 130, 118),
+      new THREE.MeshStandardMaterial({ color: coloreStriscia, roughness: 1 }));
+    striscia.rotation.x = -Math.PI / 2;
+    striscia.position.set(0, 0.03, f.z + 4);
+    striscia.receiveShadow = true;
+    arredo.add(striscia);
+
+    const piazza = new THREE.Mesh(new THREE.PlaneGeometry(f.larghezza + 44, 54),
+      matPiazzaBase.clone());
+    piazza.material.map = texPiazza.clone();
+    piazza.material.map.needsUpdate = true;
+    piazza.material.map.repeat.set((f.larghezza + 44) / 16, 54 / 16);
+    piazza.rotation.x = -Math.PI / 2;
+    piazza.position.set(0, 0.06, f.z + 3);
+    piazza.receiveShadow = true;
+    arredo.add(piazza);
+
+    const marciapiede = new THREE.Mesh(new THREE.BoxGeometry(f.larghezza + 130, 0.24, 5),
+      matMarciapiede);
+    marciapiede.position.set(0, 0.12, f.z + 32.5);
+    marciapiede.receiveShadow = true;
+    arredo.add(marciapiede);
+
+    const strada = new THREE.Mesh(new THREE.PlaneGeometry(f.larghezza + 150, 13),
+      new THREE.MeshStandardMaterial({ map: texStrada.clone(), roughness: 0.92 }));
+    strada.material.map.needsUpdate = true;
+    strada.material.map.repeat.set((f.larghezza + 150) / 24, 1);
+    strada.rotation.x = -Math.PI / 2;
+    strada.position.set(0, 0.05, f.z + 41.5);
+    strada.receiveShadow = true;
+    arredo.add(strada);
+
+    for (const p of f.posti) { // zoccolo di pietra sotto ogni modello
+      const zoccolo = new THREE.Mesh(
+        new THREE.BoxGeometry(p.m.larghezza + 4.5, 0.22, p.m.profondita + 4.5), matZoccolo);
+      zoccolo.position.set(p.x, 0.11, p.z);
+      zoccolo.receiveShadow = true;
+      arredo.add(zoccolo);
+    }
+    // alberi e lampioni sul marciapiede, lontani dal punto dove sta la camera di citta'
+    const xCamera = f.xVetrina - distanzaCitta(f) * 0.40;
+    let seme = 31 + riga * 17;
+    const caso = () => (seme = (seme * 16807) % 2147483647) / 2147483647;
+    for (let x = -f.larghezza / 2 - 34; x < f.larghezza / 2 + 34; x += 25 + caso() * 9) {
+      if (Math.abs(x - xCamera) > 13) posizioniAlberi.push([x, f.z + 32.5, 0.85 + caso() * 0.5]);
+    }
+    for (let x = -f.larghezza / 2 - 20; x < f.larghezza / 2 + 24; x += 44) {
+      if (Math.abs(x - xCamera) > 16) posizioniLampioni.push([x, f.z + 33.5]);
+    }
+  });
+
+  // alberi e lampioni istanziati: poche draw call, ombre incluse
+  const tronco = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.24, 2.4, 6),
+    new THREE.MeshStandardMaterial({ color: 0x7a5a3c, roughness: 1 }), posizioniAlberi.length);
+  const chioma = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.15, 1),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true }),
+    posizioniAlberi.length);
+  const matrice = new THREE.Matrix4(), quat = new THREE.Quaternion(),
+    asseY = new THREE.Vector3(0, 1, 0), verde = new THREE.Color();
+  posizioniAlberi.forEach(([x, z, s], i) => {
+    quat.setFromAxisAngle(asseY, i * 1.7);
+    matrice.compose(new THREE.Vector3(x, 1.2 * s, z), quat, new THREE.Vector3(s, s, s));
+    tronco.setMatrixAt(i, matrice);
+    matrice.compose(new THREE.Vector3(x, (2.4 + 1.7) * s, z), quat,
+      new THREE.Vector3(s, s * 1.18, s));
+    chioma.setMatrixAt(i, matrice);
+    chioma.setColorAt(i, verde.setHSL(0.29 + (i % 5) * 0.012, 0.42, 0.32 + (i % 4) * 0.035));
+  });
+  tronco.castShadow = chioma.castShadow = true;
+  arredo.add(tronco, chioma);
+
+  const palo = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.13, 6.2, 6),
+    new THREE.MeshStandardMaterial({ color: 0x3c444a, roughness: 0.6, metalness: 0.5 }),
+    posizioniLampioni.length);
+  const testa = new THREE.InstancedMesh(new THREE.SphereGeometry(0.42, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0xffe9bd, emissive: 0xffc978, emissiveIntensity: 0.9 }),
+    posizioniLampioni.length);
+  posizioniLampioni.forEach(([x, z], i) => {
+    matrice.compose(new THREE.Vector3(x, 3.1, z), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1));
+    palo.setMatrixAt(i, matrice);
+    matrice.compose(new THREE.Vector3(x, 6.35, z), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1));
+    testa.setMatrixAt(i, matrice);
+  });
+  palo.castShadow = true;
+  arredo.add(palo, testa);
+  scene.add(arredo);
+}
+
+// ---- Etichette leggibili sopra i modelli ----
+function etichetta(testo, colorePunto, larghezzaMondo) {
+  const c = document.createElement('canvas');
+  c.width = 640; c.height = 120;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(255,252,246,0.94)';
+  g.shadowColor = 'rgba(43,32,18,0.35)'; g.shadowBlur = 10; g.shadowOffsetY = 3;
+  g.beginPath();
+  if (g.roundRect) g.roundRect(10, 18, 620, 84, 42); else g.rect(10, 18, 620, 84);
+  g.fill();
+  g.shadowColor = 'transparent';
+  g.fillStyle = colorePunto;
+  g.beginPath(); g.arc(58, 60, 17, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#1d2b33';
+  g.font = '800 44px system-ui, sans-serif';
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(testo, 256, 50, 480);
+  g.fillText(testo, 345, 62, 520);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
-  sprite.scale.set(16 * scala, 3 * scala, 1);
-  sprite.renderOrder = 10;
+  tex.anisotropy = 4;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: tex, transparent: true, depthWrite: false }));
+  sprite.scale.set(larghezzaMondo, larghezzaMondo * 120 / 640, 1);
+  sprite.renderOrder = 5;
   return sprite;
 }
 
-let gruppoModelli = null;
-const larghezzeRiga = [];
+// ---- Modelli (ricostruiti al cambio qualita', con dispose completo) ----
+let gruppoModelli = null, radiciModelli = [], qualitaAttuale = 'alta';
 function costruisci(qualita) {
-  if (gruppoModelli) {
-    scene.remove(gruppoModelli);
-    gruppoModelli.traverse(o => {
-      if (o.isMesh) o.geometry.dispose();
-      if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); }
-    });
-  }
+  qualitaAttuale = qualita;
+  if (gruppoModelli) { scene.remove(gruppoModelli); smaltisci(gruppoModelli); }
   gruppoModelli = new THREE.Group();
-  posizioni.clear();
-  CITTA.forEach(([nomeCitta, modelli, coloreStriscia], riga) => {
-    const z = -riga * PASSO_RIGA;
-    const voci = Object.entries(modelli);
-    const larghezzaTotale = voci.reduce((s, [, m]) => s + m.larghezza + 11, -11);
-    larghezzeRiga[riga] = larghezzaTotale;
-    // striscia di terreno colorata per citta'
-    const striscia = new THREE.Mesh(
-      new THREE.PlaneGeometry(larghezzaTotale + 70, PASSO_RIGA - 14),
-      new THREE.MeshStandardMaterial({ color: coloreStriscia, roughness: 1 }));
-    striscia.rotation.x = -Math.PI / 2;
-    striscia.position.set(0, 0.04, z);
-    striscia.receiveShadow = true;
-    gruppoModelli.add(striscia);
-    const titolo = etichetta(nomeCitta.toUpperCase(), 1.8);
-    titolo.position.set(-larghezzaTotale / 2 - 30, 10, z);
-    gruppoModelli.add(titolo);
-    let x = -larghezzaTotale / 2;
-    for (const [nome, m] of voci) {
-      const modello = m.crea(qualita);
-      const cx = x + m.larghezza / 2;
-      modello.position.set(cx, 0, z);
+  radiciModelli = [];
+  file.forEach((f, riga) => {
+    const colorePunto = CITTA[riga][3];
+    for (const p of f.posti) {
+      const chiave = `${f.nomeCitta}/${p.nome}`;
+      const modello = p.m.crea(qualita);
+      modello.position.set(p.x, 0.22, p.z);
+      modello.userData.chiave = chiave;
+      modello.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       gruppoModelli.add(modello);
-      posizioni.set(`${nomeCitta}/${nome}`,
-        { x: cx, z, altezza: m.altezza, larghezza: m.larghezza, profondita: m.profondita });
-      const lab = etichetta(nome, Math.max(0.55, Math.min(1.15, m.larghezza / 15)));
-      lab.position.set(cx, m.altezza + 4.5, z);
+      radiciModelli.push(modello);
+      const largEtichetta = THREE.MathUtils.clamp(p.m.larghezza * 0.8, 6.5, 17);
+      const lab = etichetta(bello(p.nome), colorePunto, largEtichetta);
+      lab.position.set(p.x, p.m.altezza + 2.6 + largEtichetta * 0.1, p.z);
       gruppoModelli.add(lab);
-      x += m.larghezza + 11;
     }
   });
   scene.add(gruppoModelli);
 }
-const qualitaIniziale = QUALITA.includes(PARAMS.get('qualita')) ? PARAMS.get('qualita') : 'alta';
-costruisci(qualitaIniziale);
-document.querySelectorAll('#controlli button[data-q]').forEach(b =>
-  b.classList.toggle('attivo', b.dataset.q === qualitaIniziale));
 
-// ---- Inquadrature ----
-function vistaTutto() {
-  const largo = Math.max(...larghezzeRiga) + 90;
+// anello luminoso alla base del modello scelto
+const anello = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 48),
+  new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: 0.95,
+    side: THREE.DoubleSide, depthWrite: false }));
+anello.rotation.x = -Math.PI / 2;
+anello.position.y = 0.3;
+anello.visible = false;
+anello.renderOrder = 4;
+scene.add(anello);
+
+// ---- Inquadrature vicine, transizione dolce ----
+let volo = null; // { daPos, aPos, daTarget, aTarget, inizio, durata }
+function vaiA(posizione, target, durata = 1150) {
+  if (MENO_MOVIMENTO || durata === 0) {
+    camera.position.copy(posizione);
+    controls.target.copy(target);
+    controls.update();
+    volo = null;
+    return;
+  }
+  volo = {
+    daPos: camera.position.clone(), aPos: posizione.clone(),
+    daTarget: controls.target.clone(), aTarget: target.clone(),
+    inizio: performance.now(), durata,
+  };
+  controls.enabled = false;
+}
+const fattoreRitratto = () => camera.aspect >= 1.2 ? 1 : camera.aspect >= 0.8 ? 1.2 : 1.42;
+function distanzaCitta(f) {
+  // vicina: conta l'altezza dei modelli, non la larghezza di tutta la fila
+  return THREE.MathUtils.clamp(f.altezzaMax * 1.85, 48, 152);
+}
+let vistaAttuale = { tipo: 'citta', riga: 0 };
+let chiaveScelta = null;
+const vistaNome = document.getElementById('vista-nome');
+const vistaPunto = document.getElementById('vista-punto');
+function segnaVista(testo, colore, rigaAttiva) {
+  vistaNome.textContent = testo;
+  vistaPunto.style.background = colore;
+  document.querySelectorAll('#dock button[data-riga]').forEach(b =>
+    b.classList.toggle('attivo', Number(b.dataset.riga) === rigaAttiva));
+  document.getElementById('dock-tutto').classList.toggle('attivo', rigaAttiva === -1);
+}
+function inquadraCitta(riga, { anima = true, durata = 1250 } = {}) {
+  const f = file[riga];
+  const dist = distanzaCitta(f) * fattoreRitratto();
+  const target = new THREE.Vector3(f.xVetrina,
+    THREE.MathUtils.clamp(f.altezzaMax * 0.34, 5, 34), f.z);
+  const posizione = new THREE.Vector3(target.x - dist * 0.40,
+    THREE.MathUtils.clamp(f.altezzaMax * 0.24, 7, 24), f.z + dist * 0.90);
+  vistaAttuale = { tipo: 'citta', riga };
+  segnaVista(`${f.nomeCitta} · ${f.posti.length} modelli`, CITTA[riga][3], riga);
+  luceSu(0, f.z, Math.max(120, f.larghezza * 0.62));
+  aggiornaUrl({ citta: f.nomeCitta.toLowerCase(), modello: null });
+  vaiA(posizione, target, anima ? durata : 0);
+}
+function vistaTutto({ anima = true } = {}) {
+  const largo = Math.max(...file.map(f => f.larghezza)) + 80;
   const profondo = (CITTA.length - 1) * PASSO_RIGA;
   const dist = Math.max(largo / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect),
-    300);
-  controls.target.set(0, 12, -profondo / 2);
-  camera.position.set(0, Math.min(190, dist * 0.42), -profondo / 2 + dist);
-  controls.update();
+    profondo * 0.95, 340);
+  vistaAttuale = { tipo: 'tutto' };
+  segnaVista('Tutte le città · 46 modelli', '#b23a2e', -1);
+  luceSu(0, -profondo / 2, 460);
+  aggiornaUrl({ citta: 'tutto', modello: null });
+  vaiA(new THREE.Vector3(-dist * 0.30, dist * 0.42, -profondo / 2 + dist * 0.92),
+    new THREE.Vector3(0, 10, -profondo / 2), anima ? 1400 : 0);
 }
-function inquadraCitta(riga) {
-  const z = -riga * PASSO_RIGA;
-  const dist = Math.max(150, (larghezzeRiga[riga] + 70) /
-    (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect));
-  controls.target.set(0, 13, z);
-  camera.position.set(-dist * 0.18, Math.min(120, dist * 0.38), z + dist);
-  controls.update();
+const scheda = document.getElementById('scheda-modello');
+function mostraScheda(chiave) {
+  const p = posizioni.get(chiave);
+  const c = p.conteggi[qualitaAttuale];
+  scheda.querySelector('.nome').textContent = bello(p.nome);
+  scheda.querySelector('.meta').textContent =
+    `${p.citta} · ${p.tipo} · ${p.m.larghezza.toFixed(0)}×${p.m.profondita.toFixed(0)}×` +
+    `${p.m.altezza.toFixed(0)} m · ${num(c.tri)} triangoli e ${c.mesh} mesh in qualità ${qualitaAttuale}`;
+  scheda.classList.add('visibile');
 }
-function inquadraModello(chiave) {
+function inquadraModello(chiave, { anima = true } = {}) {
   const p = posizioni.get(chiave);
   if (!p) return;
-  const raggio = Math.max(p.larghezza, p.profondita, p.altezza);
-  const dist = Math.max(16, raggio * 2.1);
-  controls.target.set(p.x, Math.max(1.2, p.altezza * 0.45), p.z);
-  camera.position.set(p.x + dist * 0.42, Math.max(3, p.altezza * 0.75), p.z + dist);
-  controls.update();
+  chiaveScelta = chiave;
+  const dist = THREE.MathUtils.clamp(Math.max(p.m.larghezza, p.m.altezza) * 1.7, 7.5, 178)
+    * fattoreRitratto();
+  const target = new THREE.Vector3(p.x, Math.max(1, p.m.altezza * 0.42), p.z);
+  const posizione = new THREE.Vector3(p.x - dist * 0.42,
+    Math.max(1.8, p.m.altezza * 0.58), p.z + dist * 0.88);
+  vistaAttuale = { tipo: 'modello', chiave };
+  segnaVista(`${p.citta} · ${bello(p.nome)}`, CITTA[p.riga][3], p.riga);
+  luceSu(p.x, p.z, THREE.MathUtils.clamp(Math.max(p.m.larghezza, p.m.altezza) * 1.15, 34, 150));
+  anello.position.set(p.x, 0.3, p.z);
+  anello.scale.set(p.m.larghezza * 0.72 + 2.5, p.m.profondita * 0.72 + 2.5, 1);
+  anello.visible = true;
+  mostraScheda(chiave);
   document.querySelectorAll('tr.modello').forEach(tr =>
     tr.classList.toggle('selezionato', tr.dataset.chiave === chiave));
+  aggiornaUrl({ citta: p.citta.toLowerCase(), modello: chiave });
+  vaiA(posizione, target, anima ? 1150 : 0);
 }
-vistaTutto();
-if (PARAMS.has('modello')) inquadraModello(PARAMS.get('modello'));
-else if (PARAMS.has('citta')) {
-  const i = CITTA.findIndex(([n]) => n.toLowerCase() === PARAMS.get('citta').toLowerCase());
-  if (i >= 0) inquadraCitta(i);
+function deseleziona() {
+  chiaveScelta = null;
+  anello.visible = false;
+  scheda.classList.remove('visibile');
+  document.querySelectorAll('tr.modello.selezionato').forEach(tr => tr.classList.remove('selezionato'));
 }
 
-const bottoniCitta = document.getElementById('citta-bottoni');
-CITTA.forEach(([nomeCitta], riga) => {
+// ---- Dock delle citta', qualita', pannello, tabella ----
+const dock = document.getElementById('dock');
+CITTA.forEach(([nomeCitta, , , colore], riga) => {
   const btn = document.createElement('button');
-  btn.textContent = nomeCitta;
-  btn.addEventListener('click', () => inquadraCitta(riga));
-  bottoniCitta.appendChild(btn);
+  btn.dataset.riga = riga;
+  btn.innerHTML = `<span class="punto" style="background:${colore}"></span>${nomeCitta}`;
+  btn.addEventListener('click', () => { deseleziona(); inquadraCitta(riga); });
+  dock.appendChild(btn);
 });
-document.getElementById('vista-tutto').addEventListener('click', vistaTutto);
-document.querySelectorAll('#controlli button[data-q]').forEach(btn => {
+const separatore = document.createElement('div');
+separatore.className = 'separatore';
+dock.appendChild(separatore);
+const btnTutto = document.createElement('button');
+btnTutto.id = 'dock-tutto';
+btnTutto.textContent = 'Tutto';
+btnTutto.addEventListener('click', () => { deseleziona(); vistaTutto(); });
+dock.appendChild(btnTutto);
+
+document.querySelectorAll('#qualita button').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('#controlli button[data-q]').forEach(b => b.classList.remove('attivo'));
+    if (btn.dataset.q === qualitaAttuale) return;
+    document.querySelectorAll('#qualita button').forEach(b => b.classList.remove('attivo'));
     btn.classList.add('attivo');
     costruisci(btn.dataset.q);
+    aggiornaUrl({ qualita: btn.dataset.q });
+    if (chiaveScelta) mostraScheda(chiaveScelta);
   });
 });
+apriBtn.addEventListener('click', () => impostaPannello(true));
+document.getElementById('chiudi-tabella').addEventListener('click', () => impostaPannello(false));
+document.getElementById('chiudi-scheda').addEventListener('click', deseleziona);
 document.querySelectorAll('tr.modello').forEach(tr => {
   tr.addEventListener('click', () => {
     inquadraModello(tr.dataset.chiave);
-    if (innerWidth <= 760) impostaPannello(false);
+    if (innerWidth <= 900) impostaPannello(false);
   });
 });
 
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+// ---- Tocco/clic su un modello (raycast, distinto dal trascinamento) ----
+const raycaster = new THREE.Raycaster();
+let giu = null;
+renderer.domElement.addEventListener('pointerdown', e => {
+  giu = { x: e.clientX, y: e.clientY, t: performance.now() };
+  if (volo) { volo = null; controls.enabled = true; }
+});
+renderer.domElement.addEventListener('wheel', () => {
+  if (volo) { volo = null; controls.enabled = true; }
+}, { passive: true });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!giu) return;
+  const spostato = Math.hypot(e.clientX - giu.x, e.clientY - giu.y);
+  const durata = performance.now() - giu.t;
+  giu = null;
+  if (spostato > 7 || durata > 450) return;
+  const rett = renderer.domElement.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((e.clientX - rett.left) / rett.width) * 2 - 1,
+    -((e.clientY - rett.top) / rett.height) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const colpi = raycaster.intersectObjects(radiciModelli, true);
+  if (!colpi.length) return;
+  let nodo = colpi[0].object;
+  while (nodo && !nodo.userData.chiave) nodo = nodo.parent;
+  if (nodo) inquadraModello(nodo.userData.chiave);
 });
 
+// ---- Avvio: una citta' in primo piano, grande; parametri URL rispettati ----
+const qualitaIniziale = QUALITA.includes(PARAMS.get('qualita')) ? PARAMS.get('qualita') : 'alta';
+costruisci(qualitaIniziale);
+document.querySelectorAll('#qualita button').forEach(b =>
+  b.classList.toggle('attivo', b.dataset.q === qualitaIniziale));
+impostaPannello(PARAMS.has('pannello') ? PARAMS.get('pannello') !== 'chiuso' : innerWidth > 900);
+
+function ridimensiona() {
+  const w = contenitore.clientWidth, h = contenitore.clientHeight;
+  if (!w || !h) return;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+ridimensiona();
+addEventListener('resize', ridimensiona);
+
+{
+  const cittaParam = (PARAMS.get('citta') || '').toLowerCase();
+  const modelloParam = PARAMS.get('modello');
+  const chiaveParam = modelloParam && (posizioni.has(modelloParam) ? modelloParam
+    : [...posizioni.keys()].find(k => k.split('/')[1] === modelloParam));
+  if (chiaveParam) {
+    inquadraCitta(posizioni.get(chiaveParam).riga, { anima: false });
+    inquadraModello(chiaveParam, { anima: false });
+  } else if (cittaParam === 'tutto') {
+    inquadraCitta(0, { anima: false });
+    vistaTutto({ anima: false });
+  } else {
+    const riga = Math.max(0, CITTA.findIndex(([n]) => n.toLowerCase() === cittaParam));
+    inquadraCitta(riga, { anima: false });
+    if (!MENO_MOVIMENTO) { // breve avvicinamento d'ingresso, poi la vetrina e' ferma e grande
+      const arrivoPos = camera.position.clone(), arrivoTarget = controls.target.clone();
+      camera.position.copy(arrivoPos).add(new THREE.Vector3(-26, 30, 74));
+      vaiA(arrivoPos, arrivoTarget, 1700);
+    }
+  }
+}
+
+// ---- Ciclo di disegno: volo camera, nuvole lente, anello pulsante ----
+const orologio = new THREE.Clock();
 renderer.setAnimationLoop(() => {
+  const dt = Math.min(orologio.getDelta(), 0.05);
+  const t = orologio.elapsedTime;
+  if (contenitore.clientWidth !== renderer.domElement.clientWidth ||
+      contenitore.clientHeight !== renderer.domElement.clientHeight) ridimensiona();
+  if (volo) {
+    const k = Math.min(1, (performance.now() - volo.inizio) / volo.durata);
+    const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    camera.position.lerpVectors(volo.daPos, volo.aPos, e);
+    controls.target.lerpVectors(volo.daTarget, volo.aTarget, e);
+    if (k >= 1) { volo = null; controls.enabled = true; }
+  }
+  for (const n of nuvole.children) {
+    n.position.x += dt * 2.2;
+    if (n.position.x > 1050) n.position.x = -1050;
+  }
+  if (anello.visible) anello.material.opacity = 0.72 + Math.sin(t * 3.2) * 0.24;
   controls.update();
   renderer.render(scene, camera);
 });
-console.log('prova.html: 46 modelli caricati, tabella limiti pronta.');
+console.log('prova.html: vetrina pronta, 46 modelli, tabella limiti pronta.');
 </script>
 </body>
 </html>
