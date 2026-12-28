@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova insegne — La Rossa dei Borghi</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 18px 60px;
+    font-family: Georgia, "Times New Roman", serif;
+    background: #ece5d3; color: #33302b;
+  }
+  header, section { max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 6px; letter-spacing: .02em; }
+  h2 {
+    font-size: clamp(21px, 3.4vw, 30px); margin: 44px 0 4px;
+    border-bottom: 3px solid #b06a4e; padding-bottom: 8px;
+  }
+  p.nota { margin: 6px 0 18px; color: #6d6252; font-style: italic; }
+  .griglia { display: grid; gap: 18px; }
+  .due { grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+  .tre { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  figure { margin: 0; }
+  figcaption {
+    font-family: Arial, Helvetica, sans-serif; font-size: 13px;
+    color: #6d6252; margin-top: 6px; text-align: center;
+  }
+  canvas {
+    display: block; width: 100%; height: auto;
+    border-radius: 10px; box-shadow: 0 6px 22px rgba(60,48,32,.28);
+    background: #fff;
+  }
+  .icone {
+    display: grid; gap: 14px; padding: 22px; border-radius: 14px;
+    background: #2e3438;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
+  .icone figure { text-align: center; }
+  .icone canvas { width: 88px; height: 88px; margin: 0 auto; background: transparent; box-shadow: none; border-radius: 0; }
+  .icone figcaption { color: #d8d2c2; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Insegne e grafica 2D</h1>
+  <p class="nota">Prova di <code>contributi/muse/insegne.js</code> — tutto disegnato su canvas, nessuna immagine esterna.</p>
+</header>
+
+<section>
+  <h2>Insegne dei negozi — 12 stili</h2>
+  <p class="nota">Nomi veri da testi.json, compreso uno lungo.</p>
+  <div class="griglia due" id="insegne"></div>
+</section>
+
+<section>
+  <h2>Cartelli stradali</h2>
+  <p class="nota">Blu, verde, marrone turistico e inizio paese, con frecce e chilometri.</p>
+  <div class="griglia due" id="cartelli"></div>
+</section>
+
+<section>
+  <h2>Tabellone delle partenze</h2>
+  <p class="nota">Treni e voli, stati diversi, destinazioni lunghe.</p>
+  <div class="griglia" id="tabelloni"></div>
+</section>
+
+<section>
+  <h2>Manifesti turistici anni ’50</h2>
+  <p class="nota">Le cinque città inventate e La Rossa dei Borghi.</p>
+  <div class="griglia tre" id="manifesti"></div>
+</section>
+
+<section>
+  <h2>Icone</h2>
+  <p class="nota">24 icone bianche a tratto spesso, su fondo scuro.</p>
+  <div class="icone" id="icone"></div>
+</section>
+
+<script type="module">
+import { DISEGNI } from './insegne.js';
+
+function aggiungi(contenitore, disegno, dati, didascalia) {
+  const figura = document.createElement('figure');
+  const tela = document.createElement('canvas');
+  tela.width = disegno.larghezza;
+  tela.height = disegno.altezza;
+  disegno.disegna(tela.getContext('2d'), tela.width, tela.height, dati);
+  figura.appendChild(tela);
+  if (didascalia) {
+    const cap = document.createElement('figcaption');
+    cap.textContent = didascalia;
+    figura.appendChild(cap);
+  }
+  document.getElementById(contenitore).appendChild(figura);
+}
+
+// 12 stili, nomi veri da testi.json (l'ultimo è il più lungo).
+const nomiNegozi = [
+  'Pane del Faro', 'Caffè Belvedere', 'Dolci Rosa', 'Robot e Caffè',
+  'Sci e Scarponi', 'Gelati del Porto', 'Libri e Orsetti', 'Fiori in Terrazza',
+  'Libreria Digitale', 'Lampade e Lanterne', 'Vele e Corde', 'Ricordi di Santoria',
+];
+DISEGNI.insegna_negozio.stili.forEach((stile, i) => {
+  aggiungi('insegne', DISEGNI.insegna_negozio,
+    { nome: nomiNegozi[i], stile }, `${stile} — ${nomiNegozi[i]}`);
+});
+
+aggiungi('cartelli', DISEGNI.cartello_stradale,
+  { tipo: 'blu', citta: 'Civita Castellana', km: 18, freccia: 'destra' }, 'blu, con freccia e km');
+aggiungi('cartelli', DISEGNI.cartello_stradale,
+  { tipo: 'verde', citta: 'Boniland', km: 42, freccia: 'sinistra' }, 'verde, con freccia e km');
+aggiungi('cartelli', DISEGNI.cartello_stradale,
+  { tipo: 'marrone', citta: 'Castel Sant’Elia', km: 7 }, 'marrone turistico');
+aggiungi('cartelli', DISEGNI.cartello_stradale,
+  { tipo: 'inizio', citta: 'Santoria' }, 'inizio paese');
+
+aggiungi('tabelloni', DISEGNI.tabellone_partenze, {
+  titolo: 'Partenze',
+  righe: [
+    { ora: '08:05', destinazione: 'Civita Castellana Centrale', binario: '1', stato: 'In orario' },
+    { ora: '08:20', destinazione: 'Santoria Porto', binario: '3', stato: 'In ritardo 10 min' },
+    { ora: '08:42', destinazione: 'Boniland', binario: '2', stato: 'In partenza' },
+    { ora: '09:10', destinazione: 'Nepi', binario: '4', stato: 'Cancellato' },
+    { ora: '09:35', destinazione: 'Castel Sant’Elia', binario: '1', stato: 'In orario' },
+    { ora: '10:00', destinazione: 'Aeroporto di Boniland', binario: '5', stato: 'In orario' },
+  ],
+}, 'treni');
+aggiungi('tabelloni', DISEGNI.tabellone_partenze, {
+  titolo: 'Voli in partenza',
+  righe: [
+    { ora: '09:15', destinazione: 'Santoria', gate: 'A1', stato: 'Imbarco' },
+    { ora: '10:40', destinazione: 'Oliland', gate: 'B3', stato: 'In orario' },
+    { ora: '12:05', destinazione: 'Leolandia', gate: 'A4', stato: 'In ritardo 25 min' },
+    { ora: '13:30', destinazione: 'Boniland', gate: 'C2', stato: 'In orario' },
+  ],
+}, 'voli');
+
+DISEGNI.manifesto.citta.forEach((citta) => {
+  aggiungi('manifesti', DISEGNI.manifesto, { citta }, citta);
+});
+
+DISEGNI.icone.nomi.forEach((nome) => {
+  aggiungi('icone', DISEGNI.icone, { nome }, nome);
+});
+</script>
+</body>
+</html>
