@@ -1232,8 +1232,8 @@ export function costruisciInterni({W,L,io,msg,mob,K}){
   if(S.su)S.esci();
   if(!S.entra({tipo:'CASERMA',nome:'Caserma',uscita:uscitaCorrente||{x:io.x,y:io.y,z:io.z,a:L.cy}}))return false;
   if(corrente.puntoCella){S.su.x=corrente.puntoCella.x;S.su.z=corrente.puntoCella.z;
-   L.cy=Math.PI/2;sincronizza();
-   msg('Cella','La porta della cella si apre: puoi uscire a piedi.',4)}
+   L.cy=-Math.PI/2;L.cp=-.04;S.su.carcere=true;sincronizza();
+   msg('Sei in carcere',mob?'Tocca il pulsante per uscire subito, oppure vai verso le sbarre: la porta si apre da sola.':'Premi E per uscire subito, oppure vai verso le sbarre: la porta si apre da sola.',8)}
   return true;
  };
  S.lettino=()=>{
@@ -1251,7 +1251,7 @@ export function costruisciInterni({W,L,io,msg,mob,K}){
  const vicinoPorta=()=>S.su&&corrente&&Math.abs(S.su.x)<1.15&&S.su.z>corrente.d/2-1.25;
  S.usa=()=>{
   if(!S.su)return;audio();
-  if(vicinoPorta())return S.esci();
+  if(S.su.carcere||vicinoPorta())return S.esci();
   const p=puntoUso();if(!p)return;
   if(p.azione==='compra'){
    suonoCompra(S.su.tipo);
@@ -1262,6 +1262,7 @@ export function costruisciInterni({W,L,io,msg,mob,K}){
  S.testo=()=>{
   if(!S.su)return'';
   const e=mob?'':'E: ';
+  if(S.su.carcere)return e+'esci dal carcere';
   if(vicinoPorta())return e+'esci in strada';
   const p=puntoUso();if(p)return e+p.testo;
   if(corrente.portaCella&&Math.hypot(S.su.x-corrente.portaCella.x,S.su.z-corrente.portaCella.z)<1.6)
