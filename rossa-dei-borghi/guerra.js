@@ -22,7 +22,7 @@ export function creaGuerra(o){const{L,FZ,io,grp,terra,suolo,msg,suono,mob,nuovo,
   else msg(FZ[i].n.toUpperCase()+' CHIEDE LA RESA!',RESA+' caduti: Castel Sant\'Elia invade il paese. '+come,10)};
  // colonna che entra in paese: carri sulla strada, fanteria intorno a te
  const sfila=(m,e)=>{m.ai={e,s:e.l*.4,dir:Math.random()<.5?1:-1,sfila:1};m.v=3};
- const carro=(p,a,b)=>{const e=viaVicina(p.x,p.z,a,b,4.5);if(!e)return;const s=suE(e,e.l*.4,1);if(L.mezzi.some(m=>Math.hypot(m.p.x-s.x,m.p.z-s.z)<13))return;const m=mezzo(['l6','m13','ab','m15'][Math.random()*4|0],s.x,s.z,Math.atan2(-s.tz,s.tx),{fz:CSE,ai:{}});sfila(m,e);return m};
+ const carro=(p,a,b)=>{const e=viaVicina(p.x,p.z,a,b,4.5);if(!e)return;if(L.libera(e).h<3||L.libera(e).w<2)return;const s=suE(e,e.l*.4,1);if(L.mezzi.some(m=>Math.hypot(m.p.x-s.x,m.p.z-s.z)<13))return;const m=mezzo(['l6','m13','ab','m15'][Math.random()*4|0],s.x,s.z,Math.atan2(-s.tz,s.tx),{fz:CSE,ai:{}});sfila(m,e);return m};
  const fante=(p,r)=>{const a=ran(0,6.28),q={x:p.x+Math.cos(a)*r,z:p.z+Math.sin(a)*r};spingi(q,.5,suolo(q.x,q.z)+.5);if(Math.abs(terra(q.x,q.z,p.y+1)-p.y)>4)return;return metti(nuovo({fz:CSE,arm:1,x:q.x,z:q.z,y:terra(q.x,q.z,p.y+1),yaw:a,yw:ran(0,6.28),mira:0}))};
  const entra=i=>{const f=L.casaF[i];L.invadi=null;vai({x:f.x,z:f.z,a:f.a});const p=pos();for(let k=0;k<16;k++)fante(p,ran(5,22));for(let k=0;k<6;k++)carro(p,12,150);msg(FZ[i].n+' è occupata','L\'esercito di Castel Sant\'Elia è entrato in paese.',6)};
  return{resa,azzera,entra,

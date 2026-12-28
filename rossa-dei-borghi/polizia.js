@@ -10,13 +10,13 @@ const PESO={eccesso_velocita:.5,urto_auto:.5,urto_agente:1.2,furto_auto:.7,inves
 export function creaPolizia({nuovo,metti,L,W,C,io,msg,mob,grafo,suE,spingi,suolo,terra,vede,territorio,mezzo,togli,posa,giraRuote,cella,audioA,puff,store}){
  // ---------- strade: punti ogni otto metri, per trovare subito la più vicina
  const GR=new Map(),kk=(x,z)=>Math.floor(x/40)*8192+Math.floor(z/40);
- for(const e of grafo.e){if(e.sotto||e.l<4)continue;for(let s=0;s<=e.l;s+=8){const p=suE(e,s,1);let a=GR.get(kk(p.x,p.z));if(!a)GR.set(kk(p.x,p.z),a=[]);a.push({x:p.x,z:p.z,e,s,yaw:Math.atan2(-p.tz,p.tx)})}}
+ for(const e of grafo.e){if(e.sotto||e.l<4||L.libera(e).muro)continue;for(let s=0;s<=e.l;s+=8){const p=suE(e,s,1);let a=GR.get(kk(p.x,p.z));if(!a)GR.set(kk(p.x,p.z),a=[]);a.push({x:p.x,z:p.z,e,s,yaw:Math.atan2(-p.tz,p.tx)})}}
  const punto=(x,z,R=6)=>{let b=null,bd=1e9;const i0=Math.floor(x/40),j0=Math.floor(z/40);for(let r=0;r<=R;r++){for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const a=GR.get((i0+i)*8192+j0+j);if(a)for(const p of a){const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=p}}}if(b&&bd<(r*40)**2)break}return b};
  const altro=(e,n)=>e.a===n?e.b:e.a;
  // cammino minimo fra due punti della rete
  const cerca=(A,B,max=1500)=>{if(A.e===B.e)return[[A,B]];const D=new Map(),P=new Map(),Q=[],fatti=new Set(),h=n=>Math.hypot(n.x-B.x,n.z-B.z),su=x=>{let i=Q.push(x)-1;while(i){const j=i-1>>1;if(Q[j][0]<=Q[i][0])break;[Q[i],Q[j]]=[Q[j],Q[i]];i=j}},giu=()=>{const t=Q[0],u=Q.pop();if(Q.length){Q[0]=u;let i=0;for(;;){let j=2*i+1;if(j>=Q.length)break;if(j+1<Q.length&&Q[j+1][0]<Q[j][0])j++;if(Q[i][0]<=Q[j][0])break;[Q[i],Q[j]]=[Q[j],Q[i]];i=j}}return t};
   for(const[n,d]of[[A.e.a,A.s],[A.e.b,A.e.l-A.s]])if(!(D.get(n)<=d)){D.set(n,d);su([d+h(n),n])}
-  let meglio=null,mh=1e9,k=0;while(Q.length&&k++<max){const[,n]=giu();if(fatti.has(n))continue;fatti.add(n);if(h(n)<mh){mh=h(n);meglio=n}if(n===B.e.a||n===B.e.b){meglio=n;break}for(const e of n.e){if(e.sotto)continue;const m=altro(e,n),v=D.get(n)+e.l;if(v<(D.get(m)??1e9)){D.set(m,v);P.set(m,[n,e]);su([v+h(m),m])}}}
+  let meglio=null,mh=1e9,k=0;while(Q.length&&k++<max){const[,n]=giu();if(fatti.has(n))continue;fatti.add(n);if(h(n)<mh){mh=h(n);meglio=n}if(n===B.e.a||n===B.e.b){meglio=n;break}for(const e of n.e){if(e.sotto)continue;const m=altro(e,n),v=D.get(n)+e.l+(L.libera(e).muro?900:0);if(v<(D.get(m)??1e9)){D.set(m,v);P.set(m,[n,e]);su([v+h(m),m])}}}
   const R=[];let n=meglio;while(P.has(n)){const[p,e]=P.get(n);R.unshift([e,p]);n=p}return{da:n,R,fine:meglio}};
  const largo=e=>Math.min(1.5,Math.max(.4,e.w/4-.2)),tratto=(o,e,s0,s1)=>{const d=s1>=s0?1:-1,n=Math.max(1,Math.ceil(Math.abs(s1-s0)/7)),la=S.st>1?.35:largo(e);for(let i=1;i<=n;i++){const s=s0+(s1-s0)*i/n,p=suE(e,d>0?s:e.l-s,d);o.push({x:p.x-p.tz*la,z:p.z+p.tx*la})}};
  const S={st:0,on:store?.get('polizia',1)!==0,ref:null};
