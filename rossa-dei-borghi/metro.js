@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {STAZ,suolo,hAt,clamp,lerp,smooth} from './geo.js';
 import {DISEGNI} from './ext/muse-insegne.js';
+import {bocca,fora} from './bocche.js';
 export function costruisciMetro({W,addSol,quad,LU,L,io,msg,mob,K}){
  const no=g=>g.index?g.toNonIndexed():g,col=(g,c)=>{g=no(g);for(const k of Object.keys(g.attributes))if(k!='position'&&k!='normal')g.deleteAttribute(k);const n=g.attributes.position.count,a=new Float32Array(n*3),t=new THREE.Color(c);for(let i=0;i<n;i++)a.set([t.r,t.g,t.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
  const vl=new THREE.MeshLambertMaterial({vertexColors:true,side:2}),vb=new THREE.MeshBasicMaterial({vertexColors:true,side:2,fog:false});
@@ -400,12 +401,10 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
   C.finisci(f.s,grp);
   {const perMat=new Map();for(const{g,mat}of cartelli){if(!perMat.has(mat))perMat.set(mat,[]);perMat.get(mat).push(g)}
    for(const[mat,lista]of perMat){const g=mergeGeometries(lista);piega(g,f.s);agg(g,mat,grp)}}
-  // in superficie: scala, pensilina di vetro, palo con la M (come prima)
-  const[x,z]=f.p,q=at(f.s),ry=Math.atan2(-q.tz,q.tx),B2=[],bx=(k,l,h,w,u,y,v)=>B2.push(col(new THREE.BoxGeometry(l,h,w).translate(u,y+h/2,v),k));bx(0x8e9298,5.4,.12,3.2,0,0,0);bx(0x15171a,4.2,.06,2,.2,.1,0);[0x7d8187,0x696d73,0x55595f,0x42464b,0x303338,0x212327].forEach((k,i)=>bx(k,.52,.05,2,-1.7+i*.6,.14,0));for(const s of[-1,1]){bx(0x9fd0c0,4.8,1.1,.08,.1,.1,s*1.25);bx(0x2f6b45,4.9,.1,.14,.1,1.2,s*1.25);for(const u of[-2.2,2.3])bx(0x2f6b45,.12,2.7,.12,u,.1,s*1.25)}bx(0x9fd0c0,.08,1.1,2.4,2.35,.1,0);bx(0x2f6b45,5.4,.16,3.1,.05,2.8,0);bx(0x2f6b45,.14,4.6,.14,-2.9,0,1.6);const o=new THREE.Mesh(mergeGeometries(B2),vl);o.position.set(x,f.y,z);o.rotation.y=ry;o.castShadow=true;o.userData.vd=500;W.grp.add(o);
-  const cs=Math.cos(ry),sn=Math.sin(ry),X=(u,v)=>[x+u*cs+v*sn,z-u*sn+v*cs],pn=(R,w,h,u,y,v,r9,bg)=>{const m=cart(R,w,h,bg);m.side=2;const e=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m),t=X(u,v);e.position.set(t[0],f.y+y,t[1]);e.rotation.y=ry+r9;e.userData.vd=420;e.userData.no=1;W.grp.add(e)};pn(['M'],1.5,1.5,-2.9,4.4,1.6,0,'#1f7a3a');pn(['M'],1.5,1.5,-2.9,4.4,1.6,Math.PI/2,'#1f7a3a');for(const s of[-1,1])pn(['METRO · '+f.b],4.8,.5,.05,3.2,s*1.58,s>0?0:Math.PI,'#1f7a3a');
-  for(const s of[-1,1]){const A=X(-2.3,s*1.25),D=X(2.4,s*1.25);addSol(quad(A[0],A[1],D[0],D[1],.12),f.y+1.3)}const v=X(-3.8,0);f.ux=v[0];f.uz=v[1];f.a=ry;LU.push({c:'staz',n:'Metro: '+f.n,x:v[0],z:v[1],a:ry});
+  // in superficie: foro nel terreno e scala vera (bocche.js), lontano da strade e lampioni
+  {const[x,z,ry]=[[-575.4,1966,-Math.PI/2],[-333,2046,Math.PI],[437,2636,0]][FE.indexOf(f)];let y=-1e9;for(const u of[-4,0,4])for(const v of[-1.5,1.5])y=Math.max(y,suolo(x+u*Math.cos(ry)+v*Math.sin(ry),z-u*Math.sin(ry)+v*Math.cos(ry)));const b=bocca({W,addSol,quad,f:{x,y:y+.04,z,ry,nome:f.b}});f.ux=b.x;f.uz=b.z;f.a=b.a;LU.push({c:'staz',n:'Metro: '+f.n,x:b.x,z:b.z,a:b.a+Math.PI})}
  };
- FE.forEach(costruisciStazione);
+ FE.forEach(costruisciStazione);fora(W.grp);
 
 
  // ================= treno: 3 carrozze da 17 m, porte doppie, interno completo =================
@@ -645,7 +644,7 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
   return true};
  // ================= agganci col gioco =================
  const S=L.metro={su:null,via:P.filter((_,i)=>i%8==0).map(p=>[p[0],p[2]]),FE,len:n,s:FE[0].s,Y},
-  vic=()=>io.in?-1:FE.findIndex(f=>Math.hypot(f.ux-io.x,f.uz-io.z)<4.8||Math.hypot(f.p[0]-io.x,f.p[1]-io.z)<4.4);
+  vic=()=>io.in?-1:FE.findIndex(f=>Math.hypot(f.ux-io.x,f.uz-io.z)<3.2);
  S.vicino=vic;S.treno=TR;
  const tmp={x:0,y:0,z:0,tx:1,tz:0},_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_v=new THREE.Vector3(),_su=new THREE.Vector3(0,1,0),_uno=new THREE.Vector3(1,1,1),_m2=new THREE.Matrix4(),_q2=new THREE.Quaternion(),_v2=new THREE.Vector3();
  const posizionaLuci=i=>{const f=FE[i],dove=[[-16,4.55,4.6],[16,4.55,4.6],[0,7.1,14.4],[22,12.6,15]];
@@ -729,7 +728,7 @@ const cart=(R,w,h,bg,fg='#fff')=>{const c=document.createElement('canvas');c.wid
   atIn(f.s+22.2,15,tmp);L.cy=Math.atan2(tmp.tz,-tmp.tx);L.cp=-.14; // guarda giu' per le scale
   sincronizza();msgA(f.n,'Scendi le scale, passa i tornelli e raggiungi la banchina.',3.5)};
  const esci=()=>{const f=FE[S.su.i];S.su=null;svuotaPersone();G.visible=false;SG.forEach(g=>g.visible=false);
-  io.x=f.ux;io.z=f.uz;io.y=suolo(io.x,io.z)+.1;io.vy=0;L.dist=null;L.cy=f.a+Math.PI;L.cp=-.12;
+  io.x=f.ux;io.z=f.uz;io.y=suolo(io.x,io.z)+.1;io.vy=0;L.dist=null;L.cy=f.a;L.cp=-.12;
   msgA(f.n,f===FE[1]?'Sei davanti alla stazione: da qui partono i treni.':f===FE[2]?"Sei all'aeroporto: voli e treni a due passi.":'Sei in piazza.',4)};
  const inCima=u=>!u.dentro&&u.x>20.9&&u.z>13.5&&u.z<16.5;
  S.usa=()=>{audioPronto();if(S.su&&inCima(S.su))esci()};
