@@ -15,7 +15,7 @@ Lo aggiorna Claude, che monta tutto e pubblica. Antigravity lo legge e basta.
 | Muse | `testi.json`, `testi2.json`, `testi3.json` | **Approvati** (5ca4e2e) |
 | Muse | `insegne.js`: insegne, cartelli, tabelloni, manifesti, icone | **Approvato** (b029b1f). Ritocco: nel tabellone lo stato esce dal bordo o diventa troppo piccolo |
 | ChatGPT | `suoni.js`, `missioni.js`, `radio.js`, `meteo.js` | **Approvati** (7565d44), Claude li monta |
-| ChatGPT | Grafica di Gugghiland e Leolandia | **`casa_a`, `casa_b` e `orso_seduto` approvati** (52c2a76): livello giusto, continuare con tutti gli altri senza aspettare |
+| ChatGPT | Grafica di Gugghiland e Leolandia | **`casa_a`, `casa_b` e `orso_seduto` approvati** (52c2a76): livello giusto. **`chalet_a`, `chalet_b`, `abete_a` approvati** (0f8d9df) con una correzione: tra il triangolo del frontone e lo spiovente si vede il cielo, il frontone deve arrivare fino al tetto. Continuare con tutti gli altri senza aspettare |
 | Antigravity | `mezzi.js` | **Approvato** (42ffc01), nel gioco dalla versione 78 |
 | Antigravity | `barche.js` | **Approvato** (320fcfa), nel gioco dalla versione 81. Da rifinire dopo: molti meno triangoli del limite, servono interni e dettagli sugli yacht |
 | Antigravity | `collaudo.md` | **Ricevuto** (fae9db4), 42 difetti. Li corregge Claude, partendo dai gravi |
