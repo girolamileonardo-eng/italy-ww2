@@ -7,47 +7,81 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; background: #bfd9e8; }
   #scena { position: fixed; inset: 0; }
-  #pannello {
-    position: fixed; top: 0; right: 0; width: min(560px, 92vw); height: 100%;
-    background: rgba(255,255,255,.94); box-shadow: -2px 0 14px rgba(0,0,0,.25);
-    overflow-y: auto; padding: 12px 14px; box-sizing: border-box; font-size: 12.5px;
-  }
-  #pannello h1 { font-size: 16px; margin: 2px 0 6px; }
-  #pannello p { margin: 4px 0 10px; color: #444; line-height: 1.45; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border-bottom: 1px solid #ddd; padding: 3px 5px; text-align: right; white-space: nowrap; }
-  th:first-child, td:first-child { text-align: left; }
-  tr.citta td { background: #e8f0f6; font-weight: 700; text-align: left; }
-  td.fuori { background: #ffd7d7; color: #8a0f0f; font-weight: 700; }
+  #scena canvas { display: block; }
+  .scheda { background: rgba(255,255,255,.94); box-shadow: 0 2px 14px rgba(20,40,55,.25); }
+  #controlli { position: fixed; left: 10px; top: 10px; z-index: 5; border-radius: 12px;
+    padding: 10px 12px; font-size: 13px; max-width: calc(100vw - 44px); }
+  #controlli .riga { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 7px; }
+  #controlli .riga:first-child { margin-top: 0; }
+  #controlli strong { margin-right: 2px; }
+  button { padding: 6px 12px; border: 1px solid #9db8c8; border-radius: 8px; background: #fff;
+    cursor: pointer; font: inherit; font-size: 13px; color: #17303c; }
+  button:hover { background: #eef6fa; }
+  button.attivo { background: #1f7a8c; color: #fff; border-color: #1f7a8c; }
+  #controlli .aiuto { color: #567; font-size: 12px; }
+  #riepilogo { position: fixed; left: 10px; bottom: 10px; z-index: 5; border-radius: 10px;
+    padding: 8px 12px; font-size: 13px; max-width: calc(100vw - 44px); }
   .ok { color: #177245; font-weight: 700; }
-  #controlli { position: fixed; left: 12px; top: 12px; background: rgba(255,255,255,.92);
-    border-radius: 10px; padding: 10px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.2); font-size: 13px; }
-  #controlli button { margin-right: 6px; padding: 5px 12px; border: 1px solid #9db8c8;
-    border-radius: 7px; background: #fff; cursor: pointer; }
-  #controlli button.attivo { background: #1f7a8c; color: #fff; border-color: #1f7a8c; }
-  #errore { position: fixed; left: 12px; bottom: 12px; color: #8a0f0f; background: #ffe3e3;
-    padding: 8px 12px; border-radius: 8px; display: none; max-width: 60vw; }
+  .fuori-testo { color: #8a0f0f; font-weight: 700; }
+  #apri-tabella { position: fixed; right: 10px; top: 10px; z-index: 7; font-weight: 700; }
+  #pannello { position: fixed; z-index: 6; right: 0; top: 0; width: min(560px, 96vw); height: 100%;
+    overflow-y: auto; padding: 14px 16px 20px; box-sizing: border-box; font-size: 12.5px;
+    transform: translateX(0); transition: transform .28s ease; }
+  #pannello.chiuso { transform: translateX(105%); }
+  #pannello h1 { font-size: 17px; margin: 2px 34px 6px 0; color: #17303c; }
+  #pannello p { margin: 4px 0 10px; color: #445; line-height: 1.5; }
+  #chiudi-tabella { position: absolute; right: 12px; top: 12px; padding: 4px 11px; font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; }
+  thead th { position: sticky; top: -14px; background: #fff; z-index: 1; }
+  th, td { border-bottom: 1px solid #dde5ea; padding: 4px 5px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  tr.citta td { background: #e8f0f6; font-weight: 700; text-align: left; color: #17303c; }
+  tr.modello { cursor: pointer; }
+  tr.modello:hover td { background: #f2f8fb; }
+  tr.modello.selezionato td { background: #dff0f4; }
+  td.fuori { background: #ffd7d7; color: #8a0f0f; font-weight: 700; }
+  td.tipo { color: #678; font-size: 11.5px; }
+  #errore { position: fixed; left: 10px; bottom: 58px; z-index: 8; color: #8a0f0f; background: #ffe3e3;
+    padding: 8px 12px; border-radius: 8px; display: none; max-width: 80vw; font-size: 13px; }
+  @media (max-width: 760px) {
+    #pannello { top: auto; bottom: 0; left: 0; right: 0; width: 100%; height: 52%;
+      border-radius: 16px 16px 0 0; transform: translateY(0); }
+    #pannello.chiuso { transform: translateY(105%); }
+    #controlli { font-size: 12.5px; padding: 8px 10px; }
+    button { padding: 5px 9px; font-size: 12.5px; }
+    #riepilogo { bottom: auto; top: 118px; font-size: 12.5px; }
+    thead th { top: -14px; }
+  }
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <div id="scena"></div>
-<div id="controlli">
-  <strong>Qualità in scena:</strong>
-  <button data-q="alta" class="attivo">Alta</button>
-  <button data-q="media">Media</button>
-  <button data-q="leggera">Leggera</button>
-  <div style="margin-top:6px;color:#555">Trascina per orbitare, rotella per zoom.</div>
+
+<div id="controlli" class="scheda">
+  <div class="riga"><strong>Qualità:</strong>
+    <button data-q="alta" class="attivo">Alta</button>
+    <button data-q="media">Media</button>
+    <button data-q="leggera">Leggera</button>
+    <button id="vista-tutto">Vista tutto</button>
+  </div>
+  <div class="riga" id="citta-bottoni"><strong>Città:</strong></div>
+  <div class="riga aiuto">Trascina per orbitare · rotella o pizzico per zoom · tocca un nome in tabella per inquadrarlo</div>
 </div>
-<aside id="pannello">
+
+<button id="apri-tabella" class="scheda">Tabella limiti</button>
+
+<aside id="pannello" class="scheda">
+  <button id="chiudi-tabella" aria-label="Chiudi tabella">×</button>
   <h1>Prova modelli — contributi/muse</h1>
-  <p>Tutti i modelli in fila, una riga per città (Boniland, Oliland, Gugghiland,
-     Leolandia, Santoria), facciata verso la camera. Limiti: edificio
-     15.000 / 5.000 / 1.000 triangoli (alta/media/leggera), arredo o animale
-     5.000 in alta e 500 in leggera, massimo 6 mesh per modello.
-     Le celle rosse segnalano un superamento.</p>
+  <p>Tutti i 46 modelli in fila, una riga per città, facciata verso la camera.
+     Limiti: edificio 15.000 / 5.000 / 1.000 triangoli (alta/media/leggera),
+     arredo o animale 5.000 in alta e 500 in leggera, massimo 6 mesh per modello.
+     Le celle rosse segnalano un superamento. Tocca un modello per inquadrarlo.</p>
   <div id="tabella"></div>
 </aside>
+
+<div id="riepilogo" class="scheda"></div>
 <div id="errore"></div>
 
 <script type="module">
@@ -60,18 +94,20 @@ import { MODELLI as leolandia } from './leolandia.js';
 import { MODELLI as santoria } from './santoria.js';
 
 const CITTA = [
-  ['Boniland', boniland], ['Oliland', oliland], ['Gugghiland', gugghiland],
-  ['Leolandia', leolandia], ['Santoria', santoria],
+  ['Boniland', boniland, 0x9fd8e8], ['Oliland', oliland, 0xd8c9a3],
+  ['Gugghiland', gugghiland, 0xf6c3d9], ['Leolandia', leolandia, 0xe8f1f8],
+  ['Santoria', santoria, 0xf2ddae],
 ];
-// Arredo o animale (limiti ridotti); il resto e' edificio (bar compreso).
+// Arredo o animale (limiti ridotti, bar sulla spiaggia compreso); il resto e' edificio.
 const ARREDO = new Set(['pensilina_tram', 'robot_servizio', 'panchina', 'aiuola',
   'fermata_autobus', 'orsetto_peluche', 'renna', 'abete_innevato',
-  'ombrellone', 'barca', 'banchina']);
+  'ombrellone', 'barca', 'banchina', 'bar_spiaggia']);
 const LIM = {
   edificio: { alta: 15000, media: 5000, leggera: 1000 },
   arredo: { alta: 5000, media: 4000, leggera: 500 },
 };
 const QUALITA = ['alta', 'media', 'leggera'];
+const PASSO_RIGA = 92;
 
 window.addEventListener('error', e => {
   const box = document.getElementById('errore');
@@ -92,12 +128,15 @@ function conta(gruppo) {
 }
 
 // ---- Tabella triangoli/mesh per i tre livelli ----
+const posizioni = new Map(); // "Citta/nome" -> {x, z, altezza, larghezza}
 (function tabella() {
-  let html = '<table><tr><th>Modello</th><th>Alta tri/mesh</th><th>Media tri/mesh</th><th>Leggera tri/mesh</th><th>Limiti</th></tr>';
-  let tuttiOk = true;
+  let html = '<table><thead><tr><th>Modello</th><th>Tipo</th><th>Alta tri/mesh</th>' +
+    '<th>Media tri/mesh</th><th>Leggera tri/mesh</th><th>Limiti</th></tr></thead><tbody>';
+  let tuttiOk = true, totale = 0;
   for (const [nomeCitta, modelli] of CITTA) {
-    html += `<tr class="citta"><td colspan="5">${nomeCitta}</td></tr>`;
+    html += `<tr class="citta"><td colspan="6">${nomeCitta}</td></tr>`;
     for (const [nome, m] of Object.entries(modelli)) {
+      totale++;
       const tipo = ARREDO.has(nome) ? 'arredo' : 'edificio';
       let celle = '', ok = true;
       for (const q of QUALITA) {
@@ -106,15 +145,32 @@ function conta(gruppo) {
         if (fuori) { ok = false; tuttiOk = false; }
         celle += `<td class="${fuori ? 'fuori' : ''}">${c.tri.toLocaleString('it-IT')} / ${c.mesh}</td>`;
       }
-      html += `<tr><td>${nome}</td>${celle}<td class="${ok ? 'ok' : 'fuori'}">${ok ? 'OK' : 'FUORI'}</td></tr>`;
+      html += `<tr class="modello" data-chiave="${nomeCitta}/${nome}"><td>${nome}</td>` +
+        `<td class="tipo">${tipo}</td>${celle}` +
+        `<td class="${ok ? 'ok' : 'fuori'}">${ok ? 'OK' : 'FUORI'}</td></tr>`;
     }
   }
-  html += '</table>';
-  html += `<p class="${tuttiOk ? 'ok' : 'fuori'}">${tuttiOk
+  html += '</tbody></table>';
+  html += `<p class="${tuttiOk ? 'ok' : 'fuori-testo'}">${tuttiOk
     ? 'Tutti i modelli rispettano i limiti in tutti i livelli.'
     : 'ATTENZIONE: alcuni modelli superano i limiti (celle rosse).'}</p>`;
   document.getElementById('tabella').innerHTML = html;
+  document.getElementById('riepilogo').innerHTML = tuttiOk
+    ? `<span class="ok">${totale} modelli · limiti OK in alta/media/leggera</span>`
+    : `<span class="fuori-testo">${totale} modelli · alcuni fuori limite: vedi tabella</span>`;
 })();
+
+// ---- Pannello richiudibile: chiuso di default su schermi stretti ----
+const pannello = document.getElementById('pannello');
+const apriBtn = document.getElementById('apri-tabella');
+function impostaPannello(aperto) {
+  pannello.classList.toggle('chiuso', !aperto);
+  apriBtn.style.display = aperto ? 'none' : 'block';
+}
+const PARAMS = new URLSearchParams(location.search);
+impostaPannello(PARAMS.has('pannello') ? PARAMS.get('pannello') !== 'chiuso' : innerWidth > 760);
+apriBtn.addEventListener('click', () => impostaPannello(true));
+document.getElementById('chiudi-tabella').addEventListener('click', () => impostaPannello(false));
 
 // ---- Scena ----
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -126,90 +182,161 @@ document.getElementById('scena').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xbfd9e8);
-scene.fog = new THREE.Fog(0xbfd9e8, 420, 900);
+scene.fog = new THREE.Fog(0xbfd9e8, 520, 1150);
 
-const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.5, 2000);
-camera.position.set(-30, 85, 265);
-
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.5, 2400);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 14, -165);
 controls.maxPolarAngle = Math.PI * 0.495;
-controls.update();
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
 
 scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x8a9a7a, 0.95));
 const sole = new THREE.DirectionalLight(0xfff2dd, 2.4);
-sole.position.set(180, 260, 160);
+sole.position.set(210, 300, 190);
 sole.castShadow = true;
 sole.shadow.mapSize.set(2048, 2048);
-sole.shadow.camera.left = -330; sole.shadow.camera.right = 330;
-sole.shadow.camera.top = 330; sole.shadow.camera.bottom = -330;
-sole.shadow.camera.far = 900;
+sole.shadow.camera.left = -380; sole.shadow.camera.right = 380;
+sole.shadow.camera.top = 380; sole.shadow.camera.bottom = -380;
+sole.shadow.camera.far = 1000;
 sole.shadow.bias = -0.0004;
 scene.add(sole);
 
 const terreno = new THREE.Mesh(
-  new THREE.PlaneGeometry(1100, 760),
+  new THREE.PlaneGeometry(1250, 860),
   new THREE.MeshStandardMaterial({ color: 0x9db98a, roughness: 1 }));
 terreno.rotation.x = -Math.PI / 2;
-terreno.position.z = -165;
+terreno.position.z = -2 * PASSO_RIGA;
 terreno.receiveShadow = true;
 scene.add(terreno);
-const griglia = new THREE.GridHelper(1000, 100, 0x6f8f5f, 0x87a874);
-griglia.position.set(0, 0.02, -165);
+const griglia = new THREE.GridHelper(1200, 120, 0x6f8f5f, 0x87a874);
+griglia.position.set(0, 0.02, -2 * PASSO_RIGA);
+griglia.material.transparent = true;
+griglia.material.opacity = 0.35;
 scene.add(griglia);
 
 function etichetta(testo, scala = 1) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 96;
   const g = c.getContext('2d');
-  g.fillStyle = 'rgba(255,255,255,0.88)';
-  g.beginPath(); g.roundRect(6, 14, 500, 68, 16); g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.9)';
+  if (g.roundRect) { g.beginPath(); g.roundRect(6, 14, 500, 68, 16); g.fill(); }
+  else g.fillRect(6, 14, 500, 68);
   g.fillStyle = '#17303c';
-  g.font = 'bold 40px system-ui, sans-serif';
+  g.font = 'bold 38px system-ui, sans-serif';
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(testo, 256, 50, 480);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
-  sprite.scale.set(17 * scala, 3.2 * scala, 1);
+  sprite.scale.set(16 * scala, 3 * scala, 1);
   sprite.renderOrder = 10;
   return sprite;
 }
 
 let gruppoModelli = null;
+const larghezzeRiga = [];
 function costruisci(qualita) {
   if (gruppoModelli) {
     scene.remove(gruppoModelli);
-    gruppoModelli.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
+    gruppoModelli.traverse(o => {
+      if (o.isMesh) o.geometry.dispose();
+      if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); }
+    });
   }
   gruppoModelli = new THREE.Group();
-  CITTA.forEach(([nomeCitta, modelli], riga) => {
-    const z = -riga * 88;
+  posizioni.clear();
+  CITTA.forEach(([nomeCitta, modelli, coloreStriscia], riga) => {
+    const z = -riga * PASSO_RIGA;
     const voci = Object.entries(modelli);
     const larghezzaTotale = voci.reduce((s, [, m]) => s + m.larghezza + 11, -11);
-    let x = -larghezzaTotale / 2;
-    const titolo = etichetta(nomeCitta.toUpperCase(), 1.7);
-    titolo.position.set(-larghezzaTotale / 2 - 26, 9, z);
+    larghezzeRiga[riga] = larghezzaTotale;
+    // striscia di terreno colorata per citta'
+    const striscia = new THREE.Mesh(
+      new THREE.PlaneGeometry(larghezzaTotale + 70, PASSO_RIGA - 14),
+      new THREE.MeshStandardMaterial({ color: coloreStriscia, roughness: 1 }));
+    striscia.rotation.x = -Math.PI / 2;
+    striscia.position.set(0, 0.04, z);
+    striscia.receiveShadow = true;
+    gruppoModelli.add(striscia);
+    const titolo = etichetta(nomeCitta.toUpperCase(), 1.8);
+    titolo.position.set(-larghezzaTotale / 2 - 30, 10, z);
     gruppoModelli.add(titolo);
+    let x = -larghezzaTotale / 2;
     for (const [nome, m] of voci) {
       const modello = m.crea(qualita);
-      modello.position.set(x + m.larghezza / 2, 0, z);
+      const cx = x + m.larghezza / 2;
+      modello.position.set(cx, 0, z);
       gruppoModelli.add(modello);
+      posizioni.set(`${nomeCitta}/${nome}`,
+        { x: cx, z, altezza: m.altezza, larghezza: m.larghezza, profondita: m.profondita });
       const lab = etichetta(nome, Math.max(0.55, Math.min(1.15, m.larghezza / 15)));
-      lab.position.set(x + m.larghezza / 2, m.altezza + 4.2, z);
+      lab.position.set(cx, m.altezza + 4.5, z);
       gruppoModelli.add(lab);
       x += m.larghezza + 11;
     }
   });
   scene.add(gruppoModelli);
 }
-costruisci('alta');
+const qualitaIniziale = QUALITA.includes(PARAMS.get('qualita')) ? PARAMS.get('qualita') : 'alta';
+costruisci(qualitaIniziale);
+document.querySelectorAll('#controlli button[data-q]').forEach(b =>
+  b.classList.toggle('attivo', b.dataset.q === qualitaIniziale));
 
-document.querySelectorAll('#controlli button').forEach(btn => {
+// ---- Inquadrature ----
+function vistaTutto() {
+  const largo = Math.max(...larghezzeRiga) + 90;
+  const profondo = (CITTA.length - 1) * PASSO_RIGA;
+  const dist = Math.max(largo / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect),
+    300);
+  controls.target.set(0, 12, -profondo / 2);
+  camera.position.set(0, Math.min(190, dist * 0.42), -profondo / 2 + dist);
+  controls.update();
+}
+function inquadraCitta(riga) {
+  const z = -riga * PASSO_RIGA;
+  const dist = Math.max(150, (larghezzeRiga[riga] + 70) /
+    (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect));
+  controls.target.set(0, 13, z);
+  camera.position.set(-dist * 0.18, Math.min(120, dist * 0.38), z + dist);
+  controls.update();
+}
+function inquadraModello(chiave) {
+  const p = posizioni.get(chiave);
+  if (!p) return;
+  const raggio = Math.max(p.larghezza, p.profondita, p.altezza);
+  const dist = Math.max(16, raggio * 2.1);
+  controls.target.set(p.x, Math.max(1.2, p.altezza * 0.45), p.z);
+  camera.position.set(p.x + dist * 0.42, Math.max(3, p.altezza * 0.75), p.z + dist);
+  controls.update();
+  document.querySelectorAll('tr.modello').forEach(tr =>
+    tr.classList.toggle('selezionato', tr.dataset.chiave === chiave));
+}
+vistaTutto();
+if (PARAMS.has('modello')) inquadraModello(PARAMS.get('modello'));
+else if (PARAMS.has('citta')) {
+  const i = CITTA.findIndex(([n]) => n.toLowerCase() === PARAMS.get('citta').toLowerCase());
+  if (i >= 0) inquadraCitta(i);
+}
+
+const bottoniCitta = document.getElementById('citta-bottoni');
+CITTA.forEach(([nomeCitta], riga) => {
+  const btn = document.createElement('button');
+  btn.textContent = nomeCitta;
+  btn.addEventListener('click', () => inquadraCitta(riga));
+  bottoniCitta.appendChild(btn);
+});
+document.getElementById('vista-tutto').addEventListener('click', vistaTutto);
+document.querySelectorAll('#controlli button[data-q]').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('#controlli button').forEach(b => b.classList.remove('attivo'));
+    document.querySelectorAll('#controlli button[data-q]').forEach(b => b.classList.remove('attivo'));
     btn.classList.add('attivo');
     costruisci(btn.dataset.q);
+  });
+});
+document.querySelectorAll('tr.modello').forEach(tr => {
+  tr.addEventListener('click', () => {
+    inquadraModello(tr.dataset.chiave);
+    if (innerWidth <= 760) impostaPannello(false);
   });
 });
 
@@ -223,7 +350,7 @@ renderer.setAnimationLoop(() => {
   controls.update();
   renderer.render(scene, camera);
 });
-console.log('prova.html: modelli caricati, nessun errore di import.');
+console.log('prova.html: 46 modelli caricati, tabella limiti pronta.');
 </script>
 </body>
 </html>
