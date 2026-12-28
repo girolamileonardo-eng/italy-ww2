@@ -1,4 +1,5 @@
 // La Centrale di Civita Castellana e l'aeroporto internazionale: volte di vetro, atrio, aerostazione, torre e aerei in sosta.
+import {aereiFermi} from './mezzi.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {CENT,AERO5,AEROPORTO,suolo} from './geo.js';
@@ -57,5 +58,5 @@ export function costruisciGrande({W,addSol,LU,crea}){const vc=new THREE.MeshLamb
   {const[x,z]=Q(0,174.6);cart(['PARTENZE E ARRIVI'],12,1.5,x,y+7.9,z,-A.a,'#ffd34d','#1b1d20')}
   LU.push({c:'aereo',n:AEROPORTO,x:Q(-30,V+D/2+16)[0],z:Q(-30,V+D/2+16)[1],a:Math.PI*1});
   // aerei di linea ai pontili
-  {const j=crea('jet');j.g.updateMatrixWorld(true);const g0=new THREE.Matrix4().copy(j.g.matrixWorld).invert(),M=new Map();j.g.traverse(o=>{if(!o.isMesh||!o.geometry||o.isInstancedMesh)return;const g=no(o.geometry.clone()).applyMatrix4(new THREE.Matrix4().multiplyMatrices(g0,o.matrixWorld));for(const k of Object.keys(g.attributes))if(!['position','normal','uv','color'].includes(k))g.deleteAttribute(k);const m=Array.isArray(o.material)?o.material[0]:o.material,k=m.uuid+Object.keys(g.attributes).sort().join();let e=M.get(k);if(!e)M.set(k,e={m,G:[]});e.G.push(g)});const pos=[0,1,2,5,6,7].map(i=>[-245+i*70,V-D/2-33]);for(const e of M.values()){const I=new THREE.InstancedMesh(mergeGeometries(e.G),e.m,pos.length);pos.forEach(([u,v],i)=>{const[x,z]=Q(u,v);I.setMatrixAt(i,new THREE.Matrix4().makeRotationY(-A.a-Math.PI/2).setPosition(x,y+.1,z))});I.computeBoundingSphere();I.castShadow=true;I.userData.vd=2200;I.userData.no=1;W.grp.add(I)}for(const[u,v]of pos)pol(u-2.2,v-13,u+2.2,v+13,5)}}
+  {const M=aereiFermi();const pos=[0,1,2,5,6,7].map(i=>[-245+i*70,V-D/2-33]);for(const e of M){const I=new THREE.InstancedMesh(e[0],e[1],pos.length);pos.forEach(([u,v],i)=>{const[x,z]=Q(u,v);I.setMatrixAt(i,new THREE.Matrix4().makeRotationY(-A.a-Math.PI/2).setPosition(x,y+.1,z))});I.computeBoundingSphere();I.castShadow=true;I.userData.vd=2200;I.userData.no=1;W.grp.add(I)}for(const[u,v]of pos)pol(u-2.2,v-13,u+2.2,v+13,5)}}
 }
