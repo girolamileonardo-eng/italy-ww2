@@ -4,6 +4,7 @@
 
 - `muse/`: palazzi e arredi delle città
 - `gemini/`: mezzi, interni di aeroporto e stazione
+- `chatgpt/`: suoni e missioni
 - `riferimenti/`: immagini del livello di grafica da raggiungere
 
 ## Regole per tutti
