@@ -196,7 +196,7 @@ export function decodificaMezzo(dv) {
 const BUF_Z = new ArrayBuffer(1200);
 const DV_Z = new DataView(BUF_Z);
 
-export function codificaZona(seq, ownerNum, mezzi, omini) {
+export function codificaZona(seq, ownerNum, mezzi, omini, plotone = 0) {
   const dv = DV_Z;
   const nm = Math.min(28, mezzi.length);
   const no = Math.min(32, omini.length);
@@ -205,7 +205,7 @@ export function codificaZona(seq, ownerNum, mezzi, omini) {
   dv.setUint8(3, ownerNum & 0xff);
   dv.setUint8(4, nm);
   dv.setUint8(5, no);
-  dv.setUint16(6, 0, true);
+  dv.setUint16(6, plotone, true); // 1 = plotone personale di chi manda
   let off = 8;
   for (let i = 0; i < nm; i++) {
     const m = mezzi[i];
@@ -282,7 +282,7 @@ export function decodificaZona(dv) {
     }
     off += 16;
   }
-  return { tipo: PKT_ZONA, seq: dv.getUint16(1, true), ownerNum: dv.getUint8(3), mezzi, omini };
+  return { tipo: PKT_ZONA, plotone: dv.getUint16(6, true) === 1, seq: dv.getUint16(1, true), ownerNum: dv.getUint8(3), mezzi, omini };
 }
 
 // ============================================================================

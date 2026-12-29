@@ -314,7 +314,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
   };
 
   const suStatoZona = (pkt) => {
-    if (capoZona || pkt.ownerNum !== capoZonaNum) return;
+    if (!pkt.plotone && (capoZona || pkt.ownerNum !== capoZonaNum)) return;
     const now = performance.now();
     // Aggiorna mezzi di zona
     for (const zm of pkt.mezzi) {
@@ -346,7 +346,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
         o.hp = zo.hp;
         o.x = zo.x; o.y = zo.y; o.z = zo.z; o.yaw = zo.yaw;
         o.ai = null; o.sch = null; o.seg = 0; o.meta = null;
-        rec = { o, ownerNum: pkt.ownerNum, tx: zo.x, ty: zo.y, tz: zo.z, tyaw: zo.yaw, lastT: now };
+        rec = { o, plo: pkt.plotone, ownerNum: pkt.ownerNum, tx: zo.x, ty: zo.y, tz: zo.z, tyaw: zo.yaw, lastT: now };
         ominiRem.set(key, rec);
       }
       {const e = Math.max(60, now - rec.lastT) / 1000, vv = Math.hypot(zo.x - rec.tx, zo.z - rec.tz) / e; rec.v = (rec.v || 0) * 0.5 + Math.min(7, vv) * 0.5;}
@@ -555,19 +555,20 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
           if (rec.zona) eliminaMezzoRem(id, rec);
         }
         for (const [id, rec] of ominiRem) {
+          if (rec.plo) continue;
           if (rec.o) rec.o.via = 1;
           ominiRem.delete(id);
         }
       } else {
         // Cedo la zona: elimino traffico/omini locali non guidati così non ci sono doppioni
         for (const m of (L.mezzi || []).slice()) {
-          if (m.mgRemoto || m.guida === L.io || m.mio || m.fermo || m.pol || m.soc) continue;
+          if (m.mgRemoto || m.guida === L.io || m.mio || m.plo || m.fermo || m.pol || m.soc) continue;
           const idx = L.mezzi.indexOf(m);
           if (idx >= 0) L.mezzi.splice(idx, 1);
           m.g?.parent?.remove(m.g);
         }
         for (const n of L.omini || []) {
-          if (n !== L.io && !n.mgRemoto) n.via = 1;
+          if (n !== L.io && !n.mgRemoto && !n.plo) n.via = 1;
         }
       }
     }
@@ -697,12 +698,26 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     giroMiei++;
     let n = 0;
     for (const m of L.mezzi || []) {
-      if (m.mgRemoto || m.guida === L.io || !(m.mio || m.pol || m.soc)) continue;
+      if (m.mgRemoto || m.guida === L.io || !(m.mio || m.plo || m.pol || m.soc)) continue;
       if (Math.abs(m.v || 0) < 0.2 && giroMiei % 8) continue;
       if (dVicino(m.p.x, m.p.z) > 500) continue;
       inviaMezzo(m, 0);
-      if (++n >= 10) break;
+      if (++n >= 18) break;
     }
+  };
+
+  // il mio plotone viaggia con me, chiunque comandi la zona
+  const _plo = [];
+  const inviaPlotone = () => {
+    if (!L.plo?.on || !amici.size) return;
+    _plo.length = 0;
+    for (const u of L.plo.U) {
+      const o = u.n;
+      if (!o || o.via || dVicino(o.x, o.z) > 400) continue;
+      if (!o.mgNum) o.mgNum = contOmini++;
+      _plo.push({ id: o.mgNum, fz: o.fz ?? -1, arm: true, giu: false, mira: o.mira > 0.5, hp: 90, x: o.x, y: o.y, z: o.z, yaw: o.yaw || 0 });
+    }
+    if (_plo.length) rete.broadcastVeloce(codificaZona(rete.prossimoSeq(), rete.mioNum, [], _plo, 1));
   };
 
   const inviaZona = () => {
@@ -717,7 +732,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
 
     _zMezzi.length = 0;
     for (const m of L.mezzi || []) {
-      if (m.mgRemoto || m.guida === L.io || m.mio || m.fermo || m.pol || m.soc) continue;
+      if (m.mgRemoto || m.guida === L.io || m.mio || m.plo || m.fermo || m.pol || m.soc) continue;
       if (Math.hypot(m.p.x - mio.x, m.p.z - mio.z) > 420) continue;
       if (!m.mgNum) { m.mgOwner = rete.mioNum; m.mgNum = contMezzi++; m.mgId = rete.mioNum + ':' + m.mgNum; }
       _zMezzi.push({
@@ -728,7 +743,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
 
     _zOmini.length = 0;
     for (const o of L.omini || []) {
-      if (o === L.io || o.via || o.in || o.mgRemoto) continue;
+      if (o === L.io || o.via || o.in || o.mgRemoto || o.plo) continue;
       if (Math.hypot(o.x - mio.x, o.z - mio.z) > 320) continue;
       if (!o.mgNum) o.mgNum = contOmini++;
       _zOmini.push({
@@ -776,7 +791,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     if (tCapoZ >= 0.5) { tCapoZ = 0; aggiornaCapoZona(); }
 
     tInvZona += dt;
-    if (tInvZona >= 0.125) { tInvZona = 0; inviaZona(); if (amici.size) inviaMiei(); }
+    if (tInvZona >= 0.125) { tInvZona = 0; inviaZona(); inviaPlotone(); if (amici.size) inviaMiei(); }
     if (rete.sonoCapo) {
       const f9 = (L.guerra ? 1 : 0) + '|' + (L.arresi || []).join('') + '|' + (L.presidi || []).join('');
       if (f9 !== firmaGuerra) { firmaGuerra = f9; inviaStatoGuerra(); }

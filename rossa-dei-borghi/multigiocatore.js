@@ -302,10 +302,10 @@ export function creaMultigiocatore(ctx) {
     },
     // soldati e passanti della zona di un altro: il colpo lo conta lui, il premio è di chi ha sparato
     suFerisciOmino: (n, d, chi, mani) => {
-      if (!rete.connesso || LB.mgEco || chi !== LB.io) return;
+      if (!rete.connesso || LB.mgEco || chi !== LB.io && !chi?.plo) return;
       rete.broadcastSicuro({ t: 'dannoOmino', id: n.mgId, dan: d, mani: mani ? 1 : 0 });
       n.hp -= d;
-      if (n.hp <= 0 && !n.mgPreso) { n.mgPreso = 1; if (n.fz >= 0 && n.fz !== LB.io.fz) { LB.ucc = (LB.ucc || 0) + 1; LB.io.soldi += 50; } }
+      if (n.hp <= 0 && !n.mgPreso) { n.mgPreso = 1; if (chi === LB.io && n.fz >= 0 && n.fz !== LB.io.fz) { LB.ucc = (LB.ucc || 0) + 1; LB.io.soldi += 50; } }
     },
     suClima: (ora, tempo) => {
       if (!rete.connesso || !rete.sonoCapo) return;
