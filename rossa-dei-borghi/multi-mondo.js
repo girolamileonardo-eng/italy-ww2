@@ -376,6 +376,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       const on = !!msg.on;
       // la guerra che comincia: stesso avvio di chi gioca da solo (contatori, colonne, avvisi)
       if (on && !L.guerra) {
+        if (msg.stadio >= 1 && msg.stadio <= 5) L.stadio = msg.stadio | 0;
         if (Array.isArray(msg.presidi) && L.presidi) for (let i = 0; i < 3; i++) L.presidi[i] = msg.presidi[i] && !msg.arresi?.[i] ? 1 : 0;
         L.mgNoNet = true;
         try { L.comanda?.(); } finally { L.mgNoNet = false; }
@@ -383,7 +384,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       if (Array.isArray(msg.perdite) && msg.perdite.length === 3) {
         for (let i = 0; i < 3; i++) {
           const v = Number(msg.perdite[i]);
-          if (Number.isFinite(v) && v >= 0 && v <= 5000) L.perdite[i] = v;
+          if (Number.isFinite(v) && v >= 0 && v <= 50000) L.perdite[i] = v;
         }
       }
       if (Array.isArray(msg.arresi) && msg.arresi.length === 3 && L.arresi) {
@@ -407,7 +408,8 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       const fz = Number(msg.fz) | 0;
       const n = clamp(Number(msg.n) || 1, 1, 10);
       if (L.guerra && fz >= 0 && fz <= 2 && !L.arresi?.[fz]) {
-        if (fz === 1) L.perdite[1] = Math.min((L.perdite[1] || 0) + n * 0.25, 360); // Castel Sant'Elia vince sempre
+        if (L.totale) { L.es?.giu(fz === 2 ? 1 : fz, n > 1); if (fz === 0 && L.perdite[0] >= L.soglia(0)) L.gu?.resa?.(0); }
+        else if (fz === 1) L.perdite[1] = Math.min((L.perdite[1] || 0) + n * 0.25, 360); // Castel Sant'Elia vince sempre
         else {
           L.perdite[fz] = (L.perdite[fz] || 0) + n;
           if (L.perdite[fz] >= (L.soglia?.(fz) || 800)) L.gu?.resa?.(fz);
@@ -581,6 +583,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     rete.broadcastSicuro({
       t: 'guerra',
       on: !!L.guerra,
+      stadio: L.nst || L.stadio || 1,
       perdite: L.perdite ? L.perdite.slice(0, 3) : [0, 0, 0],
       arresi: L.arresi ? L.arresi.slice(0, 3) : [0, 0, 0],
       presidi: L.presidi ? L.presidi.slice(0, 3) : [0, 0, 0],
@@ -592,6 +595,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     clima: { ora: W.ora || 'giorno', tempo: W.tempo || 'sereno' },
     guerra: {
       on: !!L.guerra,
+      stadio: L.nst || L.stadio || 1,
       perdite: L.perdite ? L.perdite.slice(0, 3) : [0, 0, 0],
       arresi: L.arresi ? L.arresi.slice(0, 3) : [0, 0, 0],
       presidi: L.presidi ? L.presidi.slice(0, 3) : [0, 0, 0],

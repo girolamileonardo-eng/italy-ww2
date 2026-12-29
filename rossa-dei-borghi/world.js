@@ -24,8 +24,9 @@ export async function makeWorld(scene,renderer,q,dire=async()=>{}){
  await dire('Modello il terreno…');
  // ---- terreno
  const WX=(NX-1)*CELL,WZ=(NZ-1)*CELL,lm=TX.landMap(q.map,WX,WZ,x=>x+X0,z=>z+Z0,REAL.roads.map(r=>{const a=r.p.map(p=>[p[0]-X0,p[1]-Z0]);a.w=r.w;return a}),G.forestAt,(x,z)=>G.townAt(x,z),carveAt);
- const ter=std({map:lm.tex,roughness:.97});ter.onBeforeCompile=s=>{s.uniforms.uD={value:det};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vNN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vNN=normal;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vNN;uniform sampler2D uD;vec3 gB;').replace('#include <map_fragment>',`#include <map_fragment>
+ const ter=std({map:lm.tex,roughness:.97});W.bruciato={value:0};ter.onBeforeCompile=s=>{s.uniforms.uD={value:det};s.uniforms.uBr=W.bruciato;/* la terra bruciata di Nepi, dopo l'ultima guerra */s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  if(uBr>0.){vec2 eb=(vW.xz-vec2(-2230.,2820.))/vec2(1120.,660.);float qb=dot(eb,eb);if(qb<1.){float nb=texture2D(uD,vW.xz*.006).r*.6+texture2D(uD,vW.xz*.04).g*.4,mb=uBr*smoothstep(1.,.6,qb+(nb-.5)*.3);vec3 bb=mix(vec3(.045,.038,.033),vec3(.17,.125,.09),nb);diffuseColor.rgb=mix(diffuseColor.rgb,bb+diffuseColor.rgb*.16,mb*.94);}}`);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vNN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vNN=normal;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vNN;uniform sampler2D uD;uniform float uBr;vec3 gB;').replace('#include <map_fragment>',`#include <map_fragment>
   vec3 nn=normalize(vNN);vec3 d1=texture2D(uD,vW.xz*.09).rgb,d2=texture2D(uD,vW.xz*.011).rgb;float far=smoothstep(60.,900.,length(vViewPosition));
   diffuseColor.rgb*=mix(.45+1.05*d1.r,1.,far*.7)*(.66+.68*d2.g)*(.8+.4*texture2D(uD,vW.xz*.37).b);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.02,.72),d2.b*.5);
   vec2 w=abs(nn.xz);w/=(w.x+w.y+.001);vec3 c1=texture2D(uD,vec2(vW.x,vW.y*1.7)*.045).rgb*w.y+texture2D(uD,vec2(vW.z,vW.y*1.7)*.045).rgb*w.x;
