@@ -284,6 +284,7 @@ export function creaMultigiocatore(ctx) {
       if (!rete.connesso) return;
       if (rete.sonoCapo) mondo.inviaStatoGuerra();
     },
+    suAtomica: (id) => { if (rete.connesso && !LB.mgNoNet) rete.broadcastSicuro({ t: 'atomica', id }); },
     ospite: () => rete.connesso && !rete.sonoCapo,
     // V premuto da un ospite: decide il capo della stanza, uguale per tutti
     chiediGuerra: () => {

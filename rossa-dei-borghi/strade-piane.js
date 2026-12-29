@@ -27,3 +27,9 @@ export function raddrizza(){const{ARR,RAD}=G.STATO(),H=ARR.H,B=new Uint8Array(NX
   const h=n=>H[n[0]]*n[4]+H[n[1]]*n[5]+H[n[2]]*n[6]+H[n[3]]*n[7],nn=new Map();
   for(let t=0;t<260;t++)for(const[a,b,mx]of T){const d=h(a)-h(b),e=Math.abs(d)-mx;if(e<=0)continue;const W={};for(let j=0;j<4;j++){if(!B[a[j]])W[a[j]]=(W[a[j]]||0)+a[4+j];if(!B[b[j]])W[b[j]]=(W[b[j]]||0)-b[4+j]}let z=0;for(const k in W)z+=W[k]*W[k];if(z<.02)continue;const q=-Math.sign(d)*e*.8/Math.max(z,.12);for(const k in W)H[k]+=q*W[k]}
  return fatti}
+// Cavalcavia sulla ferrovia: i terrapieni delle rampe, che le correzioni di sopra avevano spianato lasciando uno scalino di 4-5 metri.
+export function rampeCavalcavia(){const{ARR,RAD}=G.STATO(),H=ARR.H,HC=G.HC,PC=G.PC,Lc=G.Lc;let n=0;
+ for(const q of RAD.INCR){if(q.t!='c')continue;const Y=new Map();
+  for(const r of REAL.roads){if(r.br||r.sotto||r.aut)continue;for(let i=1;i<r.p.length;i++){const[a,b]=[r.p[i-1],r.p[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.ceil(l/2));for(let j=0;j<=m;j++){const x=a[0]+(b[0]-a[0])*j/m,z=a[1]+(b[1]-a[1])*j/m,d=Math.hypot(x-q.x,z-q.z);if(d>125||d<Lc-3||!G.inside(x,z)||d<60&&Math.abs(((x-q.x)*q.ux+(z-q.z)*q.uz)/d)<.5)continue;const y=q.ty+HC-.1-Math.max(0,d-Lc)*PC-(d<Lc+14?.4:0);if(y<G.hAt(x,z)-.2&&d>40)continue;
+   const R=r.w/2+17,i0=Math.max(0,Math.ceil((x-R-X0)/CELL)),i1=Math.min(NX-1,Math.floor((x+R-X0)/CELL)),j0=Math.max(0,Math.ceil((z-R-Z0)/CELL)),j1=Math.min(NZ-1,Math.floor((z+R-Z0)/CELL));for(let v=j0;v<=j1;v++)for(let u=i0;u<=i1;u++){const X=X0+u*CELL,Z=Z0+v*CELL,e=Math.max(0,Math.hypot(X-x,Z-z)-r.w/2-CELL*.75);if(Math.abs((X-q.x)*q.ux+(Z-q.z)*q.uz)<Lc-4||G.nearestS(X,Z).d<13.5)continue;const k=v*NX+u,h=y-e*.62;if(h>(Y.get(k)??-1e9))Y.set(k,h)}}}}
+  for(const[k,h]of Y)if(h>H[k]){H[k]=h;n++}}return n}

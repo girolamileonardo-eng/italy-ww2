@@ -372,6 +372,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       if (['sereno', 'pioggia', 'neve', 'nebbia'].includes(msg.tempo)) W.setTempo?.(msg.tempo);
       return;
     }
+    if (t === 'atomica') { if (typeof msg.id === 'string') L.atom?.lancia(msg.id, true); return; }
     if (t === 'guerra') {
       const on = !!msg.on;
       // la guerra che comincia: stesso avvio di chi gioca da solo (contatori, colonne, avvisi)
@@ -592,6 +593,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
 
   const statoInizialeCapo = () => ({
     regole: { fuocoAmico },
+    crateri: (L.atom?.fatti || []).map((q) => q.id),
     clima: { ora: W.ora || 'giorno', tempo: W.tempo || 'sereno' },
     guerra: {
       on: !!L.guerra,
@@ -606,6 +608,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     if (!st) return;
     if (st.regole) fuocoAmico = !!st.regole.fuocoAmico;
     if (st.clima) suEvento(rete.capoNum, { t: 'clima', ...st.clima });
+    if (Array.isArray(st.crateri)) L.atom?.subito(st.crateri.filter((x) => typeof x === 'string').slice(0, 8));
     if (st.guerra) suEvento(rete.capoNum, { t: 'guerra', ...st.guerra });
   };
 

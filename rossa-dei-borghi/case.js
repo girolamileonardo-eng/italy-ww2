@@ -43,4 +43,5 @@ export function monta(W,q){if(!L.length)return;const N=512,F=[],pila=new Uint8Ar
  const v0=W.vista;W.vista=(c,modo)=>{v0(c,modo);vedi(c)};
  // crollo: la casa esce dall'elenco e lascia una copia che cade
  W.casaVia=id=>{const v=L[id];if(!v||v.via)return null;v.via=1;ux=1e9;const m=new THREE.InstancedMesh(F[v.t][1].geometry,mat,1);m.setMatrixAt(0,M.fromArray(v.m));m.setColorAt(0,new THREE.Color(v.g,v.g,v.g));m.frustumCulled=false;m.castShadow=true;return m};
+ (W.rase??=[]).push((x,z,R)=>{let n=0;for(const v of L)if(!v.via&&(v.x-x)**2+(v.z-z)**2<R*R){v.via=1;n++}if(n)ux=1e9;return n});
  W.caseN=L.length}

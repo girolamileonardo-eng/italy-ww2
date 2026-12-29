@@ -37,7 +37,7 @@ function edifici(W,q,vd=3800){const L=[];return{L,
   for(const v of L){M.compose(P.set(v.x,v.y,v.z),Q.setFromAxisAngle(U,v.r),S.set(v.a,v.k,v.b));v.m=M.toArray();cx+=v.x/L.length;cz+=v.z/L.length;(F[v.n]??={c:0}).c++}for(const v of L)R=Math.max(R,Math.hypot(v.x-cx,v.z-cz));
   for(const n in F)F[n].m=[0,1,2,3].map(i=>{const m=new THREE.InstancedMesh(forma(n,i),mat,F[n].c);m.count=0;m.visible=false;m.frustumCulled=false;m.castShadow=i<3;m.receiveShadow=true;m.userData.fermo=0;m.userData.no=1;m.userData.vd=0;m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(F[n].c*3).fill(1),3);gr.add(m);return m});
   if(!TX){for(const n in MODELLI)if(TAV.length<5)forma(n,1);tavole(q)}W.grp.add(gr);
-  const D=q.lite?[0,60,330]:[42,130,620];let ux=1e9,uy=0,uz=0;const v0=W.vista;
+  const D=q.lite?[0,60,330]:[42,130,620];let ux=1e9,uy=0,uz=0;const v0=W.vista;(W.rase??=[]).push((x,z,R)=>{let n=0;for(let i=L.length-1;i>=0;i--)if((L[i].x-x)**2+(L[i].z-z)**2<R*R){L.splice(i,1);n++}if(n)ux=1e9;return n});
   W.vista=(c,modo)=>{v0(c,modo);if((c.x-ux)**2+(c.y-uy)**2+(c.z-uz)**2<49)return;ux=c.x;uy=c.y;uz=c.z;const via=Math.hypot(c.x-cx,c.z-cz)-R>vd,f=W.taglio||1;if(via&&!gr.visible)return;gr.visible=!via;if(via)return;
    for(const n in F)for(const m of F[n].m)m.count=0;for(const v of L){const d=Math.hypot(v.x-c.x,Math.max(0,c.y-v.y-12),v.z-c.z);if(d>vd)continue;const m=F[v.n].m[d<D[0]*f?0:d<D[1]*f?1:d<D[2]*f?2:3],i=m.count++;m.instanceMatrix.array.set(v.m,i*16);m.instanceColor.setXYZ(i,v.g,v.g,v.g)}
    for(const n in F)for(const m of F[n].m){m.visible=m.count>0;if(m.count)m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true}};
