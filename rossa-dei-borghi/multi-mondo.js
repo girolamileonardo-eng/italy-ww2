@@ -91,6 +91,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
 
   // Timer invio (15 Hz giocatore/mezzo, 1 Hz se fermo, 8 Hz zona, 0.5 Hz capozona, 1.5 s guerra)
   let tInvGioc = 0;
+  let ulGesto = 0;
   let tInvZona = 0;
   let tCapoZ = 0;
   let tGuerra = 0;
@@ -759,11 +760,14 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     // 1. Invii periodici (invio immediato se cambia il mezzo guidato!)
     const p = L.pos ? L.pos() : L.io;
     const cambioMezzo = (L.io?.in || null) !== ulPos.inM;
-    const fermo = !cambioMezzo && Math.hypot((p.x || 0) - ulPos.x, (p.z || 0) - ulPos.z) < 0.05 && Math.abs((L.io?.yaw || 0) - ulPos.yaw) < 0.03;
+    // anche da fermi un gesto (pugno, calcio, mira, cambio d'arma) parte subito, e così la sua fine
+    const gI = L.io, gesto = (gI.pug > 0 ? 1 : 0) + (gI.calc > 0 ? 2 : 0) + (gI.mira > 0.4 ? 4 : 0) + (gI.giu > 0.1 ? 8 : 0) + (gI.ar || 0) * 16;
+    const fermo = !(gesto & 3) && gesto === ulGesto && !cambioMezzo && Math.hypot((p.x || 0) - ulPos.x, (p.z || 0) - ulPos.z) < 0.05 && Math.abs((L.io?.yaw || 0) - ulPos.yaw) < 0.03;
     const periodoG = cambioMezzo ? 0 : (fermo ? 1.0 : (1 / 15));
     tInvGioc += dt;
     if (tInvGioc >= periodoG) {
       tInvGioc = 0;
+      ulGesto = gesto;
       ulPos.x = p.x || 0; ulPos.y = p.y || 0; ulPos.z = p.z || 0; ulPos.yaw = L.io?.yaw || 0; ulPos.inM = L.io?.in || null;
       inviaMioStato();
     }
@@ -846,10 +850,11 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
         o.x = px; o.y = py; o.z = pz; o.yaw = a.yaw; o.pit = a.pit; o.hp = a.hp; o.fz = o.ptf = a.fz;
         o.v = mioInt ? Math.min(6, ds / Math.max(dt, 0.01)) * 0.5 + (o.v || 0) * 0.5 : ve;
         o.arm = a.ar > 0 ? 1 : 0;
+        o.ar = a.ar;
         o.mira = a.posa === 3 || a.posa === 4 ? 1 : 0;
         o.giu = a.posa === 7 ? Math.min(1, (o.giu || 0) + dt) : 0;
         o.calc = a.posa === 6 ? Math.max(0.05, (o.calc || 0.55) - dt) : 0;
-        o.pug = a.posa === 5 ? Math.max(0.03, (o.pug || 0.35) - dt) : 0;
+        o.pug = a.posa === 5 ? (o.pug > 0.03 ? Math.max(0.02, o.pug - dt) : 0.42) : 0;
         if (visibile && !a.inMezzo && !a.inTreno && a.posa !== 9) {
           _figure.push(o);
           if (!mioInt && a.hp > 0 && a.posa !== 7) _bersagli.push(o);
