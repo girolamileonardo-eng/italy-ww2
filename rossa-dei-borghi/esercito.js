@@ -87,5 +87,5 @@ export function creaEsercito(o){const{L,FZ,io,C,grp,suolo,mezzo,libero2,territor
  const nemico=(m,chi)=>chi&&(chi.fz>=0?L.al(chi.fz)!==L.al(m.fz):chi===io);
  const boom=(x,y,z,r,chi)=>{if(!chi)return;for(const m of tutte())if(nemico(m,chi))for(const k of m.car)if(!k.mor&&ip(k.x-x,k.z-z)<r+2.2&&Math.abs(k.y-y)<r+4){distr(m,k);giu(m.fz,1);if(chi===io){L.ucc+=3;io.soldi+=250}L.mg?.suPerdita?.(m.fz,2)}};
  const tocca=(a,d,l,chi)=>{for(const m of tutte()){if(!nemico(m,chi))continue;for(const k of m.car){if(k.mor)continue;const ux=k.x-a.x,uz=k.z-a.z,T=lim(ux*d.x+uz*d.z,0,l),e=ip(ux-d.x*T,uz-d.z*T),h=a.y+d.y*T-k.y;if(e<2&&h>-.3&&h<2.7)return T}}return-1};
- return{passo,truppa,boom,tocca,conto,giu,cambio,get fase(){return fase},get masse(){return masse},get anello(){return anello},TA,TN,
+ return{passo,truppa,boom,tocca,conto,giu,falcia(f){const c=conto(0),T=c.carri+c.uomini,m=L.perdite[0]+T*f,q=c.carri/Math.max(1,T);for(let i=0,k=0;i<1500&&L.perdite[0]<m;i++){k+=q;const t=k>=1;if(t)k--;giu(0,t)}},cambio,get fase(){return fase},get masse(){return masse},get anello(){return anello},TA,TN,
   inizia(){anello=null;ta=0;masse=[];L.durata=0;cN=cC=0;fase=0;acc=[0,0];scoppi=[]}}}
