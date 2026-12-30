@@ -69,7 +69,7 @@ export function creaColonne(o){const{L,FZ,io,grafo,suolo,terra,territorio,mezzo,
      if(v.m&&!k.vista&&d<110){k.vista=1;msg(k.fz===0?'Colonna nemica!':'Colonna di '+k.da,'Va '+(k.fz===0?'verso ':'al ')+(k.a||'fronte di '+FZ[k.i].n)+'.',4)}}}
    if(!resta){k.stato='attesa';k.att=k.fz===0?35:L.totale?70:50;k.v=[]}}
   };
- const truppa=tinta=>{const F=L.F;if(!F)return;const o=F.strati.truppa=[];for(const m of L.mezzi){const su=m.su9;if(!su||m.rott||m.guida||(m.p.x-C.position.x)**2+(m.p.z-C.position.z)**2>44000)continue;const q=m.g.quaternion;for(const s of su){if(s.via)continue;if(s.giu&&(s.giu.dura||150)>5){s.giu.dura=4;s.col=1}if(s.col&&!s.giu){s.via=1;continue}
+ const truppa=tinta=>{const F=L.F;if(!F)return;const o=F.strati.truppa=[];for(const m of L.mezzi){const su=m.su9;if(!su||m.rott||m.guida||(m.p.x-C.position.x)**2+(m.p.z-C.position.z)**2>44000)continue;const q=m.g.quaternion;for(const s of su){if(s.via)continue;s.duro=m.fz===L.io.fz&&!!L.guerra;if(s.giu&&(s.giu.dura||150)>5){s.giu.dura=4;s.col=1}if(s.col&&!s.giu){s.via=1;continue}
    const t=o.length;o.push([10,0,0,0,m.yaw+s.y,F.riga(10,'fermo',s.f),tinta[m.fz]||tinta[1],1,0,0,s]);const V=V3t.set(s.u,1.18,s.w).applyQuaternion(q);o[t][1]=m.p.x+V.x;o[t][2]=m.p.y+V.y;o[t][3]=m.p.z+V.z}}};
  const V3t=C.position.clone();
  L.uominiSu=n=>Array.from({length:n},(_,a)=>({u:-3.3+(a>>1)*1.0,w:a%2?.55:-.55,f:Math.random(),y:ran(-.35,.35)}));
