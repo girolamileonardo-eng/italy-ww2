@@ -12,7 +12,7 @@ export function creaPlotone(o){const{L,FZ,io,suolo,terra,mezzo,togli,posa,giraRu
   if(f=='ab'||f=='as42')return d([m.k],lite?5:7);if(f=='carro')return d(['p40'],lite?5:7);if(f=='auto')return d(altri(AUTO).filter(k=>AUTO.includes(k)),5);if(f=='moto')return d(['moto'],lite?8:12);if(f=='camion')return['truppa','truppa'];
   if(f=='eli')return d(['elim'],lite?3:4);if(f=='aereo')return d([m.k],lite?2:3);return d(BARCHE,4)};
  const guida=()=>{const m=io.in||L.mgPass?.mezzo;return m&&!m.rott?m:null};
- const occupato=()=>!!(L.giu?.()||L.tram?.su||L.volo?.su||L.citta?.su||L.leo?.sc||L.leo?.giro||io.hp<=0);
+ const occupato=()=>!!(L.giu?.()||L.tram?.su||L.volo?.su||L.citta?.su||L.leo?.sc||L.leo?.giro||io.in?.bin||io.hp<=0);
  // ---- chi è il nemico adesso: i soldati in guerra, chi il capo ha attaccato, la polizia quando lo cerca
  const ostile=(q,ora)=>{if(q.plo||q===io||q===capo||q.mgAmico||q.guida===io||q.mgPilota)return false;if(q.odio>ora&&q.fz!==io.fz)return true;if(q.fz>=0)return q.fz!==io.fz&&(nemici(io.fz,q.fz)||L.ost[q.fz]>0);if(q.pol)return(L.pol?.st||0)>0;return q.rab>0};
  const cerca=()=>{const p=pos(),ora=performance.now();H=[];for(const n of L.omini)if(n.hp>0&&!n.via&&!n.in&&ip(n.x-p.x,n.z-p.z)<230&&ostile(n,ora))H.push(n);for(const m of L.mezzi)if(!m.rott&&ip(m.p.x-p.x,m.p.z-p.z)<300&&ostile(m,ora))H.push(m)};
