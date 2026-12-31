@@ -1,4 +1,4 @@
-// La campagna: cinque guerre, una più grande dell'altra. Si passa alla successiva vincendo.
+// La campagna: dieci guerre, una più grande dell'altra. Si passa alla successiva vincendo.
 // 1 Castel Sant'Elia contro Nepi e Civita · 2 Nepi accerchiata da tutti · 3 Nepi e Boniland · 4 tutti contro Castel Sant'Elia e Civita, dietro le trincee · 5 Nepi ci riprova e viene rasa al suolo
 export const STADI={
  2:{nem:{carri:500,uomini:500},noi:{carri:400,uomini:1000},chi:'Nepi',tit:'NEPI SI RIBELLA!',cont:'CONTROFFENSIVA!',
@@ -8,9 +8,20 @@ export const STADI={
  4:{nem:{carri:3000,uomini:4000},noi:{carri:2500,uomini:3000},chi:'Nepi e tutti gli alleati',corto:'Tutti gli altri',tit:'TUTTI CONTRO DI NOI!',cont:'LE TRINCEE HANNO TENUTO!',
   txt:'Santoria, Boniland, Leolandia, Oliland e Gugghiland sono passati con Nepi. Restano Castel Sant\'Elia, San Lorenzo e Civita: 3000 uomini nelle trincee lungo il confine.',vinta:'Castel Sant\'Elia e Civita Castellana hanno vinto contro tutti.',ostili:['bon','oli','leo','san','gug']},
  5:{nem:{carri:100,uomini:500},noi:{carri:4500,uomini:6000},chi:'Nepi',tit:'NEPI CI RIPROVA!',cont:'BOMBARDAMENTO SU NEPI!',
-  txt:'500 uomini tentano di invadere Castel Sant\'Elia. Rispondono tutti: 6000 soldati e 4500 carri, da ogni paese del mondo. Di Nepi non resterà niente.',vinta:'Nepi è stata rasa al suolo: restano solo macerie e terra bruciata.',ostili:[]}};
+  txt:'500 uomini tentano di invadere Castel Sant\'Elia. Rispondono tutti: 6000 soldati e 4500 carri, da ogni paese del mondo. Di Nepi non resterà niente.',vinta:'Nepi è stata rasa al suolo: restano solo macerie e terra bruciata.',ostili:[]},
+ 6:{nem:{carri:1500,uomini:3000},noi:{carri:2000,uomini:3500},chi:'Boniland e Leolandia',corto:'Boniland+Leolandia',tit:'BONILAND E LEOLANDIA VENDICANO NEPI!',cont:'CONTROFFENSIVA SUI MONTI!',
+  txt:'Dopo la fine di Nepi prendono le armi Boniland e Leolandia. Con Castel Sant\'Elia e Civita restano San Lorenzo, Santoria, Oliland e Gugghiland: si combatte sui loro confini.',vinta:'Boniland e Leolandia si arrendono: i loro soldati passano con noi.',ostili:['bon','leo']},
+ 7:{nem:{carri:1200,uomini:3500},noi:{carri:2500,uomini:5000},chi:'Santoria',tit:'SANTORIA CHIUDE IL PORTO!',cont:'ASSALTO A SANTORIA!',
+  txt:'Santoria si è trincerata intorno al porto e blocca il mare. La circondiamo da terra con Civita, San Lorenzo, Boniland e Leolandia.',vinta:'Santoria è caduta: il porto è di nuovo aperto.',ostili:['san']},
+ 8:{nem:{carri:2800,uomini:5500},noi:{carri:3000,uomini:6000},dif:1,chi:'Gugghiland e Oliland',corto:'Gugghiland+Oliland',tit:'ATTACCO A CIVITA CASTELLANA!',cont:'CIVITA HA TENUTO!',
+  txt:'Gugghiland e Oliland attaccano Civita dai due lati. Castel Sant\'Elia corre in aiuto: 6000 uomini nelle trincee per difendere gli alleati.',vinta:'Civita è salva. Gugghiland e Oliland si ritirano e chiedono la pace.',ostili:['oli','gug']},
+ 9:{nem:{carri:5000,uomini:9000},noi:{carri:4500,uomini:9000},dif:1,chi:'La Grande Lega',corto:'Grande Lega',tit:'LA GRANDE LEGA INVADE!',cont:'LE TRINCEE HANNO TENUTO!',
+  txt:'Tutti gli altri paesi si uniscono, insieme ai superstiti di Nepi. Soli contro tutti: Castel Sant\'Elia, San Lorenzo e Civita, fianco a fianco nelle trincee.',vinta:'La Grande Lega si è spezzata contro le nostre trincee.',ostili:['bon','oli','leo','san','gug']},
+ 10:{nem:{carri:4000,uomini:8000},noi:{carri:8000,uomini:14000},chi:'L\'ultima fortezza',corto:'Ultima fortezza',tit:'L\'ULTIMA GUERRA!',cont:'ASSALTO FINALE!',
+  txt:'Boniland, Leolandia e Oliland si chiudono in un\'unica fortezza. 14000 uomini e 8000 carri partono da Castel Sant\'Elia, Civita, San Lorenzo, Santoria e Gugghiland.',vinta:'L\'ultima fortezza è caduta. Castel Sant\'Elia e Civita Castellana hanno vinto tutte e dieci le guerre: adesso è pace.',ostili:['bon','leo','oli']}};
+export const NOMI=[['Prima guerra','contro Nepi e Civita'],['Seconda guerra','Nepi si ribella'],['Terza guerra','Nepi con Boniland'],['Quarta guerra','tutti contro di noi'],['Quinta guerra','Nepi viene rasa al suolo'],['Sesta guerra','Boniland e Leolandia'],['Settima guerra','l\'assedio di Santoria'],['Ottava guerra','in difesa di Civita'],['Nona guerra','la Grande Lega'],['Decima guerra','l\'ultima fortezza']];
 export function creaCampagna(o){const{L,FZ,grafo,suolo,inside,territorio,libero2,CITTA,LEO,SAN,GUG,store}=o,ip=Math.hypot;
- L.stadio=Math.max(1,Math.min(5,store?.get('stadio',0)||0));
+ L.stadio=Math.max(1,Math.min(10,store?.get('stadio',0)||0));
  const LG={nepi:{x:FZ[0].x,z:FZ[0].z},cse:{x:FZ[1].x,z:FZ[1].z},civ:{x:FZ[2].x,z:FZ[2].z},bon:CITTA.bon,oli:CITTA.oli,leo:LEO.citta,san:SAN,gug:GUG,aer:{x:-4680,z:1243},monti:{x:CITTA.bon.x-1500,z:CITTA.bon.z-700}};L.LG=LG;
  const slor=()=>({x:L.base?.x??-1780,z:L.base?.z??-520});
  // celle occupate dalle strade: niente trincee sull'asfalto
@@ -26,7 +37,13 @@ export function creaCampagna(o){const{L,FZ,grafo,suolo,inside,territorio,libero2
  // prepara la guerra di questo stadio: confine, fronti e spedizioni
  const piano=st=>{if(memo[st])return memo[st];const F=[],M={confine:[],fronti:F,sped:[]},add=(R,v,d,f,n,id)=>{const q=pezzo(R,v,d,f,n,F);if(q){q.id=id;F.push(q)}},SL=slor();
   const porta=(a,n,id)=>{const f=L.frontiDi(a).find(f=>f.lati.some(s=>s.fz===0));if(f){f.n=n;f.id=id;F.push(f)}};
-  if(st===5){const P=piano(2);return memo[5]=P}if(st===2||st===3){const R=M.confine=confine(st===2?[el(FZ[0],FZ[0].rx*1.12+40,FZ[0].rz*1.12+40)]:[el(FZ[0],FZ[0].rx*1.12+40,FZ[0].rz*1.12+40),el(CITTA.bon,CITTA.bon.R+190,CITTA.bon.R+190)]);M.fz=0;
+  if(st===5){const P=piano(2);return memo[5]=P}if(st===9){const P=piano(4);return memo[9]={...P,nemici:P.nemici.map(n=>n[1]===LG.nepi?['Superstiti di Nepi',n[1],n[2]]:n)}}
+  if(st===6||st===7||st===10){const T=(q,k)=>el(q,(q.R||520)+k,(q.R||520)+k);const R=M.confine=confine(st===6?[T(LG.bon,190),T(LG.leo,170)]:st===7?[T(LG.san,200)]:[T(LG.bon,190),T(LG.leo,170),T(LG.oli,170)]);M.fz=0;
+   for(const[v,n,id]of st===7?[[LG.nepi,'Strada di Nepi','nep'],[LG.bon,'Boniland','bon'],[SL,'San Lorenzo','slo'],[{x:LG.san.x+900,z:LG.san.z+1500},'Costa di Santoria','cos'],[{x:LG.san.x-200,z:LG.san.z-1500},'Colline di Santoria','col']]:[[SL,'San Lorenzo','slo'],[LG.san,'Santoria','san'],[LG.aer,'Aeroporto di Boniland','aer'],[LG.monti,'Monti di Boniland','mon'],...(st===6?[[LG.oli,'Oliland','oli'],[CITTA.bon.porta?.c||LG.bon,'Sotto Boniland','sot']]:[[LG.civ,'Civita Castellana','civ'],[{x:LG.oli.x+300,z:LG.oli.z-1500},'Oliland','oli'],[{x:LG.oli.x+1500,z:LG.oli.z+300},'Porta di Oliland','por']])])add(R,v,0,1,n,id);
+   const a=id=>F.find(f=>f.id===id)?id:F[0]?.id,S=M.sped;S.push(['San Lorenzo',SL,1,a('slo')],['San Lorenzo, seconda colonna',SL,1,a(st===7?'bon':'aer')],['San Lorenzo, terza colonna',SL,1,a(st===7?'col':'san')],['Castel Sant\'Elia',LG.cse,1,a(st===7?'nep':'slo')],['Castel Sant\'Elia, seconda colonna',LG.cse,1,a(st===7?'cos':'san')],['Civita Castellana',LG.civ,2,a(st===7?'slo':st===6?'oli':'civ')],['Civita Castellana, seconda colonna',LG.civ,2,a(st===7?'nep':st===6?'slo':'por')]);
+   if(st===7)S.push(['Boniland',LG.bon,1,a('bon')],['Leolandia',LG.leo,1,a('col')]);else{S.push(['Santoria',LG.san,1,a('san')],['Santoria, seconda colonna',LG.san,1,a('mon')],['Gugghiland',LG.gug,1,a(st===6?'slo':'por')]);if(st===6)S.push(['Oliland',LG.oli,1,a('oli')])}
+   M.nemici=st===7?[['Armata di Santoria',LG.san,'cse'],['Armata di Santoria',LG.san,'slo']]:[['Armata di Boniland',LG.bon,'slo'],['Armata di Leolandia',LG.leo,'slo'],['Armata di Boniland',LG.bon,'cse']];if(st===10)M.nemici.push(['Armata di Oliland',LG.oli,'civ']);return memo[st]=M}
+  if(st===2||st===3){const R=M.confine=confine(st===2?[el(FZ[0],FZ[0].rx*1.12+40,FZ[0].rz*1.12+40)]:[el(FZ[0],FZ[0].rx*1.12+40,FZ[0].rz*1.12+40),el(CITTA.bon,CITTA.bon.R+190,CITTA.bon.R+190)]);M.fz=0;
    porta(1,'Castel Sant\'Elia – Nepi','cse');porta(2,'Civita Castellana – Nepi','civ');add(R,SL,0,1,'San Lorenzo','slo');add(R,LG.san,0,1,'Santoria','san');
    if(st===2){add(R,LG.bon,0,1,'Boniland','bon');add(R,LG.leo,0,1,'Leolandia','leo');add(R,LG.gug,0,1,'Gugghiland','gug')}
    else{add(R,LG.aer,0,1,'Aeroporto di Boniland','aer');add(R,CITTA.bon.porta?.c||LG.bon,0,1,'Sotto Boniland','sot');add(R,LG.monti,0,1,'Monti di Boniland','mon');add(R,LG.leo,0,1,'Leolandia','leo')}
@@ -34,13 +51,16 @@ export function creaCampagna(o){const{L,FZ,grafo,suolo,inside,territorio,libero2
    if(st===2)S.push(['Boniland',LG.bon,1,a('bon')]);else S.push(['Leolandia, seconda colonna',LG.leo,1,a('sot')],['Civita Castellana, seconda colonna',LG.civ,2,a('slo')]);
    M.nemici=[['Armata di Nepi',LG.nepi,'cse'],['Armata di Nepi',LG.nepi,'civ']];if(st===3)M.nemici.push(['Armata di Boniland',LG.bon,'slo'])}
   else{const R=M.confine=confine([el(FZ[1],FZ[1].rx*1.1+30,FZ[1].rz*1.1+30),el(SL,330,330),el(FZ[2],FZ[2].rx*1.1+30,FZ[2].rz*1.1+30)]);M.fz=1;
-   porta(1,'Castel Sant\'Elia – Nepi','nepi');add(R,LG.san,1,0,'Santoria','san');add(R,LG.bon,1,0,'Boniland','bon');add(R,LG.leo,1,0,'Leolandia','leo');add(R,{x:(SL.x+FZ[2].x)/2,z:(SL.z+FZ[2].z)/2-900},1,0,'Trincee fra San Lorenzo e Civita','mez');add(R,LG.oli,2,0,'Oliland','oli');add(R,LG.gug,2,0,'Gugghiland','gug');add(R,{x:2200,z:900},1,0,'Trincee fra Castel Sant\'Elia e Civita','val');
+   if(st!==8){porta(1,'Castel Sant\'Elia – Nepi','nepi');add(R,LG.san,1,0,'Santoria','san');add(R,LG.bon,1,0,'Boniland','bon');add(R,LG.leo,1,0,'Leolandia','leo')}else{add(R,{x:LG.oli.x+2600,z:LG.oli.z},2,0,'Civita, lato di Oliland','civ');add(R,{x:LG.gug.x+900,z:LG.gug.z-2200},2,0,'Civita, lato di Gugghiland','cig')}add(R,{x:(SL.x+FZ[2].x)/2,z:(SL.z+FZ[2].z)/2-900},1,0,'Trincee fra San Lorenzo e Civita','mez');add(R,LG.oli,2,0,'Oliland','oli');add(R,LG.gug,2,0,'Gugghiland','gug');add(R,{x:2200,z:900},1,0,'Trincee fra Castel Sant\'Elia e Civita','val');
    const a=id=>F.find(f=>f.id===id)?id:F[0]?.id;M.sped=[['Castel Sant\'Elia',LG.cse,1,a('nepi')],['San Lorenzo',SL,1,a('leo')],['San Lorenzo, seconda colonna',SL,1,a('bon')],['San Lorenzo, terza colonna',SL,1,a('mez')],['Castel Sant\'Elia, seconda colonna',LG.cse,1,a('san')],['Civita Castellana',LG.civ,2,a('oli')],['Civita Castellana, seconda colonna',LG.civ,2,a('gug')]];
    M.nemici=[['Armata di Nepi',LG.nepi,'cse'],['Armata di Santoria',LG.san,'cse'],['Armata di Boniland',LG.bon,'slo'],['Armata di Leolandia',LG.leo,'slo'],['Armata di Oliland',LG.oli,'civ'],['Armata di Gugghiland',LG.gug,'civ']]}
+  if(st===8){M.sped=M.sped.map(([n,l,z],i)=>[n,l,z,F[i%F.length]?.id]);M.nemici=[['Armata di Oliland',LG.oli,'civ'],['Armata di Oliland, seconda colonna',LG.oli,'slo'],['Armata di Gugghiland',LG.gug,'civ'],['Armata di Gugghiland, seconda colonna',LG.gug,'cse']]}
   return memo[st]=M};
  L.strada9=strada;
  return{piano,strada,
+  // quale guerra parte la prossima volta che si preme Guerra
+  prossima(){return L.finita?0:!L.presidi[0]||!L.presidi[2]?1:Math.max(2,L.stadio)},nome:n=>NOMI[n-1],
   // chi ha già Nepi occupata da una partita di prima riparte dalla rivolta
   inizio(){const st=!L.presidi[0]||!L.presidi[2]?1:Math.max(2,L.stadio);L.st=STADI[st]||null;L.nst=st;L.totale=st>1?1:0;L.ally2=L.totale;L.piano=L.totale?piano(st):null;return st},
-  vinta(){if(L.nst<5)L.stadio=L.nst+1;if(L.nst===5)L.rasa?.concludi();store?.set('stadio',L.stadio)},
-  dacapo(){L.stadio=1;store?.set('stadio',1);store?.set('raso',0);L.presidi.fill(0);store?.set('presidi',[0,0,0]);L.totale=L.ally2=0}}}
+  vinta(){if(L.nst<10)L.stadio=L.nst+1;else L.finita=1;if(L.nst===5)L.rasa?.concludi();store?.set('stadio',L.stadio)},
+  dacapo(){L.stadio=1;L.finita=0;store?.set('stadio',1);store?.set('raso',0);L.presidi.fill(0);store?.set('presidi',[0,0,0]);L.totale=L.ally2=0}}}

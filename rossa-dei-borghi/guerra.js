@@ -13,14 +13,14 @@ export function creaGuerra(o){const{L,FZ,io,grp,terra,suolo,msg,suono,mob,nuovo,
   const p={x:f.x+Math.sin(f.a||0)*7,z:f.z+Math.cos(f.a||0)*7};spingi(p,.6,suolo(p.x,p.z)+.5);g.position.set(p.x,terra(p.x,p.z),p.z);grp.add(g);bandiere.push({i,g,te,b:te.geometry.attributes.position.array.slice()})};
  // la prima guerra è contro Nepi e Civita; poi, a ogni rivolta, lo stadio successivo della campagna
  const azzera=()=>{L.rasa?.ferma();L.arresi=[0,0,0];L.invadi=null;L.camp?.inizio();for(const f of L.fronti||[])f.on=0;if(L.totale)L.fronti=L.piano.fronti;else if(L.frT)L.fronti=L.frontiDi(io.fz);L.frT=L.totale;L.es?.inizia()};
- const resa=i=>{const riv=L.presidi[i];L.arresi[i]=1;L.perdite[i]=L.soglia(i);L.presidi[i]=1;for(const f of L.fronti||[])if(f.lati.some(s=>s.fz===i))L.congeda?.(f);store?.set('presidi',L.presidi);L.invadi={i,t:120};bandiera(i);
+ const resa=i=>{const riv=L.presidi[i];L.arresi[i]=1;L.perdite[i]=L.soglia(i);const lon=L.totale&&L.nst>5;L.presidi[i]=1;for(const f of L.fronti||[])if(f.lati.some(s=>s.fz===i))L.congeda?.(f);store?.set('presidi',L.presidi);L.invadi=lon?null:{i,t:120};if(!lon)bandiera(i);
   for(const n of L.omini)if(n!==io&&n.fz===i){n.tg=null;n.mira=0;n.via=1}
   for(const m of L.mezzi.slice())if(m.fz===i&&m.guida!==io&&!m.rott)togli(m);
   for(const f of L.fronti||[])if(f.lati.some(s=>s.fz===i)){f.on=0;for(const n of L.omini)if(n.sch===f)n.via=1;for(const m of L.mezzi.slice())if(m.sch===f&&m.guida!==io)togli(m)}
   L.ost[i]=0;suono('clacson',0,1);setTimeout(()=>suono('clacson',0,1),500);
   const fine=!L.arresi.some((a,k)=>inGara(k)),come=mob?'Tocca Fronte per entrare in paese con l\'esercito.':'Premi N per entrare in paese con l\'esercito.';
   if(fine){L.guerra=0;L.camp?.vinta();L.congeda?.();L.trad=0;L.ost=[0,0,0];for(const n of L.omini)if(n.sch)n.via=1;for(const m of L.mezzi.slice())if(m.sch&&m.guida!==io)togli(m);if(io.fz===CSE)io.soldi+=5000;
-   msg('VITTORIA DI CASTEL SANT\'ELIA!',(L.totale?L.st.vinta:FZ[i].n+(riv?': rivolta soffocata.':' chiede la resa.'))+' I tre comuni sono nostri, le truppe restano di presidio. '+come,12)}
+   msg('VITTORIA DI CASTEL SANT\'ELIA!',(L.totale?L.st.vinta:FZ[i].n+(riv?': rivolta soffocata.':' chiede la resa.'))+(lon?'':' I tre comuni sono nostri, le truppe restano di presidio. '+come)+(L.mg?.ospite?.()?'':L.finita?' Per rifarne una '+(mob?'tocca Guerra.':'premi V.'):' Per '+(L.camp.prossima()===8?'l\'':'la ')+L.camp.nome(L.camp.prossima())[0].toLowerCase()+(mob?' tocca Guerra.':' premi V.')),14)}
   else msg(riv?'RIVOLTA SOFFOCATA A '+FZ[i].n.toUpperCase():FZ[i].n.toUpperCase()+' CHIEDE LA RESA!',riv?'I presidi hanno ripreso il controllo.':RESA+' caduti: Castel Sant\'Elia invade il paese. '+come,10)};
  // chi è arrivato dagli altri paesi resta a sorvegliare Nepi e Civita: mezzi di ronda sulle strade e soldati a coppie sui marciapiedi, in mezzo alla gente
  const PAT=['ab','p40','truppa','ab','l6','p40'];let gp=0;
@@ -36,10 +36,12 @@ export function creaGuerra(o){const{L,FZ,io,grp,terra,suolo,msg,suono,mob,nuovo,
  // e nelle piazze, dove c'è posto, col muso verso l'esterno
  const piazza=(p,a,b)=>{for(let k=0;k<40;k++){const w=ran(0,6.28),r=ran(a,b),x=p.x+Math.cos(w)*r,z=p.z-Math.sin(w)*r,y=suolo(x,z);if(Math.abs(y-p.y)>3||spingi({x,z},3,y+.5)||Math.abs(suolo(x+2,z)-suolo(x-2,z))+Math.abs(suolo(x,z+2)-suolo(x,z-2))>1.4||L.mezzi.some(m=>Math.hypot(m.p.x-x,m.p.z-z)<8))continue;return mezzo(TIPI[giro++%TIPI.length],x,z,w,{fz:CSE,ai:{posto:1}})}};
  const entra=i=>{const f=L.casaF[i];L.invadi=null;vai({x:f.x,z:f.z,a:f.a});const p=pos();for(let k=0;k<(lite?18:26);k++)fante(p,ran(5,30));for(let k=0;k<4;k++)piazza(p,9,48);for(let k=0;k<(lite?6:9);k++)postato(p,8,130);for(let k=0;k<5;k++)carro(p,12,150);for(let k=0;k<4;k++)coppia(p,10,90);if(L.guerra&&!L.arresi[i])for(let k=0;k<8;k++)fante(p,ran(35,75),i);const riv=L.guerra&&!L.arresi[i];msg(riv?'Rivolta a '+FZ[i].n:FZ[i].n+' è occupata',riv?'I ribelli sono intorno al municipio. '+(mob?'Fronte':'N')+' per il prossimo scontro.':'L\'esercito di Castel Sant\'Elia è entrato in paese.',6)};
- return{resa,azzera,entra,
+ // si torna a una guerra di prima: le bandiere nostre sui municipi seguono i presidi
+ const presidi=v=>{L.presidi.splice(0,3,...v);L.arresi=v.slice();store?.set('presidi',v);L.perdite=[0,0,0];L.invadi=null;for(let k=bandiere.length-1;k>=0;k--)if(!v[bandiere[k].i]){grp.remove(bandiere[k].g);bandiere.splice(k,1)}v.forEach((x,i)=>x&&!(i===0&&L.raso)&&bandiera(i))};
+ return{resa,azzera,entra,presidi,
   // presidio: chi sta in un paese arreso trova i nostri soldati e i nostri carri di pattuglia
-  presidio(i,p,ns,nt,nr){const AR=L.totale&&L.guerra&&i===0&&!L.arresi[0],S=AR?lite?10:16:lite?20:32,T=AR?lite?3:5:lite?10:16;if(ns<S)for(let k=0;k<2;k++)L.guerra||Math.random()<.3?fante(p,ran(26,85)):coppia(p,28,130);if(nt<T)for(let k=0;k<2;k++)Math.random()<.55?postato(p,24,230)||piazza(p,25,110):carro(p,45,220);
-   if(!L.guerra||L.arresi[i]||i===2&&L.ally2)return;
+  presidio(i,p,ns,nt,nr){const via9=i===0&&L.nst>5,AR=!via9&&L.totale&&L.guerra&&i===0&&!L.arresi[0],S=AR?lite?10:16:lite?20:32,T=AR?lite?3:5:lite?10:16;if(ns<S)for(let k=0;k<2;k++)L.guerra||Math.random()<.3?fante(p,ran(26,85)):coppia(p,28,130);if(nt<T)for(let k=0;k<2;k++)Math.random()<.55?postato(p,24,230)||piazza(p,25,110):carro(p,45,220);
+   if(!L.guerra||via9||L.arresi[i]||i===2&&L.ally2)return;
    // i ribelli si radunano attorno al municipio: se sei lì vicino escono da quella parte, altrimenti nelle vie intorno a te
    const c=L.casaF[i],vicino=Math.hypot(c.x-p.x,c.z-p.z)<230,q=vicino?{x:c.x,z:c.z,y:suolo(c.x,c.z)}:p,R=AR?lite?18:32:vicino?lite?10:16:6;
    if(nr<R)for(let k=0;k<3;k++)for(let j=0;j<6;j++){const r=ran(vicino?28:40,85);if(fante(q,r,i))break}

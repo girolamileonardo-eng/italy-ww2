@@ -377,7 +377,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       const on = !!msg.on;
       // la guerra che comincia: stesso avvio di chi gioca da solo (contatori, colonne, avvisi)
       if (on && !L.guerra) {
-        if (msg.stadio >= 1 && msg.stadio <= 5) L.stadio = msg.stadio | 0;
+        if (msg.stadio >= 1 && msg.stadio <= 10) { L.stadio = msg.stadio | 0; L.finita = 0; if (L.stadio > 5) L.rigio?.rasoSubito?.(); }
         if (Array.isArray(msg.presidi) && L.presidi) for (let i = 0; i < 3; i++) L.presidi[i] = msg.presidi[i] && !msg.arresi?.[i] ? 1 : 0;
         L.mgNoNet = true;
         try { L.comanda?.(); } finally { L.mgNoNet = false; }
