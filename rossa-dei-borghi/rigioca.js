@@ -2,7 +2,7 @@
 import {NOMI} from './campagna.js';
 export function creaRigioca({L,store,blocca,msg,mob}){
  let pa=null;
- const chiudi=()=>{pa.hidden=true;L.menu=0;blocca?.()},stato=n=>n>1?[1,0,1]:[0,0,0];
+ const chiudi=()=>{if(pa)pa.hidden=true;L.menu=0;blocca?.()},stato=n=>n>1?[1,0,1]:[0,0,0];
  // dalla sesta in poi di Nepi restano solo le macerie
  const rasoSubito=()=>{if(L.raso)return;L.raso=1;store?.set('raso',1);try{L.rasa.subito()}catch(e){console.error('raso',e)}};
  const scegli=n=>{const rifare=n<6&&L.raso||L.atom?.fatti.length;
