@@ -1,0 +1,29 @@
+// Polizia e Carabinieri in guerra: niente stelle, ogni pattuglia sta con l'esercito del suo paese. Gli agenti scendono dalle auto, imbracciano il fucile e sparano.
+const ip=Math.hypot,ran=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
+const TN={carabinieri:[.075,.1,.2],polizia:[.13,.27,.52]},AUTO={polizia:['polizia','ps_suv']};
+export function creaForze({L,io,mezzo,togli,nuovo,metti,terra,suolo,libero2,spingi,territorio,msg,lite}){
+ const AU=[],UO=[];let att=false,t=0,det=0;const FR=new Map();
+ const amico=fz=>L.al(fz)===L.al(io.fz);
+ const agente=(fz,corpo,x,z,yaw,sch)=>{let n=nuovo({fz,arm:1,ar:corpo=='polizia'?2:4,x,z,y:terra(x,z),yaw,mira:0,posto:1,lat:ran(-.45,.45),c:{v:0x141a2b,g:0x141a2b,c:0x141a2b,p:0xd9a583}});if(sch)n.sch=sch;
+  if(!metti(n)){/* tutto pieno: prende il posto del soldato semplice più lontano della stessa parte */const p=L.pos();let b=null,bd=60;for(const q of L.omini)if(q!==io&&!q.plo&&!q.for9&&!q.mgAmico&&!q.mgRemoto&&!q.soc&&!q.in){const d=ip(q.x-p.x,q.z-p.z)+(q.fz<0?200:0);if(d>bd){bd=d;b=q}}if(!b)return null;b.via=1;if(!metti(n))return null}
+  n.for9=corpo;n.por=210;n.tn=TN[corpo];n.pt=10;n.ptf=fz;n.pf=Math.random();n.sc=1.02;UO.push(n);return n};
+ // una volante ferma di traverso e gli agenti riparati ai lati
+ const volante=(fz,corpo,x,z,yaw,quanti,sch)=>{const cc=corpo=='carabinieri',m=cc?mezzo('cc_ab43',x,z,yaw,{fz,ai:sch?{meta:[x+Math.cos(yaw)*46,z-Math.sin(yaw)*46],att:ran(2,6)}:{posto:1}}):mezzo(AUTO[corpo][Math.random()<.65?0:1],x,z,yaw+PI/2+ran(-.25,.25),{});if(!cc)m.pol=-2;m.fermo=false;m.for9=1;m.v=0;if(sch)m.sch=sch;AU.push(m);const c=Math.cos(yaw),s=-Math.sin(yaw);for(let i=0;i<quanti;i++){const u=(i-(quanti-1)/2)*1.9,v=i%2?2.1:-1.9,o={x:x+c*v-s*u,z:z+s*v+c*u};spingi(o,.45,suolo(o.x,o.z)+.4);agente(fz,corpo,o.x,o.z,yaw,sch)}return m};
+ const vicinoA=(x,z,ux,uz,r)=>{const O=[];for(let a=-42;a<=14;a+=7)for(let b=-42;b<=42;b+=7)O.push([a,b]);O.sort((p,q)=>ip(...p)-ip(...q));const va=k=>{for(const[a,b]of O){const X=x+ux*a-uz*b,Z=z+uz*a+ux*b;if(libero2(X,Z,k)&&!L.mezzi.some(m=>ip(m.p.x-X,m.p.z-Z)<m.L*.5+k+1))return[X,Z]}return null};return va(r)||va(1.4)};
+ // al fronte: due volanti per parte, Carabinieri e Polizia, davanti alla prima linea
+ const schiera=f=>{const S=[];for(const s of f.lati){const mia=amico(s.fz),yaw=Math.atan2(-s.uz,s.ux);[['carabinieri',-15],['polizia',15]].forEach(([c,u],i)=>{const v=mia?26:14,p=vicinoA(s.x+s.ux*v-s.uz*u,s.z+s.uz*v+s.ux*u,s.ux,s.uz,2.2);if(p)volante(s.fz,c,p[0],p[1],yaw,lite?3:4,f)});S.push(s)}return S};
+ // da che parte sta il paese dove sei: -1 se la guerra non lo riguarda
+ const parte=(x,z)=>{const T=territorio(x,z);if(T>=0)return L.arresi?.[T]||L.presidi?.[T]&&!L.rivolta?.(T)?io.fz:T;if(L.totale)for(const k in L.LG||{}){const c=L.LG[k];if(c&&ip(c.x-x,c.z-z)<(c.R||520))return L.st?.ostili?.includes(k)?0:io.fz}return-1};
+ const corpoDi=(x,z)=>L.pol?.corpoZona?.(x,z)||'carabinieri';
+ // pattuglia di paese: arriva sulla strada più vicina, fuori dalla vista
+ let zona=null;const paese=()=>{const p=L.pos(),fz=parte(p.x,p.z);if(zona&&(ip(zona.x-p.x,zona.z-p.z)>190||zona.fz!==fz)){for(const m of zona.m)if(m.guida!==io)togli(m);for(const n of zona.n)n.via=1;zona=null}
+  if(zona||fz<0||(L.fronti||[]).some(f=>f.on&&ip(f.cx-p.x,f.cz-p.z)<230)||io.in&&(io.in.t=='aereo'||io.in.t=='eli'))return;const a=L.cy+ran(-1,1);for(const d of[38,55,75])for(const w of[0,.7,-.7,1.6,-1.6,3.1]){const X=p.x+Math.cos(a+w)*d,Z=p.z-Math.sin(a+w)*d,q=L.pol?.punto?.(X,Z,2);if(!q||q.e.w<4||ip(q.x-p.x,q.z-p.z)<24)continue;const s=Math.random()<.5?1:-1,x=q.x+Math.sin(q.yaw)*(q.e.w/2-1)*s,z=q.z+Math.cos(q.yaw)*(q.e.w/2-1)*s;if(spingi({x,z},1.2,terra(x,z)+.4)||L.mezzi.some(m=>ip(m.p.x-x,m.p.z-z)<m.L*.5+3.4))continue;const n0=UO.length,A=AU.length,c=corpoDi(x,z),yv=Math.atan2(-(p.z-z),p.x-x);volante(fz,c,x,z,amico(fz)?q.yaw:yv,lite?3:4);zona={x,z,fz,m:AU.slice(A),n:UO.slice(n0)};return}};
+ // le pattuglie che stavano già girando si fermano e gli agenti scendono armati
+ const converti=()=>{const P=L.pol;if(!P)return;const p=L.pos();const{auto,uomini}=P.inGuerra();for(const n of uomini){const fz=parte(n.x,n.z);if(fz<0){n.via=1;continue}n.fz=fz;n.soc=0;n.pol=0;n.arm=1;n.ar=2;n.posto=1;n.hp=90;n.vs=0;n.lat=ran(-.4,.4);n.for9=corpoDi(n.x,n.z);n.por=210;n.tn=TN[n.for9];n.pt=10;n.ptf=fz;UO.push(n)}
+  for(const m of auto){const fz=parte(m.p.x,m.p.z),d=ip(m.p.x-p.x,m.p.z-p.z);if(m.t=='eli'||fz<0||d>170){togli(m);continue}m.pol=-2;m.for9=1;m.u=null;m.v=0;AU.push(m);const c=corpoDi(m.p.x,m.p.z),s=Math.sin(m.yaw),k=Math.cos(m.yaw);for(const l of[-1,1]){const o={x:m.p.x+s*l*(m.W/2+.7),z:m.p.z+k*l*(m.W/2+.7)};spingi(o,.4,m.p.y+.4);agente(fz,c,o.x,o.z,m.yaw)}}};
+ const via=()=>{for(const m of AU.splice(0))if(m.guida!==io&&L.mezzi.includes(m))togli(m);for(const n of UO.splice(0))if(L.omini.includes(n))n.via=1;FR.clear();zona=null};
+ const passo=dt=>{for(const m of AU)if(m.k=='cc_ab43'&&!m.rott)m.lampeggia?.(1,performance.now()/1000);if(!!L.guerra!==att){att=!!L.guerra;if(att){converti();msg?.();t=.5;det=0}else via()}if(!att||L.mgCapoZona===false)return;if((t-=dt)>0)return;t=.6;
+  for(let i=UO.length-1;i>=0;i--){const n=UO[i];if(n.via||!L.omini.includes(n))UO.splice(i,1)}for(let i=AU.length-1;i>=0;i--)if(!L.mezzi.includes(AU[i]))AU.splice(i,1);
+  for(const f of L.fronti||[]){if(!f.on){FR.delete(f);continue}const r=FR.get(f);if(!r){schiera(f);FR.set(f,{t:0})}else if((r.t+=.6)>14){r.t=0;/* agenti nemici caduti: ne arrivano altri */for(const s of f.lati){if(UO.filter(n=>n.sch===f&&n.fz===s.fz&&n.hp>0).length>3)continue;const u=ran(-22,22),p=vicinoA(s.x+s.ux*4-s.uz*u,s.z+s.uz*4+s.ux*u,s.ux,s.uz,1.2);if(p)for(let i=0;i<3;i++)agente(s.fz,i%2?'polizia':'carabinieri',p[0]+i*1.6*-s.uz,p[1]+i*1.6*s.ux,Math.atan2(-s.uz,s.ux),f)}}}
+  paese()};
+ return{passo,AU,UO,parte,get zona(){return zona}}}
