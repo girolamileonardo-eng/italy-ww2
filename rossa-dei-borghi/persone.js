@@ -17,7 +17,7 @@ float t=1./max(.01,sw.x+sw.y);r0*=t;r1*=t;r2*=t;
 }`;
 export async function caricaPersone(q){
  const[J,B]=await Promise.all([fetch(new URL('./persone.json',DIR)).then(r=>r.json()),fetch(new URL('./persone.bin',DIR)).then(r=>r.arrayBuffer())]);
- const gr=new THREE.Group();gr.name='persone';const LIM=q.lite?(q.shadow?[7,26,1]:[0,16,1]):[13,42,1],CAPI=[24,90,320];
+ const gr=new THREE.Group();gr.name='persone';const LIM=q.lite?(q.shadow?[7,26,1]:[0,22,1]):[13,42,1],CAPI=[24,90,320];
  const tipi=J.persone.map((p,t)=>{
   let D9;try{D9=mosse(p,B)}catch(e){console.error('mosse',e);D9=new Uint16Array(B,p.a,p.H*p.B*12)}const A=new THREE.DataTexture(D9,p.B*3,p.H,THREE.RGBAFormat,THREE.HalfFloatType);A.minFilter=A.magFilter=THREE.LinearFilter;A.needsUpdate=true;
   const map=immagine(new URL('./pers-'+t+'.webp',DIR).href,'#7d6a5c');map.flipY=false;map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=q.lite?1:4;
