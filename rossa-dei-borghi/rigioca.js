@@ -5,7 +5,7 @@ export function creaRigioca({L,store,blocca,msg,mob}){
  const chiudi=()=>{if(pa)pa.hidden=true;L.menu=0;blocca?.()},stato=n=>n>1?[1,0,1]:[0,0,0];
  // dalla sesta in poi di Nepi restano solo le macerie
  const rasoSubito=()=>{if(L.raso)return;L.raso=1;store?.set('raso',1);try{L.rasa.subito()}catch(e){console.error('raso',e)}};
- const scegli=n=>{const rifare=n<6&&L.raso||L.atom?.fatti.length;
+ const scegli=n=>{const rifare=n<6&&L.raso||L.atom?.fatti.some(q=>!q.mini);
   if(rifare&&L.mg?.suGuerra&&L.mg.attivo?.()){chiudi();return msg('Non con gli amici collegati','Per ricostruire i paesi il gioco si deve riaprire: esci dalla stanza e scegli la battaglia.',7)}
   if(L.guerra)L.comanda();if(L.finita)L.camp.nuova();L.pross=0;
   if(rifare){store?.set('raso',n>5?1:0);store?.set('crateri',[]);store?.set('stadio',n);store?.set('presidi',stato(n));store?.set('avvia',1);store?.set('tieni',1);pa.innerHTML='<h2>Ricostruisco i paesi…</h2>';try{location.reload()}catch{}return}

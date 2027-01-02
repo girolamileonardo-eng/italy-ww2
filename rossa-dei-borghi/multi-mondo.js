@@ -372,7 +372,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       if (['sereno', 'pioggia', 'neve', 'nebbia'].includes(msg.tempo)) W.setTempo?.(msg.tempo);
       return;
     }
-    if (t === 'gustav') { if (!msg.on || (isFinite(msg.x) && isFinite(msg.z))) L.gustav?.eco(msg); return; }
+    if (t === 'gustav') { if (!(msg.on || msg.v) || (isFinite(msg.x) && isFinite(msg.z))) L.gustav?.eco(msg); return; }
     if (t === 'atomica') { if (typeof msg.id === 'string') L.atom?.lancia(msg.id, true); return; }
     if (t === 'guerra') {
       const on = !!msg.on;

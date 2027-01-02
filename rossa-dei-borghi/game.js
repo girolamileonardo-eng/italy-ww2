@@ -2,6 +2,7 @@ import {creaSpari,argine} from './spari.js';
 import {ricuci} from './ricuci.js';
 import {raddrizza,rampeCavalcavia} from './strade-piane.js';
 import {posaVia,FRO} from './blindati-via.js';
+import {alzaVia} from './gustav-via.js';
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -35,7 +36,7 @@ async function boot(){
  let R;try{R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'})}catch(e){return fail('Questo browser non riesce ad aprire la grafica 3D. Prova con Chrome o Edge aggiornati, su un computer con accelerazione grafica attiva.')}
  R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=q.shadow>0;R.shadowMap.type=q.lite?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;let pr=Math.min(devicePixelRatio||1,q.pr);R.setPixelRatio(pr);
  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,1,.35,60000);$('lt').textContent='Scavo le forre e pianto i boschi…';let fatto9=false;try{const di=t=>$('lt').textContent=t;const L9=lontano(di).then(()=>1,()=>0);try{fatto9=await apri(window.CHIAVE)}catch(e){console.error(e)}if(!(await L9)&&fatto9)throw Error('rilievo');if(!fatto9)await load(di);else STATO().sor()}catch(e){fail('Non riesco a scaricare la mappa vera dei paesi. Controlla la connessione e riprova.');const b=document.createElement('button');b.textContent='Riprova';b.onclick=()=>location.reload();$('load').append(b);return}$('lt').textContent='Costruisco Nepi, Castel Sant\'Elia e Civita Castellana…';await wait();
- try{window.__ric=ricuci()}catch(e){console.error('ricuci',e)}try{window.__str=raddrizza()}catch(e){console.error('strade',e)}try{window.__cav=rampeCavalcavia()}catch(e){console.error('cavalcavia',e)}try{window.__fro=posaVia()}catch(e){console.error('fronte',e)}
+ try{window.__ric=ricuci()}catch(e){console.error('ricuci',e)}try{window.__str=raddrizza()}catch(e){console.error('strade',e)}try{window.__cav=rampeCavalcavia()}catch(e){console.error('cavalcavia',e)}try{window.__fro=posaVia()}catch(e){console.error('fronte',e)}try{alzaVia()}catch(e){console.error('linea del Gustav',e)}
  const W=await makeWorld(S,R,{...q,terreno:fatto9},async t=>{if(t)$('lt').textContent=t;await pausa(t?1:0)});$('lt').textContent='Preparo il treno…';await wait();
  const tunQ=s=>W.inTun(vers(s));const ROSSA=new Train('rossa',7,-2.2),INTER=new Train('ic',7,-2.2),O=new Train('regio',4,2.2);let T=ROSSA;INTER.g.visible=false;const COG=new Train('cre',2,0);COG.g.visible=false;S.add(ROSSA.g,INTER.g,COG.g,O.g);
  const lamp=new THREE.SpotLight(0xfff2d8,0,260,.42,.6,1.1);lamp.visible=false;S.add(lamp,lamp.target);const plat=[0,1].map(()=>{const l=new THREE.PointLight(0xffd9a0,0,34,1.5);l.visible=false;S.add(l);return l});
