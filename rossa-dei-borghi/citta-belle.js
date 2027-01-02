@@ -7,4 +7,4 @@ export function monta({W,q,citta,lotti,vie,libero,quota,addSol,occ,tinte}){
  if(tinte)C.lista.forEach((v,i)=>{if(v.tipo=='casa')v.c=tinte[(i*5+(i/7|0))%tinte.length]});
  for(const v of C.lista)if(v.tipo=='arredo')occ.push([v.x,v.z,1.2]);
  let cx=0,cz=0,R=0;for(const l of lotti){cx+=l.x/lotti.length;cz+=l.z/lotti.length}for(const l of lotti)R=Math.max(R,Math.hypot(l.x-cx,l.z-cz));
- const v0=W.vista,vd=q.lite?1100:1800;let rasa=0;(W.rase??=[]).push((x,z,r)=>{if(Math.hypot(x-cx,z-cz)<Math.min(300,r))rasa=1});W.vista=(c,modo)=>{v0?.(c,modo);const on=!rasa&&Math.hypot(c.x-cx,c.z-cz)<R+vd;C.gruppo.visible=on;if(on)C.vista(c)};(W.cittaBelle??={})[citta]=C;return C}
+ const v0=W.vista,vd=q.lite?1100:1800;let rasa=0;(W.rase??=[]).push((x,z,r)=>{if(Math.hypot(x-cx,z-cz)<(r<400?r*.35:300))rasa=1});W.vista=(c,modo)=>{v0?.(c,modo);const on=!rasa&&Math.hypot(c.x-cx,c.z-cz)<R+vd;C.gruppo.visible=on;if(on)C.vista(c)};(W.cittaBelle??={})[citta]=C;return C}

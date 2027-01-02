@@ -284,6 +284,7 @@ export function creaMultigiocatore(ctx) {
       if (!rete.connesso) return;
       if (rete.sonoCapo) mondo.inviaStatoGuerra();
     },
+    suGustav: (m) => { if (rete.connesso && !LB.mgNoNet) rete.broadcastSicuro({ t: 'gustav', ...m }); },
     suAtomica: (id) => { if (rete.connesso && !LB.mgNoNet) rete.broadcastSicuro({ t: 'atomica', id }); },
     attivo: () => !!rete.connesso,
     ospite: () => rete.connesso && !rete.sonoCapo,
