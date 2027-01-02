@@ -410,6 +410,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
       const n = clamp(Number(msg.n) || 1, 1, 10);
       if (L.guerra && fz >= 0 && fz <= 2 && !L.arresi?.[fz]) {
         if (L.totale) { L.es?.giu(fz === 2 ? 1 : fz, n > 1); if (fz === 0 && L.perdite[0] >= L.soglia(0)) L.gu?.resa?.(0); }
+        else if (L.es && L.st && fz !== 1) { L.es.giu(fz, n > 1); if (L.perdite[fz] >= L.soglia(fz)) L.gu?.resa?.(fz); }
         else if (fz === 1) L.perdite[1] = Math.min((L.perdite[1] || 0) + n * 0.25, 360); // Castel Sant'Elia vince sempre
         else {
           L.perdite[fz] = (L.perdite[fz] || 0) + n;
@@ -519,7 +520,7 @@ export function creaMondo({ S, L, W, G, C, rete, suAvviso, getTrenoInfo }) {
     }
     if (t === 'chiedeGuerra') {
       if (rete.sonoCapo) {
-        suAvviso?.((rete.giocatori.get(fromNum)?.nome || 'Un amico') + (L.guerra ? ' chiede la pace' : ' dichiara guerra'));
+        suAvviso?.((rete.giocatori.get(fromNum)?.nome || 'Un amico') + (L.guerra ? ' chiede la pace' : ' vuole la battaglia'));
         L.comanda?.();
       }
       return;

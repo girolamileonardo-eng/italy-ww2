@@ -1,25 +1,26 @@
 // La campagna: dieci guerre, una più grande dell'altra. Si passa alla successiva vincendo.
 // 1 Castel Sant'Elia contro Nepi e Civita · 2 Nepi accerchiata da tutti · 3 Nepi e Boniland · 4 tutti contro Castel Sant'Elia e Civita, dietro le trincee · 5 Nepi ci riprova e viene rasa al suolo
 export const STADI={
- 2:{nem:{carri:500,uomini:500},noi:{carri:400,uomini:1000},chi:'Nepi',tit:'NEPI SI RIBELLA!',cont:'CONTROFFENSIVA!',
-  txt:'500 carri e 500 soldati chiusi in un cerchio di trincee intorno alla città. Civita è con noi, e gli alleati la attaccano da ogni confine: Santoria, Boniland, Leolandia, San Lorenzo.',vinta:'L\'armata di Nepi è distrutta, dopo una guerra durissima.',ostili:[]},
- 3:{nem:{carri:700,uomini:2500},noi:{carri:500,uomini:1800},chi:'Nepi e Boniland',corto:'Nepi+Boniland',tit:'BONILAND PASSA CON NEPI!',cont:'CONTROFFENSIVA!',
+ 1:{nem:{carri:10000,uomini:8000},noi:{carri:2500,uomini:3000},chi:'Nepi e Civita',ostili:[]},
+ 2:{nem:{carri:10000,uomini:8000},noi:{carri:400,uomini:1000},chi:'Nepi',tit:'NEPI SI RIBELLA!',cont:'CONTROFFENSIVA!',
+  txt:'10000 carri e 8000 soldati chiusi in un cerchio di trincee intorno alla città. Civita è con noi, e gli alleati la attaccano da ogni confine: Santoria, Boniland, Leolandia, San Lorenzo.',vinta:'L\'armata di Nepi è distrutta, dopo una battaglia durissima.',ostili:[]},
+ 3:{nem:{carri:10000,uomini:8000},noi:{carri:500,uomini:1800},chi:'Nepi e Boniland',corto:'Nepi+Boniland',tit:'BONILAND PASSA CON NEPI!',cont:'CONTROFFENSIVA!',
   txt:'Il loro fronte abbraccia Nepi e Boniland, dai monti all\'aeroporto. 500 uomini partono da Castel Sant\'Elia, altri da San Lorenzo, Civita e Leolandia.',vinta:'Nepi e Boniland chiedono la resa.',ostili:['bon']},
- 4:{nem:{carri:3000,uomini:4000},noi:{carri:2500,uomini:3000},chi:'Nepi e tutti gli alleati',corto:'Tutti gli altri',tit:'TUTTI CONTRO DI NOI!',cont:'LE TRINCEE HANNO TENUTO!',
+ 4:{nem:{carri:10000,uomini:8000},noi:{carri:2500,uomini:3000},chi:'Nepi e tutti gli alleati',corto:'Tutti gli altri',tit:'TUTTI CONTRO DI NOI!',cont:'LE TRINCEE HANNO TENUTO!',
   txt:'Santoria, Boniland, Leolandia, Oliland e Gugghiland sono passati con Nepi. Restano Castel Sant\'Elia, San Lorenzo e Civita: 3000 uomini nelle trincee lungo il confine.',vinta:'Castel Sant\'Elia e Civita Castellana hanno vinto contro tutti.',ostili:['bon','oli','leo','san','gug']},
- 5:{nem:{carri:100,uomini:500},noi:{carri:4500,uomini:6000},chi:'Nepi',tit:'NEPI CI RIPROVA!',cont:'BOMBARDAMENTO SU NEPI!',
-  txt:'500 uomini tentano di invadere Castel Sant\'Elia. Rispondono tutti: 6000 soldati e 4500 carri, da ogni paese del mondo. Di Nepi non resterà niente.',vinta:'Nepi è stata rasa al suolo: restano solo macerie e terra bruciata.',ostili:[]},
- 6:{nem:{carri:1500,uomini:3000},noi:{carri:2000,uomini:3500},chi:'Boniland e Leolandia',corto:'Boniland+Leolandia',tit:'BONILAND E LEOLANDIA VENDICANO NEPI!',cont:'CONTROFFENSIVA SUI MONTI!',
+ 5:{nem:{carri:10000,uomini:8000},noi:{carri:4500,uomini:6000},chi:'Nepi',tit:'NEPI CI RIPROVA!',cont:'BOMBARDAMENTO SU NEPI!',
+  txt:'8000 uomini e 10000 carri tentano di invadere Castel Sant\'Elia. Rispondono tutti: 6000 soldati e 4500 carri, da ogni paese del mondo. Di Nepi non resterà niente.',vinta:'Nepi è stata rasa al suolo: restano solo macerie e terra bruciata.',ostili:[]},
+ 6:{nem:{carri:10000,uomini:8000},noi:{carri:2000,uomini:3500},chi:'Boniland e Leolandia',corto:'Boniland+Leolandia',tit:'BONILAND E LEOLANDIA VENDICANO NEPI!',cont:'CONTROFFENSIVA SUI MONTI!',
   txt:'Dopo la fine di Nepi prendono le armi Boniland e Leolandia. Con Castel Sant\'Elia e Civita restano San Lorenzo, Santoria, Oliland e Gugghiland: si combatte sui loro confini.',vinta:'Boniland e Leolandia si arrendono: i loro soldati passano con noi.',ostili:['bon','leo']},
- 7:{nem:{carri:1200,uomini:3500},noi:{carri:2500,uomini:5000},chi:'Santoria',tit:'SANTORIA CHIUDE IL PORTO!',cont:'ASSALTO A SANTORIA!',
+ 7:{nem:{carri:10000,uomini:8000},noi:{carri:2500,uomini:5000},chi:'Santoria',tit:'SANTORIA CHIUDE IL PORTO!',cont:'ASSALTO A SANTORIA!',
   txt:'Santoria si è trincerata intorno al porto e blocca il mare. La circondiamo da terra con Civita, San Lorenzo, Boniland e Leolandia.',vinta:'Santoria è caduta: il porto è di nuovo aperto.',ostili:['san']},
- 8:{nem:{carri:2800,uomini:5500},noi:{carri:3000,uomini:6000},dif:1,chi:'Gugghiland e Oliland',corto:'Gugghiland+Oliland',tit:'ATTACCO A CIVITA CASTELLANA!',cont:'CIVITA HA TENUTO!',
+ 8:{nem:{carri:10000,uomini:8000},noi:{carri:3000,uomini:6000},dif:1,chi:'Gugghiland e Oliland',corto:'Gugghiland+Oliland',tit:'ATTACCO A CIVITA CASTELLANA!',cont:'CIVITA HA TENUTO!',
   txt:'Gugghiland e Oliland attaccano Civita dai due lati. Castel Sant\'Elia corre in aiuto: 6000 uomini nelle trincee per difendere gli alleati.',vinta:'Civita è salva. Gugghiland e Oliland si ritirano e chiedono la pace.',ostili:['oli','gug']},
- 9:{nem:{carri:5000,uomini:9000},noi:{carri:4500,uomini:9000},dif:1,chi:'La Grande Lega',corto:'Grande Lega',tit:'LA GRANDE LEGA INVADE!',cont:'LE TRINCEE HANNO TENUTO!',
+ 9:{nem:{carri:10000,uomini:8000},noi:{carri:4500,uomini:9000},dif:1,chi:'La Grande Lega',corto:'Grande Lega',tit:'LA GRANDE LEGA INVADE!',cont:'LE TRINCEE HANNO TENUTO!',
   txt:'Tutti gli altri paesi si uniscono, insieme ai superstiti di Nepi. Soli contro tutti: Castel Sant\'Elia, San Lorenzo e Civita, fianco a fianco nelle trincee.',vinta:'La Grande Lega si è spezzata contro le nostre trincee.',ostili:['bon','oli','leo','san','gug']},
- 10:{nem:{carri:4000,uomini:8000},noi:{carri:8000,uomini:14000},chi:'L\'ultima fortezza',corto:'Ultima fortezza',tit:'L\'ULTIMA GUERRA!',cont:'ASSALTO FINALE!',
-  txt:'Boniland, Leolandia e Oliland si chiudono in un\'unica fortezza. 14000 uomini e 8000 carri partono da Castel Sant\'Elia, Civita, San Lorenzo, Santoria e Gugghiland.',vinta:'L\'ultima fortezza è caduta. Castel Sant\'Elia e Civita Castellana hanno vinto tutte e dieci le guerre: adesso è pace.',ostili:['bon','leo','oli']}};
-export const NOMI=[['Prima guerra','contro Nepi e Civita'],['Seconda guerra','Nepi si ribella'],['Terza guerra','Nepi con Boniland'],['Quarta guerra','tutti contro di noi'],['Quinta guerra','Nepi viene rasa al suolo'],['Sesta guerra','Boniland e Leolandia'],['Settima guerra','l\'assedio di Santoria'],['Ottava guerra','in difesa di Civita'],['Nona guerra','la Grande Lega'],['Decima guerra','l\'ultima fortezza']];
+ 10:{nem:{carri:10000,uomini:8000},noi:{carri:8000,uomini:14000},chi:'L\'ultima fortezza',corto:'Ultima fortezza',tit:'L\'ULTIMA BATTAGLIA!',cont:'ASSALTO FINALE!',
+  txt:'Boniland, Leolandia e Oliland si chiudono in un\'unica fortezza. 14000 uomini e 8000 carri partono da Castel Sant\'Elia, Civita, San Lorenzo, Santoria e Gugghiland.',vinta:'L\'ultima fortezza è caduta.',ostili:['bon','leo','oli']}};
+export const NOMI=[['Prima battaglia','contro Nepi e Civita'],['Seconda battaglia','Nepi si ribella'],['Terza battaglia','Nepi con Boniland'],['Quarta battaglia','tutti contro di noi'],['Quinta battaglia','Nepi viene rasa al suolo'],['Sesta battaglia','Boniland e Leolandia'],['Settima battaglia','l\'assedio di Santoria'],['Ottava battaglia','in difesa di Civita'],['Nona battaglia','la Grande Lega'],['Decima battaglia','l\'ultima fortezza']];
 export function creaCampagna(o){const{L,FZ,grafo,suolo,inside,territorio,libero2,CITTA,LEO,SAN,GUG,store}=o,ip=Math.hypot;
  L.stadio=Math.max(1,Math.min(10,store?.get('stadio',0)||0));
  const LG={nepi:{x:FZ[0].x,z:FZ[0].z},cse:{x:FZ[1].x,z:FZ[1].z},civ:{x:FZ[2].x,z:FZ[2].z},bon:CITTA.bon,oli:CITTA.oli,leo:LEO.citta,san:SAN,gug:GUG,aer:{x:-4680,z:1243},monti:{x:CITTA.bon.x-1500,z:CITTA.bon.z-700}};L.LG=LG;
@@ -56,11 +57,15 @@ export function creaCampagna(o){const{L,FZ,grafo,suolo,inside,territorio,libero2
    M.nemici=[['Armata di Nepi',LG.nepi,'cse'],['Armata di Santoria',LG.san,'cse'],['Armata di Boniland',LG.bon,'slo'],['Armata di Leolandia',LG.leo,'slo'],['Armata di Oliland',LG.oli,'civ'],['Armata di Gugghiland',LG.gug,'civ']]}
   if(st===8){M.sped=M.sped.map(([n,l,z],i)=>[n,l,z,F[i%F.length]?.id]);M.nemici=[['Armata di Oliland',LG.oli,'civ'],['Armata di Oliland, seconda colonna',LG.oli,'slo'],['Armata di Gugghiland',LG.gug,'civ'],['Armata di Gugghiland, seconda colonna',LG.gug,'cse']]}
   return memo[st]=M};
- L.strada9=strada;
+ L.strada9=strada;const E9=(e=>Array.isArray(e)&&e.length===10?e:Array(10).fill(0))(store?.get('esiti',0));
  return{piano,strada,
   // quale guerra parte la prossima volta che si preme Guerra
-  prossima(){return L.finita?0:!L.presidi[0]||!L.presidi[2]?1:Math.max(2,L.stadio)},nome:n=>NOMI[n-1],
+  prossima(){return L.finita?0:L.pross||this.ora()},ora(){return !L.presidi[0]||!L.presidi[2]?1:Math.max(2,L.stadio)},nome:n=>NOMI[n-1],
   // chi ha già Nepi occupata da una partita di prima riparte dalla rivolta
   inizio(){const st=!L.presidi[0]||!L.presidi[2]?1:Math.max(2,L.stadio);L.st=STADI[st]||null;L.nst=st;L.totale=st>1?1:0;L.ally2=L.totale;L.piano=L.totale?piano(st):null;return st},
-  vinta(){if(L.nst<10)L.stadio=L.nst+1;else L.finita=1;if(L.nst===5)L.rasa?.concludi();store?.set('stadio',L.stadio)},
-  dacapo(){L.stadio=1;L.finita=0;store?.set('stadio',1);store?.set('raso',0);L.presidi.fill(0);store?.set('presidi',[0,0,0]);L.totale=L.ally2=0}}}
+  // una guerra sola, dieci battaglie: la vince chi ne vince più della metà
+  esiti:E9,vinte:()=>E9.filter(v=>v>0).length,perse:()=>E9.filter(v=>v<0).length,nuova(){E9.fill(0);L.finita=0;L.pross=0;store?.set('esiti',E9)},
+  esito(v){const n=L.nst;E9[n-1]=v?1:-1;store?.set('esiti',E9);const k=n<10&&!E9[n]?n:E9.indexOf(0);L.pross=k<0?0:k+1;if(k<0)L.finita=1;if(v&&n<10)L.stadio=n+1},
+  bilancio(){const v=this.vinte(),p=this.perse();return L.finita?v>5?'HAI VINTO LA GUERRA con '+v+' battaglie su 10: Castel Sant\'Elia comanda su tutti.':'Abbiamo perso la guerra: '+v+' battaglie vinte su 10, ne servivano 6.':(v===6&&E9[L.nst-1]>0?'Con questa hai già vinto la guerra! ':'')+'Battaglie vinte '+v+', perse '+p+'. Ne servono 6 per vincere la guerra.'},
+  vinta(){this.esito(1);if(L.nst===5)L.rasa?.concludi();store?.set('stadio',L.stadio)},
+  dacapo(){this.nuova();L.stadio=1;store?.set('stadio',1);store?.set('raso',0);L.presidi.fill(0);store?.set('presidi',[0,0,0]);L.totale=L.ally2=0}}}
