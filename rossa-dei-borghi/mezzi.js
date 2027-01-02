@@ -172,7 +172,7 @@ let SCR=null;const scrittaCC=()=>SCR??=(()=>{const c=document.createElement('can
 export const lodCarro=(k,l)=>{const c=CARRI?.[k];return c?.L?{...c.L[l],tp:c.tp,mat:matCarro(c.tex)}:null};
 // ---------- carri: geometrie vere del gioco Italy WW2 (carri.bin)
 let CARRI=null;const TEX={};
-export async function caricaCarri(){if(CARRI)return CARRI;const[m,b]=await Promise.all([fetch('carri.json?v=142').then(r=>r.json()),fetch('carri.bin?v=142').then(r=>r.arrayBuffer())]);
+export async function caricaCarri(){if(CARRI)return CARRI;const[m,b]=await Promise.all([fetch('carri.json?v=143').then(r=>r.json()),fetch('carri.bin?v=143').then(r=>r.arrayBuffer())]);
   const geo=o=>{const v=o.v,g=new THREE.BufferGeometry(),p=new Int16Array(b,o.p,v*3),P=new Float32Array(v*3),u=new Int16Array(b,o.u,v*2),U=new Float32Array(v*2);for(let i=0;i<v*3;i++)P[i]=p[i]/2000;for(let i=0;i<v*2;i++)U[i]=u[i]/4096;const c=new Uint8Array(b,o.c,v*3),K=new Float32Array(v*3);for(let i=0;i<v*3;i++)K[i]=c[i]/200;
     g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,o.n,v*3),3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setAttribute('color',new THREE.BufferAttribute(K,3));g.setIndex(new THREE.BufferAttribute(v>65535?new Uint32Array(b,o.x,o.i):new Uint16Array(b,o.x,o.i),1));return g};
   for(const k in m){const o=m[k];o.G={};for(const q of['scafo','torre','canna'])o.G[q]=o[q]?.c?geo(o[q].c):null;o.R=o.ruote.map(w=>({g:geo(w.g.c),pos:w.pos,r:w.r}));if(o.lod)o.L=o.lod.map(l=>({corpo:geo(l.corpo),torre:geo(l.torre)}))}/* l'autoblindo dei Carabinieri è la stessa AB43, dipinta di blu */m.cc_ab43={...m.ab43,tex:'cc'};CARRI=m;for(const k in m)matCarro(m[k].tex);return m}

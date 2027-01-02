@@ -77,7 +77,7 @@ export function creaBattaglione(o){const{L,io,grp,C,suolo,terra,spingi,pos,ran,p
  // Lo schieramento va dietro al capo come un rimorchio: ogni carro ha il suo posto e occupa una casella libera del terreno, mai dentro case, dirupi o acqua.
  const LC=6.6,RC=8.4,B=[],CE=new Map(),PRE=new Map();let AX=0,AZ=0,AH=null,ts2=0,per=0,nasc=0;
  const DF=RC*12+15,chiave=(a,b)=>(a+4000)*9000+b+4000;
- const casella=(a,b)=>{const k=chiave(a,b);let v=CE.get(k);if(v!==undefined)return v;const x=a*LC,z=b*LC,y=suolo(x,z);v=!(Math.abs(suolo(x+3,z)-suolo(x-3,z))>2.6||Math.abs(suolo(x,z+3)-suolo(x,z-3))>2.6||x<-7160&&y<mare+.2||o.binario(x,z)<7||spingi({x,z},2.3,y+.6));CE.set(k,v);return v};
+ const casella=(a,b)=>{const k=chiave(a,b);let v=CE.get(k);if(v!==undefined)return v;const x=a*LC,z=b*LC,y=suolo(x,z);v=!(Math.abs(suolo(x+3,z)-suolo(x-3,z))>2.6||Math.abs(suolo(x,z+3)-suolo(x,z-3))>2.6||x<-7160&&y<mare+.2||o.binario(x,z)<7||spingi({x,z},2.3,y+.6)||L.fort?.banda(x,z));CE.set(k,v);return v};
  // posto fisso dello schieramento: i primi 500 su 20 file per 25, gli altri mille ai lati e dietro
  const posto9=i=>{let c,g;if(i<500){g=i/20|0;c=i%20}else if(i<850){g=(i-500)/14|0;c=20+(i-500)%14}else{g=25+((i-850)/34|0);c=(i-850)%34}return[DF-15-g*RC,(c%2?1:-1)*(9.5+(c>>1)*LC+LC/2)]};
  const carro=i=>{const[f,l]=posto9(i);return{i,k:'p40',f,l,x:0,y:0,z:0,yaw:0,pit:0,rol:0,v:0,tor:0,vis:0,ix:1e9,iz:0,gx:0,gz:0,ca:null,ric:ran(0,5),mira:0,b:null,bl:0,t9:ran(0,3)}};
